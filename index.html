@@ -198,6 +198,9 @@ const nodes=[
   {id:'wood-a',x:34*TILE+12,y:41*TILE+9,type:'wood',label:'Madera caída',cooldown:210},
   {id:'mush-a',x:8*TILE+11,y:39*TILE+8,type:'mushroom',label:'Setas',cooldown:180},
   {id:'flower-a',x:19*TILE+2,y:18*TILE+8,type:'flower',label:'Flores',cooldown:140},
+  {id:'flower-b',x:10*TILE+8,y:17*TILE+8,type:'flower',label:'Flores del jardín',cooldown:120},
+  {id:'flower-c',x:13*TILE+8,y:19*TILE+8,type:'flower',label:'Flores del jardín',cooldown:120},
+  {id:'flower-d',x:11*TILE+8,y:20*TILE+8,type:'flower',label:'Flores silvestres',cooldown:140},
   {id:'fish-a',x:14*TILE+48,y:34*TILE+15,type:'fish',label:'Zona de pesca',cooldown:120}
 ];
 const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
@@ -687,8 +690,8 @@ function drawBuilding(b){
   }
   drawKenney(roofBase+3,x+w/2-8,y-12,16,16);
   const wallBase=['clinic','library'].includes(b.id)?52:48;
-  drawKenney(wallBase+(b.id==='hall'?3:0),x+10,y+30,16,16);
-  drawKenney(wallBase+(b.id==='workshop'?3:1),x+w-26,y+30,16,16);
+  drawKenney(84,x+10,y+27,16,16);
+  drawKenney(88,x+w-26,y+27,16,16);
   const doorId=['cafe','market'].includes(b.id)?85:74;
   drawKenney(doorId,x+w/2-8,y+h-24,16,24);
 }
@@ -708,10 +711,30 @@ function drawTownDecor(){
     {id:29,x:33,y:30,w:16,h:16},{id:29,x:56,y:34,w:16,h:16},
     {id:43,x:18,y:40,w:16,h:16},{id:43,x:38,y:31,w:16,h:16},
     {id:43,x:62,y:42,w:16,h:16},{id:43,x:7,y:20,w:16,h:16},
-    {id:84,x:27,y:13,w:16,h:16},{id:88,x:44,y:13,w:16,h:16},
-    {id:90,x:55,y:31,w:16,h:16},{id:92,x:31,y:39,w:16,h:16}
+    {id:29,x:55,y:31,w:16,h:16},{id:29,x:31,y:39,w:16,h:16}
   ];
   decor.forEach(d=>drawKenney(d.id,d.x*TILE,d.y*TILE,d.w,d.h));
+}
+function drawCommunityGarden(){
+  const left=8,top=16,cols=6,rows=4;
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+    const x=(left+col)*TILE,y=(top+row)*TILE;
+    drawKenney((row+col)%3===0?1:0,x,y,TILE,TILE);
+    if((row+col)%2===0)drawKenney([2,3,9,10,11][(row*cols+col)%5],x,y,TILE,TILE);
+  }
+  drawFence(left*TILE,top*TILE,cols*TILE);
+  drawFence(left*TILE,(top+rows)*TILE,cols*TILE);
+  ctx.save();
+  const fenceTile=45;
+  for(let row=1;row<rows;row++){
+    const y=(top+row)*TILE;
+    for(let col=0;col<2;col++){
+      const x=(left+col*cols/2)*TILE;
+      ctx.save();ctx.translate(x+16,y);ctx.rotate(Math.PI/2);drawKenney(fenceTile,0,0,16,16);ctx.restore();
+    }
+  }
+  ctx.restore();
+  drawKenney(83,(left+2)*TILE,(top-1)*TILE,16,16);
 }
 function drawClockShade(vw,vh){
   const hour=state.minutes/60;let alpha=0;
@@ -727,6 +750,7 @@ function drawWorld(){
   const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(49,Math.ceil((camera.y+vh)/TILE)+1);
   for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
   drawPond();
+  drawCommunityGarden();
   drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
   drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
   drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
