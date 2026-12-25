@@ -1,36 +1,27 @@
 # Idle Guy Life
 
-Simulador de vida idle para navegador, desarrollado como **HTML, CSS y JavaScript estáticos**.
+Un simulador de vida idle jugable en navegador, creado con **HTML, CSS, JavaScript y Canvas 2D**. No es un panel web: la pantalla principal es un escenario ilustrado con personaje, HUD, lugares, acciones y ventanas de juego.
 
 ## Jugar
 
 https://laky912.github.io/Idle-guy/
 
-## Publicación en GitHub Pages
+## Cómo se juega
 
-El juego se sirve directamente desde `index.html`. No necesita Node.js, React, servidor, base de datos, cuenta ni API externa para jugar.
+- Empieza sin dinero ni trabajo, en la calle o en una habitación con tus padres.
+- Usa el mapa para visitar la zona comercial, la universidad, el gimnasio, la tienda, el centro médico, el parque y el centro de ocio.
+- Busca chatarra, encuentra un empleo, trabaja turnos y cobra un salario diario.
+- Come, descansa y cuida tu salud.
+- Estudia, mejora tus habilidades, consigue mejores trabajos y alquila una habitación.
+- Haz amistades, queda con gente y empieza una relación.
+- El tiempo, los días, los meses, la edad, los eventos y los ingresos avanzan en segundo plano.
 
-Para activar Pages por primera vez:
+La partida se guarda en el navegador con `localStorage` y calcula el tiempo offline al volver (con un límite de cuatro horas reales).
 
-1. Entra en **Settings → Pages** del repositorio.
-2. En **Build and deployment → Source**, selecciona **GitHub Actions** y guarda.
-3. El flujo **Deploy Idle Guy Life to GitHub Pages** se ejecuta automáticamente con los cambios de `main`.
-4. Para volver a publicarlo manualmente, abre **Actions → Deploy Idle Guy Life to GitHub Pages → Run workflow**.
+## Publicación
 
-El flujo comprueba la sintaxis del JavaScript, ejecuta pruebas de regresión y publica solo `index.html` y `.nojekyll`.
+GitHub Actions valida la sintaxis del JavaScript, ejecuta comprobaciones de regresión y publica el archivo `index.html` en GitHub Pages al actualizar `main`.
 
-## Características
+## Tecnología
 
-- Personaje personalizable con nombre, personalidad y apariencia.
-- Tiempo idle, calendario y progreso offline limitado a 12 horas reales.
-- Necesidades, salud, felicidad y habilidades.
-- Trabajos, salarios, ascensos y actividades.
-- Amistades, relaciones, eventos y objetivos.
-- Vivienda y logros.
-- Guardado automático en el navegador mediante `localStorage`.
-
-El guardado se almacena en el navegador y dispositivo donde juegas; no se sincroniza entre dispositivos.
-
-## Desarrollo
-
-La versión publicada es un único archivo autocontenido: `index.html`. Puede abrirse directamente en un navegador o publicarse en cualquier hosting estático.
+Todo el juego está en un único `index.html`, con dibujo procedural en Canvas 2D. No utiliza motor externo, servidor, base de datos ni APIs de pago. Esto mantiene el tamaño y el consumo de recursos bajos.
