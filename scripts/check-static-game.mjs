@@ -32,7 +32,7 @@ assert(js.includes("function drawWorld()") && js.includes("function drawCharacte
 assert(js.includes("function interact()") && js.includes("function openConversation("), "nearby NPCs and objects can be interacted with");
 assert(js.includes("function talkToNpc(") && js.includes("function giftNpc("), "NPC conversations and relationships are implemented");
 assert(js.includes("function npcAt("), "NPC daily routines are implemented");
-assert(js.includes("worldView.w=Math.max(320,Math.floor(rect.width))") && js.includes("ctx.setTransform(dpr,0,0,dpr,0,0)"), "high-DPI canvas keeps world coordinates and camera aligned");
+assert(js.includes("worldView.w=Math.max(240,Math.floor(rect.width))") && js.includes("ctx.setTransform(dpr,0,0,dpr,0,0)"), "high-DPI canvas keeps world coordinates and camera aligned");
 assert(js.includes("name:'Iris',role:'Librera',x:27*TILE+44,y:38*TILE+28"), "the librarian stands outside the library entrance");
 assert(js.includes("function checkQuests(") && js.includes("function claimQuest("), "quest progress and rewards are implemented");
 assert(js.includes("function gatherNode("), "world resources can be collected");
