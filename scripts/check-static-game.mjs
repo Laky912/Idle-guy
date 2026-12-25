@@ -43,6 +43,7 @@ assert(js.includes("function restAtHome("), "resting advances time and restores 
 assert(html.includes('assets/mmo/kenney-dungeon-data.js') && html.includes("window.LUNARIA_DUNGEON"), "Tiny Dungeon CC0 sprites are bundled locally");
 assert(js.includes("function drawDungeonWorld(") && js.includes("function drawDungeonKenney("), "the separate dungeon scene renders from pixel-art assets");
 assert(js.includes("function enterDungeon(") && js.includes("function leaveDungeon("), "the crypt can be entered and exited through the same door");
+assert(js.includes("if(id==='ruins'){enterDungeon();return;}"), "interacting with the ruins opens the crypt");
 assert(js.includes("state.location=dungeonMode?'dungeon':'town'") && js.includes("state.returnPosition"), "crypt location and town return point are saved");
 assert(js.includes("type:'chest'") && js.includes("type:'crystal'") && js.includes("type:'enemy'") && js.includes("type:'exit'"), "the crypt contains a chest, mining nodes, monsters and an exit");
 assert(js.includes("addItem('moonstone',1)") && js.includes("addItem('relic',1)"), "crypt rewards enter the normal inventory");
