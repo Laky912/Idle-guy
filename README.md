@@ -10,8 +10,8 @@ https://laky912.github.io/Idle-guy/
 
 - Explorar el pueblo y sus alrededores con **WASD** o las flechas; usa **E** para interactuar.
 - Conocer a siete habitantes, hablar con ellos, hacer regalos y mejorar la afinidad.
-- Aceptar encargos, reunir bayas, flores, piedras, madera y peces, y cosechar zanahorias, tomates, maíz y calabazas en la huerta.
-- Trabajar en la cafetería, el jardín, la huerta o como repartidor: cada turno tiene cuatro tareas y la paga depende de tus aciertos.
+- Aceptar encargos, reunir bayas, flores, piedras, madera y peces, cosechar zanahorias, tomates, maíz y calabazas, y recoger huevos frescos.
+- Trabajar en la cafetería, el jardín, la huerta o como repartidor; la granja también tiene su propio turno remunerado: cada turno tiene cuatro tareas y la paga depende de tus aciertos.
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre y el aspecto inicial del personaje.
