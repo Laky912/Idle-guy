@@ -182,7 +182,8 @@ const itemDefs={
   egg:{name:'Huevo fresco',desc:'Un huevo recién puesto en el corral de Vera.',price:9,food:14,gift:6},
   moonstone:{name:'Piedra lunar',desc:'Un fragmento brillante encontrado en las ruinas antiguas.',price:32,gift:12},
   slime:{name:'Gelatina de sombra',desc:'Una sustancia extraña que dejan las criaturas de la cripta.',price:11,gift:4},
-  relic:{name:'Reliquia antigua',desc:'Un objeto tallado que parece anterior a Lunaria.',price:48,gift:16}
+  relic:{name:'Reliquia antigua',desc:'Un objeto tallado que parece anterior a Lunaria.',price:48,gift:16},
+  rune:{name:'Sello rúnico',desc:'Un sello activado en la cripta. Vibra con una luz tenue.',price:65,gift:18}
 };
 const questDefs=[
   {id:'welcome',title:'Un nuevo comienzo',npc:'mia',desc:'Acércate a la cafetería y conoce a Mía.',goal:'talk',need:1,reward:25,xp:20},
@@ -192,7 +193,8 @@ const questDefs=[
   {id:'firstshift',title:'Un turno honrado',npc:'leo',desc:'Completa un turno de trabajo.',goal:'work',need:1,reward:70,xp:55},
   {id:'harvest',title:'La primera cosecha',npc:'vera',desc:'Recoge tres zanahorias para la huerta.',goal:'carrot',need:3,reward:75,xp:60},
   {id:'eggs',title:'Huevos para el desayuno',npc:'vera',desc:'Recoge dos huevos frescos del corral.',goal:'egg',need:2,reward:45,xp:35},
-  {id:'crypt',title:'Ecos bajo la piedra',npc:'leo',desc:'Encuentra dos piedras lunares en la cripta olvidada.',goal:'moonstone',need:2,reward:110,xp:90}
+  {id:'crypt',title:'Ecos bajo la piedra',npc:'leo',desc:'Encuentra dos piedras lunares en la cripta olvidada.',goal:'moonstone',need:2,reward:110,xp:90},
+  {id:'guardian',title:'El guardián de la cámara',npc:'leo',desc:'Derrota al guardián de la cripta y vuelve con Leo.',goal:'guardian',need:1,reward:160,xp:125}
 ];
 const npcDefs=[
   {id:'mia',name:'Mía',role:'Barista',x:25*TILE+48,y:13*TILE+8,skin:1,hair:2,shirt:'#d78d72',likes:'flower',line:'¡Hola! La cafetería huele a canela desde primera hora. ¿Te apetece ayudarme con algo?'},
@@ -256,7 +258,7 @@ const defaultState=()=>({
   location:'town',dungeonOpened:{},dungeonEnemyHits:{},dungeonReady:{},
   inventory:{bread:2,berry:1,flower:1},
   affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0,vera:0},activeQuests:['welcome'],completedQuests:[],
-  progress:{talk:0,berry:0,stone:0,fish:0,work:0,carrot:0,tomato:0,corn:0,pumpkin:0,egg:0,moonstone:0},readyQuests:[],nodeReady:{},talkedToday:{},
+  progress:{talk:0,berry:0,stone:0,fish:0,work:0,carrot:0,tomato:0,corn:0,pumpkin:0,egg:0,moonstone:0,guardian:0},readyQuests:[],nodeReady:{},talkedToday:{},
   lastShiftMinute:-1000,lastSave:Date.now(),settings:{effects:true,music:false,volume:45,quality:'medium',fps:45,keys:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'}}
 });
 function loadState(){
@@ -572,6 +574,17 @@ function panelHTML(type){
     html+='<div class="divider"></div><h3>Completados · '+done.length+'</h3>'+(done.length?done.map(q=>'<div class="row-between" style="padding:6px 0"><span style="font-size:11px">'+escapeHTML(q.title)+'</span><span class="tag">✓ Hecho</span></div>').join(''):'<p>Aún no has terminado ninguno.</p>');
     return html;
   }
+  if(type==='map'&&dungeonMode){
+    const targets=dungeonTargets.filter(t=>t.type!=='exit');
+    const counts=targets.map(t=>{
+      const completed=t.type==='chest'?!!state.dungeonOpened[t.id]:
+        t.type==='altar'?!!state.dungeonOpened[t.id]:
+        t.type==='enemy'?worldMinute()>=(state.dungeonReady[t.id]||0)&&(state.dungeonEnemyHits[t.id]||0)===0&&state.dungeonOpened[t.id]:
+        t.type==='crystal'?worldMinute()>=(state.dungeonReady[t.id]||0):false;
+      return '<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(t.name)+'</span><span class="tag">'+(completed?'Hecho':'Pendiente')+'</span></div>';
+    }).join('');
+    return '<p>Explora todas las salas, recoge tres piedras lunares y activa el sello para abrir la cámara secreta.</p><div class="item-card"><strong>Progreso del sello</strong><p>Piedras lunares: '+(state.inventory.moonstone||0)+' / 3</p><p>Guardián: '+(state.dungeonOpened['crypt-guardian']?'Derrotado':'Aún está en la cripta')+'</p><p>Cámara: '+(state.dungeonOpened['crypt-hidden-chest']?'Abierta':'Sellada')+'</p></div><div class="divider"></div><h3>Objetivos</h3>'+counts;
+  }
   if(type==='map'){
     const places=buildings.map(b=>'<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(b.name)+'</span><button class="soft-btn small-btn" data-action="waypoint" data-building="'+b.id+'">Marcar</button></div>').join('');
     return '<p>Lunaria es pequeña, pero guarda más rincones de los que parece. Muévete por el mapa; los puntos cercanos se pueden usar con <strong>E</strong>.</p><div class="item-card"><strong>Tu posición</strong><p>'+escapeHTML(zoneName())+' · Coordenadas '+Math.round(player.x/TILE)+', '+Math.round(player.y/TILE)+'</p></div><div class="divider"></div><h3>Lugares conocidos</h3>'+places;
@@ -870,8 +883,13 @@ const dungeonTargets=[
   {id:'crypt-chest',type:'chest',name:'Cofre antiguo',x:6*TILE+8,y:5*TILE+8,sprite:31},
   {id:'crypt-crystal-a',type:'crystal',name:'Veta de piedra lunar',x:17*TILE+8,y:6*TILE+8,sprite:56},
   {id:'crypt-crystal-b',type:'crystal',name:'Veta de piedra lunar',x:6*TILE+8,y:12*TILE+8,sprite:56},
+  {id:'crypt-crystal-c',type:'crystal',name:'Veta de piedra lunar',x:20*TILE+8,y:10*TILE+8,sprite:56},
   {id:'crypt-slime-a',type:'enemy',name:'Sombra errante',x:13*TILE+8,y:7*TILE+8,sprite:108,hp:3,drop:'slime'},
+  {id:'crypt-wisp',type:'enemy',name:'Fuego fatuo',x:3*TILE+8,y:10*TILE+8,sprite:106,hp:2,drop:'slime'},
+  {id:'crypt-sentinel',type:'enemy',name:'Centinela de piedra',x:20*TILE+8,y:6*TILE+8,sprite:111,hp:4,drop:'moonstone'},
   {id:'crypt-guardian',type:'enemy',name:'Guardián de la cripta',x:18*TILE+8,y:12*TILE+8,sprite:110,hp:5,drop:'relic'},
+  {id:'crypt-seal',type:'altar',name:'Sello de la cámara',x:12*TILE+8,y:9*TILE+8,sprite:63},
+  {id:'crypt-hidden-chest',type:'chest',name:'Cofre de la cámara secreta',x:21*TILE+8,y:12*TILE+8,sprite:31,requiresSeal:true,bonus:true},
   {id:'crypt-exit',type:'exit',name:'Salida a Lunaria',x:12*TILE+8,y:16*TILE+4,sprite:45}
 ];
 const dungeonWalls=[
@@ -883,6 +901,7 @@ const dungeonWalls=[
 function enterDungeon(){
   if(dungeonMode)return;
   if(state.energy<12){showToast('Necesitas algo de energía para bajar a la cripta.');return;}
+  state.energy=clamp(state.energy-6,0,100);
   state.returnPosition={x:player.x,y:player.y,dir:player.dir};
   dungeonMode=true;state.location='dungeon';
   player={x:12*TILE,y:13*TILE,dir:'up',moving:false,walk:0};
@@ -900,8 +919,25 @@ function dungeonInteract(id){
   if(target.type==='exit'){leaveDungeon();return;}
   if(target.type==='chest'){
     if(state.dungeonOpened[id]){showToast('El cofre ya está vacío.');return;}
-    state.dungeonOpened[id]=true;state.coins+=35;addItem('relic',1);addXP(24);
-    soundEffect('reward');showToast('¡Has encontrado una reliquia y 35 monedas!');logActivity('Has abierto un cofre en la Cripta olvidada.');save();return;
+    if(target.requiresSeal&&!state.dungeonOpened['crypt-seal']){showToast('La cámara está sellada. Activa primero el sello rúnico.');return;}
+    state.dungeonOpened[id]=true;
+    if(target.bonus){
+      state.coins+=95;addItem('relic',2);addItem('rune',1);addXP(75);
+      soundEffect('reward');showToast('¡Cámara secreta abierta! Has conseguido reliquias y un sello rúnico.');
+      logActivity('Has abierto la cámara secreta de la cripta.');
+    }else{
+      state.coins+=35;addItem('relic',1);addXP(24);
+      soundEffect('reward');showToast('¡Has encontrado una reliquia y 35 monedas!');
+      logActivity('Has abierto un cofre en la Cripta olvidada.');
+    }
+    save();return;
+  }
+  if(target.type==='altar'){
+    if(state.dungeonOpened[id]){showToast('El sello ya está activo. La cámara secreta está abierta.');return;}
+    if((state.inventory.moonstone||0)<3){showToast('El sello necesita tres piedras lunares.');return;}
+    removeItem('moonstone',3);state.dungeonOpened[id]=true;
+    addItem('rune',1);state.coins+=55;addXP(45);
+    soundEffect('reward');showToast('El sello rúnico se ha activado. Algo se ha abierto en la cámara.');logActivity('Has activado el sello antiguo de la cripta.');save();return;
   }
   if(target.type==='crystal'){
     const ready=state.dungeonReady[id]||0;
@@ -920,8 +956,14 @@ function dungeonInteract(id){
     const hp=target.hp||3;
     if(hits>=hp){
       state.dungeonEnemyHits[id]=0;state.dungeonReady[id]=worldMinute()+240;
-      addItem(target.drop||'slime',1);state.coins+=target.id==='crypt-guardian'?24:8;
-      addXP(target.id==='crypt-guardian'?32:14);soundEffect('reward');
+      addItem(target.drop||'slime',1);state.coins+=target.id==='crypt-guardian'?24:target.id==='crypt-sentinel'?18:8;
+      addXP(target.id==='crypt-guardian'?32:target.id==='crypt-sentinel'?22:14);
+      if(target.id==='crypt-guardian'){
+        state.dungeonOpened['crypt-guardian']=true;
+        state.progress.guardian=(state.progress.guardian||0)+1;
+        checkQuests();
+      }
+      soundEffect('reward');
       showToast('Has derrotado a '+target.name+'. Has conseguido '+itemDefs[target.drop||'slime'].name+'.');
       logActivity('Has vencido a '+target.name+' en la cripta.');
     }else{
@@ -969,6 +1011,12 @@ function drawDungeonWorld(){
   });
   drawDungeonKenney(7,3*TILE,3*TILE,16,16);drawDungeonKenney(8,20*TILE,3*TILE,16,16);
   if(!state.dungeonOpened['crypt-chest'])drawDungeonKenney(31,6*TILE,5*TILE,16,16);
+  const sealActive=!!state.dungeonOpened['crypt-seal'];
+  drawDungeonKenney(sealActive?64:63,12*TILE,9*TILE,16,16);
+  const vault= dungeonTargets.find(t=>t.id==='crypt-hidden-chest');
+  if(vault&&!state.dungeonOpened[vault.id]){
+    drawDungeonKenney(sealActive?31:45,21*TILE,12*TILE,16,16);
+  }
   const torchPulse=.72+Math.sin(state.minutes/5)*.12;
   [[2,7],[21,7],[3,14],[20,14]].forEach(([tx,ty],i)=>{
     drawDungeonKenney(90,tx*TILE,ty*TILE,16,16);
@@ -983,6 +1031,8 @@ function drawDungeonWorld(){
   });
   dungeonTargets.forEach(t=>{
     if(t.type==='exit')drawDungeonKenney(45,12*TILE,16*TILE-4,16,20);
+    else if(t.type==='altar')drawDungeonKenney(state.dungeonOpened[t.id]?64:63,t.x-8,t.y-8,16,16);
+    else if(t.type==='chest'&&t.id!=='crypt-chest'&&!state.dungeonOpened[t.id])drawDungeonKenney(state.dungeonOpened['crypt-seal']?31:45,t.x-8,t.y-8,16,16);
     else if(t.type==='crystal'&&worldMinute()>=(state.dungeonReady[t.id]||0))drawDungeonKenney(t.sprite,t.x-8,t.y-8,16,16);
     else if(t.type==='enemy'&&worldMinute()>=(state.dungeonReady[t.id]||0)){
       const bob=Math.sin(state.minutes/8+(t.id==='crypt-guardian'?1:0))*2;
@@ -998,7 +1048,8 @@ function drawDungeonWorld(){
   ctx.fillStyle='#d9d7c9';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA OLVIDADA',12*TILE,26);
   ctx.fillStyle='rgba(21,27,33,.92)';ctx.fillRect(5*TILE,34,14*TILE,15);
   ctx.fillStyle='#c7b98f';ctx.font='7px monospace';ctx.textAlign='center';ctx.fillText('COFRE · '+(state.dungeonOpened['crypt-chest']?'ABIERTO':'SIN ABRIR'),12*TILE,44);
-  ctx.fillText('PIEDRAS LUNARES · '+(state.inventory.moonstone||0),12*TILE,57);
+  ctx.fillText('PIEDRAS LUNARES · '+(state.inventory.moonstone||0)+' / 3',12*TILE,57);
+  ctx.fillText('SELLO · '+(state.dungeonOpened['crypt-seal']?'ACTIVO':'INACTIVO'),12*TILE,68);
   ctx.restore();
   ctx.strokeStyle='#6c7782';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);
 }
