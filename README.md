@@ -15,7 +15,7 @@ https://laky912.github.io/Idle-guy/
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre y el aspecto inicial del personaje.
-- Guardar el progreso automáticamente en el navegador.
+- Guardar el progreso automáticamente en el navegador.\n- Ajustar calidad gráfica (baja, media y alta) y límite de 30/45/60 FPS.\n- Activar efectos de sonido y música ambiental, y controlar el volumen general.\n- Reasignar las teclas de movimiento, interacción, mochila, misiones, mapa y menú.
 
 ## Controles
 
