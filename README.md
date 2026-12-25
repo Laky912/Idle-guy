@@ -8,14 +8,14 @@ https://laky912.github.io/Idle-guy/
 
 ## Qué puedes hacer
 
-- Explorar el pueblo y sus alrededores con **WASD** o las flechas; usa **E** para interactuar.
+- Explorar el mapa ampliado de 88 × 64 casillas con **WASD** o las flechas; usa **E** para interactuar. La zona oriental añade el Mirador del Alba, el Bosque Oriental y la Costa de la Bruma.
 - Conocer a siete habitantes, hablar con ellos, hacer regalos y mejorar la afinidad.
 - Aceptar encargos, reunir bayas, flores, piedras, madera y peces, cosechar zanahorias, tomates, maíz y calabazas, recoger huevos frescos y explorar la Cripta olvidada.
 - Trabajar en la cafetería, el jardín, la huerta o como repartidor; la granja también tiene su propio turno remunerado. Cada turno tiene cuatro tareas y la paga depende de tus aciertos.
 - Explorar la Cripta olvidada, abrir cofres, extraer piedras lunares y luchar contra criaturas. Derrota al guardián, activa el sello con tres piedras lunares y abre la cámara secreta. La posición del pueblo se conserva al entrar y salir.
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
-- Personalizar el nombre y el aspecto inicial del personaje.
+- Personalizar el nombre, ocho tonos de piel, ocho peinados, diez conjuntos de ropa y seis accesorios; puedes cambiar la apariencia desde el panel del personaje.
 - Guardar el progreso automáticamente en el navegador.
 - Ajustar calidad gráfica (baja, media y alta) y límite de 30/45/60 FPS.
 - Activar efectos de sonido y música ambiental, y controlar el volumen general.
