@@ -37,6 +37,8 @@ jobs:
           execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
           fs.unlinkSync(file);
           console.log('HTML game scripts passed syntax validation.');
+      - name: Run game regression checks
+        run: node scripts/check-static-game.mjs
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
