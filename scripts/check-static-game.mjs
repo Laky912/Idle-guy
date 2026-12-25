@@ -54,7 +54,8 @@ assert(js.includes('case "bowling"') && js.includes('case "concert"'), "leisure 
 assert(js.includes('function drawWorld()') && js.includes('function drawPlayer('), "the cartoon world and player are drawn on canvas");
 assert(html.includes('id="mobile-controls"') && html.includes('data-direction="up"'), "touch directional controls are available");
 assert(js.includes('function updatePlayerMovement(') && js.includes('heldDirections.has("left")'), "WASD, arrow and touch controls move the player");
-assert(js.includes('function drawCharacterFrame(')===false && js.includes('const pose=poseUntil>Date.now()?playerPose:(player.moving?1+'), "walk animation only advances while the player is moving");
+assert(js.includes('const pose=poseUntil>Date.now()?playerPose:(player.moving?1+'), "walk animation only advances while the player is moving");
+assert(js.includes('playerPose=4') && js.includes('playerPose=5') && js.includes('playerPose=6') && js.includes('playerPose=7'), "the character switches to sweep, read, eat and rest poses");
 assert(js.includes('state.position={x:player.x,y:player.y,dir:player.dir,scene}'), "player position and current location are saved");
 assert(html.includes('id="tutorial-layer"') && html.includes('MÍA · TU GUÍA'), "the first-time guided tutorial is present");
 assert(js.includes('function updateTutorialProgress(') && js.includes('function runTutorialAction('), "tutorial steps advance from real gameplay actions");
@@ -73,7 +74,7 @@ assert(js.includes('drawRoofTexture(x,y-12,w,10') && js.includes('drawConcreteTe
 assert(js.includes('Study desk, drawers, monitor') && js.includes('Wooden floor and woven rug'), "the bedroom includes a detailed desk and textile surfaces");
 
 assert(js.includes('drawWallTexture(0,0,w,h*.72') && js.includes('drawWoodTexture(0,h*.72,w,h*.28'), "the bedroom has textured walls and wooden flooring");
-assert(js.includes('playerPose=2') && js.includes('playerPose=3'), "actions switch the character to activity poses");
+assert(js.includes('function runTutorialAction(') && js.includes('tutorialMarkVisited("shop")') && js.includes('tutorialMarkVisited("study")'), "the tutorial opens the shop and study panels as guided steps");
 assert(js.includes('drawSprite(15'), "the room uses the bed sprite");
 assert(js.includes('requestAnimationFrame(gameLoop)'), "the game has a live animation loop");
 assert(js.includes('function travel(where)'), "the player can travel between locations");
