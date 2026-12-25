@@ -40,6 +40,16 @@ assert(js.includes("function startShift(") && js.includes("function workChoice("
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
 
+assert(html.includes('assets/mmo/kenney-dungeon-data.js') && html.includes("window.LUNARIA_DUNGEON"), "Tiny Dungeon CC0 sprites are bundled locally");
+assert(js.includes("function drawDungeonWorld(") && js.includes("function drawDungeonKenney("), "the separate dungeon scene renders from pixel-art assets");
+assert(js.includes("function enterDungeon(") && js.includes("function leaveDungeon("), "the crypt can be entered and exited through the same door");
+assert(js.includes("state.location=dungeonMode?'dungeon':'town'") && js.includes("state.returnPosition"), "crypt location and town return point are saved");
+assert(js.includes("type:'chest'") && js.includes("type:'crystal'") && js.includes("type:'enemy'") && js.includes("type:'exit'"), "the crypt contains a chest, mining nodes, monsters and an exit");
+assert(js.includes("addItem('moonstone',1)") && js.includes("addItem('relic',1)"), "crypt rewards enter the normal inventory");
+assert(js.includes("id:'crypt',title:'Ecos bajo la piedra'") && js.includes("goal:'moonstone'"), "Leo offers a repeatable crypt discovery quest");
+assert(js.includes("function updateDungeonPlayer(") && js.includes("dungeonMode){updateDungeonPlayer(dt);return;}"), "the crypt uses room-specific movement and collisions");
+
+
 assert(html.includes('assets/mmo/kenney-farm-data.js') && html.includes("window.LUNARIA_FARM"), "Tiny Farm CC0 assets are loaded locally");
 assert(js.includes("function drawFarmYard(") && js.includes("function drawFarmCrop("), "farm plots and growing crop stages are rendered");
 assert(js.includes("id:'vera'") && js.includes("function npcAt("), "the farmer NPC is part of the town");
