@@ -40,6 +40,16 @@ assert(js.includes("function startShift(") && js.includes("function workChoice("
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
 
+assert(js.includes("WORLD_W=88*TILE,WORLD_H=64*TILE"), "the overworld is expanded to 88 by 64 tiles");
+assert(js.includes("Math.min(87,Math.ceil") && js.includes("Math.min(63,Math.ceil"), "the expanded map render bounds cover the new land");
+assert(js.includes("function drawEasternLandmarks(") && js.includes("function isWater(tx,ty)") && js.includes("Costa de la Bruma"), "the eastern forest and coast have distinct terrain and region names");
+assert(js.includes("id:'observatory'") && js.includes("id:'pier'"), "the expanded map has a new observatory and pier");
+assert(js.includes('class="world-map"') && js.includes('class="map-pin"') && js.includes('class="map-player"'), "the map panel renders the world, destinations and live player marker");
+assert(js.includes("skinTones=[") && js.includes("hairTones=[") && js.includes("outfitStyles=[") && js.includes("accessoryStyles=["), "the character has expanded skin hair outfit and accessory palettes");
+assert(js.includes('data-action="appearance"') && js.includes("state.profile[slot]=value"), "appearance choices apply instantly and persist");
+assert(js.includes('id="outfit-choice"') && js.includes('id="accessory-choice"'), "character creation can select clothes and accessories");
+
+
 assert(html.includes('assets/mmo/kenney-dungeon-data.js') && html.includes("window.LUNARIA_DUNGEON"), "Tiny Dungeon CC0 sprites are bundled locally");
 assert(js.includes("function drawDungeonWorld(") && js.includes("function drawDungeonKenney("), "the separate dungeon scene renders from pixel-art assets");
 assert(js.includes("function enterDungeon(") && js.includes("function leaveDungeon("), "the crypt can be entered and exited through the same door");
