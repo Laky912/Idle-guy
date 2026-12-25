@@ -2,1111 +2,662 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4b83b8">
-<meta name="description" content="Idle Guy Life: un simulador de vida idle jugable en tu navegador.">
-<title>Idle Guy Life</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15251d">
+<meta name="description" content="Lunaria: explora un pequeño mundo pixel art, conoce a sus habitantes, trabaja, reúne objetos y construye tu propia historia.">
+<title>Lunaria — Un mundo por descubrir</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
-:root{color-scheme:light;--ink:#25354c;--blue:#5592c9;--blue2:#3375b1;--sky:#a9d7ec;--paper:#fffaf0;--cream:#f7eacb;--green:#80bd61;--green2:#4f984f;--gold:#f6c64d;--red:#e76d5b;--line:#263b54;--shadow:0 7px 0 #20364e;--font:'Nunito',system-ui,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:var(--font);background:#416c94;color:var(--ink);user-select:none}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ffcf50;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.48}
-#game{height:100dvh;width:100vw;max-width:1500px;margin:auto;display:flex;flex-direction:column;overflow:hidden;background:#a6d5eb;position:relative;border-left:2px solid #273d56;border-right:2px solid #273d56}
-.hud{z-index:5;flex:0 0 auto;min-height:84px;padding:8px 13px;display:flex;align-items:center;gap:10px;background:linear-gradient(#82b9e1,#5a9bd0);border-bottom:4px solid #314d69;box-shadow:0 4px 0 #1f3448;position:relative}
-.profile{display:flex;align-items:center;gap:9px;min-width:162px;background:#eaf4f5;border:3px solid #263e57;border-radius:13px;padding:5px 9px;box-shadow:0 3px 0 #34516a}
-.portrait{width:48px;height:48px;flex:0 0 48px;border:3px solid #263e57;border-radius:50%;background:#f1c795;display:grid;place-items:center;font-size:28px;overflow:hidden}
-.profile-name{font-size:14px;font-weight:900;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}.profile-sub{font-size:10px;font-weight:800;color:#64798a}
-.level-chip{font-size:9px;font-weight:900;background:#f8d66c;padding:2px 6px;border:2px solid #263e57;border-radius:7px;display:inline-block;margin-top:2px}
-.resources{display:flex;align-items:stretch;gap:7px;flex:1;min-width:0}
-.resource{min-width:91px;flex:1;background:#edf5f6;border:3px solid #263e57;border-radius:12px;padding:5px 8px;box-shadow:0 3px 0 #34516a;position:relative}
-.resource-top{display:flex;align-items:center;gap:6px;justify-content:space-between}.resource-label{font-size:9px;font-weight:900;color:#64788a}.resource-value{font-size:14px;font-weight:900;color:#26394e}.resource-icon{font-size:17px;line-height:1}.meter{height:7px;background:#d6e0df;border:1px solid #3b5265;border-radius:8px;margin-top:4px;overflow:hidden}.meter span{display:block;height:100%;width:50%;background:#77bd60;border-radius:7px;transition:width .2s}.meter.red span{background:#e56e5f}.meter.yellow span{background:#f2bd42}
-.hud-right{display:flex;align-items:center;gap:6px}.date-box{background:#fff7de;border:3px solid #263e57;border-radius:11px;padding:5px 9px;text-align:center;min-width:67px;box-shadow:0 3px 0 #34516a}.date-box small{display:block;font-size:8px;font-weight:900;color:#6b7d8b}.date-box strong{font-size:12px;font-weight:900}.round-btn{width:38px;height:38px;border:3px solid #263e57;border-radius:12px;background:#f5c64e;color:#26394e;font-weight:900;font-size:18px;box-shadow:0 3px 0 #34516a}
-.world{flex:1;min-height:0;position:relative;overflow:hidden;background:#92c8e3}
-#scene{display:block;width:100%;height:100%;image-rendering:auto}
-.location-tag{position:absolute;left:13px;top:13px;background:#fff9e8;border:3px solid #263e57;border-radius:11px;padding:6px 11px;box-shadow:0 3px 0 #34516a;display:flex;align-items:center;gap:8px;pointer-events:none}
-#movement-hint{position:absolute;left:14px;bottom:82px;padding:6px 9px;background:#fff9e8df;border:2px solid #263e57;border-radius:9px;font-size:9px;font-weight:900;color:#34495d;pointer-events:none}
-#mobile-controls{display:none;position:absolute;left:12px;bottom:82px;width:112px;height:112px;z-index:8;touch-action:none}
-.move-key{position:absolute;width:36px;height:36px;border:2px solid #263e57;border-radius:10px;background:#f8f0d9eF;color:#2d4056;font-size:17px;font-weight:1000;box-shadow:0 3px 0 #34516a;touch-action:none;user-select:none}
-.move-key[data-direction="up"]{left:38px;top:0}.move-key[data-direction="left"]{left:0;top:38px}.move-key[data-direction="down"]{left:38px;top:76px}.move-key[data-direction="right"]{left:76px;top:38px}
-.move-key.pressed{background:#f7cf59;transform:translateY(2px);box-shadow:0 1px 0 #34516a}
-.tutorial-layer{position:absolute;z-index:16;left:50%;top:12px;transform:translateX(-50%);width:min(510px,calc(100% - 30px));pointer-events:none}
-.tutorial-card{pointer-events:auto;background:#fff8e8;border:3px solid #263e57;border-radius:15px;box-shadow:0 5px 0 #34516a,0 12px 30px #1d304966;overflow:hidden}
-.tutorial-head{display:flex;align-items:center;gap:9px;padding:8px 12px;background:linear-gradient(#8dbfe1,#639dca);border-bottom:2px solid #263e57}
-.tutorial-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:2px solid #263e57;border-radius:50%;background:#f3d2b4;font-size:24px}
-.tutorial-guide{font-size:11px;font-weight:1000;color:white;line-height:1.1}.tutorial-guide small{display:block;font-size:8px;color:#e7f3fa;margin-top:3px}
-.tutorial-progress{margin-left:auto;text-align:right;font-size:9px;font-weight:1000;color:#fff}.tutorial-progress-bar{width:100px;height:6px;border:1px solid #34516a;border-radius:6px;background:#dceaf1;margin-top:4px;overflow:hidden}.tutorial-progress-bar span{display:block;height:100%;width:0;background:#f3c84e}
-.tutorial-body{padding:10px 13px 8px}.tutorial-body h3{margin:0 0 4px;font-size:14px;font-weight:1000;color:#2b3e54}.tutorial-body p{margin:0;font-size:10px;line-height:1.45;font-weight:800;color:#617285}
-.tutorial-tip{margin-top:7px;padding:6px 8px;border:1px solid #c9bda3;border-radius:8px;background:#fffdf5;font-size:9px;font-weight:900;color:#576c7b}
-.tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 10px}
-.tutorial-skip{border:0;background:transparent;color:#75818b;text-decoration:underline;font-size:9px;font-weight:900;padding:7px}
-.tutorial-next{border:2px solid #294057;border-radius:9px;padding:7px 14px;background:#82c56c;color:#24422d;font-size:10px;font-weight:1000;box-shadow:0 2px 0 #49654b}
-.tutorial-next:disabled{opacity:.45;cursor:not-allowed}
-.help-btn{width:32px;height:32px;border:3px solid #263e57;border-radius:10px;background:#eaf4f5;color:#26394e;font-weight:1000;font-size:16px;box-shadow:0 3px 0 #34516a}
-.location-tag span:first-child{font-size:19px}.location-tag strong{display:block;font-size:12px;font-weight:900}.location-tag small{font-size:9px;font-weight:800;color:#718190}
-.quest{position:absolute;left:14px;bottom:13px;width:min(258px,42vw);padding:9px 11px;background:#fff8df;border:3px solid #263e57;border-radius:12px;box-shadow:0 4px 0 #34516a;pointer-events:none}
-.quest-label{font-size:8px;font-weight:900;color:#b07b31;letter-spacing:.7px}.quest strong{display:block;font-size:11px;font-weight:900;margin-top:2px}.quest small{display:block;font-size:9px;color:#718190;font-weight:800;margin-top:2px}
-.scene-actions{position:absolute;right:14px;bottom:13px;display:flex;gap:7px;max-width:57%;justify-content:flex-end;flex-wrap:wrap}
-.world-action{background:#ffdc72;border:3px solid #263e57;border-radius:11px;padding:8px 11px;box-shadow:0 4px 0 #34516a;color:#26394e;font-size:10px;font-weight:900;white-space:nowrap;transition:transform .1s}
-.world-action.green{background:#a7d77d}.world-action.blue{background:#9ed3ef}.world-action:active,.dock-btn:active,.round-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #34516a}
-.bottom{z-index:6;flex:0 0 auto;display:flex;justify-content:center;gap:7px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(#6da7d5,#4a81b5);border-top:4px solid #263e57;box-shadow:0 -4px 0 #20364e}
-.dock-btn{flex:1;max-width:132px;min-width:0;height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#eaf4f5;border:3px solid #263e57;border-radius:13px;box-shadow:0 4px 0 #34516a;color:#34495d;transition:transform .12s}
-.dock-btn .ico{font-size:23px;line-height:1.1}.dock-btn .txt{font-size:9px;font-weight:900}.dock-btn:hover{background:#fff5cf}.dock-btn.active{background:#ffdc72;transform:translateY(-3px);box-shadow:0 7px 0 #34516a}
-.panel-backdrop{position:absolute;inset:0;z-index:20;background:#1c2d43a8;display:flex;align-items:center;justify-content:center;padding:18px}
-.panel-window{width:min(720px,96vw);max-height:min(82dvh,760px);display:flex;flex-direction:column;background:#f8f0d9;border:5px solid #263e57;border-radius:17px;box-shadow:0 8px 0 #192e45,0 24px 50px #1a2b3e7a;overflow:hidden}
-.panel-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(#83b9df,#5b9bcf);border-bottom:4px solid #263e57}
-.panel-title{font-size:17px;font-weight:1000;color:#fff;text-shadow:1px 2px 0 #395e7b;letter-spacing:.3px}.panel-subtitle{font-size:9px;font-weight:900;color:#e7f3fa}.close{width:32px;height:32px;border:3px solid #263e57;border-radius:9px;background:#fff5db;color:#263e57;font-weight:1000;font-size:18px;line-height:1}
-.panel-content{padding:14px;overflow:auto;overscroll-behavior:contain}
-.panel-intro{background:#fffaf0;border:2px solid #52687b;border-radius:10px;padding:9px 11px;margin-bottom:11px;font-size:11px;font-weight:800;color:#53677a;line-height:1.45}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.game-card{display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid #364e66;border-radius:11px;padding:9px;min-height:84px;box-shadow:0 3px 0 #c5b99e}
-.card-art{width:49px;height:49px;flex:0 0 49px;display:grid;place-items:center;border:2px solid #354d65;border-radius:9px;background:#d7e9ed;font-size:27px}
-.card-body{min-width:0;flex:1}.card-body strong{display:block;font-size:11px;font-weight:1000;color:#2b3e54}.card-body p{font-size:9px;line-height:1.35;color:#778491;font-weight:800;margin:3px 0 6px}
-.card-foot{display:flex;align-items:center;justify-content:space-between;gap:5px}.price{font-size:10px;font-weight:1000;color:#4c8b4c}.muted-price{color:#89949d}
-.game-btn{border:2px solid #294057;border-radius:8px;padding:5px 9px;background:#80c66b;color:#213d2b;font-size:9px;font-weight:1000;box-shadow:0 2px 0 #49654b;white-space:nowrap}.game-btn.yellow{background:#f7cf59;color:#4c3a19}.game-btn.blue{background:#9fd4ef;color:#23425a}.game-btn.red{background:#ef9a87;color:#623229}.game-btn:active{transform:translateY(2px);box-shadow:none}
-.place-card{min-height:92px;position:relative;cursor:pointer}.place-card:hover{background:#fff1c9}.place-card .card-art{background:#d9eddd}.place-card small{font-size:8px;color:#82909a;font-weight:900}
-.stat-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat-line{background:#fffaf0;border:2px solid #40566d;border-radius:9px;padding:8px}.stat-line-top{display:flex;justify-content:space-between;font-size:10px;font-weight:1000}.stat-line .meter{margin-top:6px}
-.log-list{display:grid;gap:6px}.log-entry{background:#fffaf0;border:1px solid #a99f8b;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800;color:#56697b}.log-entry small{display:block;color:#9aa0a0;font-size:8px;margin-top:2px}
-.empty{padding:24px;text-align:center;color:#82909a;font-size:12px;font-weight:900}
-.toast{position:absolute;z-index:40;top:94px;left:50%;transform:translateX(-50%);max-width:min(520px,92vw);padding:9px 14px;background:#fff6d8;border:3px solid #263e57;border-radius:11px;box-shadow:0 4px 0 #34516a;color:#33465a;font-size:11px;font-weight:1000;text-align:center}
-.start-screen{position:absolute;inset:0;z-index:50;background:linear-gradient(#243c58a8,#1d314ad9),url('') center/cover;display:flex;align-items:center;justify-content:center;padding:18px}
-.start-card{width:min(460px,100%);background:#f9f0d9;border:5px solid #263e57;border-radius:18px;box-shadow:0 9px 0 #1b2c42;padding:22px}
-.logo{font-size:12px;letter-spacing:2px;font-weight:1000;color:#4a8abf}.start-card h1{font-size:31px;line-height:1.05;margin:6px 0;color:#26394e;font-weight:1000}.start-card p{font-size:11px;line-height:1.5;color:#70808b;font-weight:800}.field{display:block;font-size:10px;font-weight:1000;color:#44576a;margin:13px 0 6px}.text-field{width:100%;height:42px;border:2px solid #52687b;background:#fffdf6;border-radius:9px;padding:0 11px;font-size:13px;font-weight:900;color:#26394e}
-.start-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.start-option{border:2px solid #40566d;border-radius:9px;background:#fffaf0;padding:10px;text-align:left;color:#34495d}.start-option.selected{background:#ffedb5;box-shadow:inset 0 0 0 2px #e3ad36}.start-option strong{display:block;font-size:10px;font-weight:1000}.start-option small{display:block;font-size:9px;color:#87919a;margin-top:3px;font-weight:800}
-.start-go{width:100%;margin-top:18px;padding:12px;border:3px solid #263e57;border-radius:10px;background:#84c66c;color:#24422d;font-weight:1000;box-shadow:0 4px 0 #385d43}
-.hidden{display:none!important}
-@media(max-width:780px){#movement-hint{display:none}#mobile-controls{display:block}.tutorial-layer{top:8px;width:min(460px,calc(100% - 16px))}.tutorial-body h3{font-size:13px}.tutorial-body p{font-size:9px}.tutorial-tip{font-size:8px}.tutorial-progress-bar{width:68px}.hud{gap:5px;padding:6px;min-height:72px}.profile{min-width:0;padding:4px 6px;gap:5px}.portrait{width:39px;height:39px;flex-basis:39px;font-size:22px}.profile-name{font-size:11px;max-width:67px}.profile-sub{font-size:8px}.level-chip{font-size:8px}.resources{gap:4px}.resource{min-width:0;padding:4px 5px;border-width:2px}.resource-label{display:none}.resource-value{font-size:11px}.resource-icon{font-size:14px}.meter{height:5px;margin-top:3px}.date-box{display:none}.round-btn{width:31px;height:34px;font-size:15px;border-width:2px}.scene-actions{max-width:64%;gap:5px;right:8px;bottom:9px}.world-action{font-size:9px;padding:7px 8px;border-width:2px}.quest{left:8px;bottom:9px;width:34vw;padding:7px 8px;border-width:2px}.quest strong{font-size:9px}.quest small{font-size:8px}.location-tag{left:8px;top:8px;padding:4px 8px;border-width:2px}.location-tag strong{font-size:10px}.location-tag small{font-size:8px}.location-tag span:first-child{font-size:16px}.bottom{gap:4px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-top-width:3px}.dock-btn{height:57px;min-width:0;border-width:2px;border-radius:10px}.dock-btn .ico{font-size:20px}.dock-btn .txt{font-size:8px}.panel-backdrop{padding:9px}.panel-window{max-height:86dvh;border-width:4px}.panel-head{padding:8px 10px}.panel-title{font-size:15px}.panel-content{padding:10px}.cards{gap:7px}.game-card{padding:7px;gap:7px;min-height:76px}.card-art{width:39px;height:42px;flex-basis:39px;font-size:23px}.card-body strong{font-size:10px}.card-body p{font-size:8px}.game-btn{padding:4px 6px;font-size:8px}.price{font-size:9px}}
-@media(max-width:420px){.profile{max-width:104px}.profile-name{max-width:59px}.resources .resource:nth-child(4){display:none}.dock-btn .txt{font-size:7px}.quest{width:37vw}.scene-actions{max-width:59%}.world-action{font-size:8px;padding:6px 7px}.cards{grid-template-columns:1fr}.panel-window{max-height:88dvh}.game-card{min-height:70px}.card-art{height:44px}}
+:root{color-scheme:dark;--bg:#101a17;--panel:#1b2a24;--panel2:#24382f;--line:#40594b;--ink:#edf2df;--muted:#aab9a3;--mint:#a9d78c;--mint2:#709e64;--gold:#e8c477;--red:#d98272;--shadow:#0a100d;--ui:"Trebuchet MS",system-ui,sans-serif;--pixel:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--ui);user-select:none}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}
+.game-shell{width:100vw;height:100dvh;max-width:1800px;margin:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#182720;border-bottom:1px solid var(--line);z-index:4}
+.brand{display:flex;align-items:center;gap:10px;min-width:185px}.brand-mark{width:38px;height:38px;display:grid;place-items:center;background:#314b38;border:2px solid #6b9563;border-radius:9px;font-family:var(--pixel);font-size:19px;color:var(--mint);box-shadow:inset 0 -4px #20362a}.brand-name{font-family:var(--pixel);font-size:17px;letter-spacing:1.7px;color:#e8f2d8}.brand-sub{font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.top-stats{display:flex;gap:7px;align-items:center;flex:1;min-width:0}.stat-chip{height:40px;min-width:82px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#213229;display:flex;flex-direction:column;justify-content:center}.stat-chip span{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.stat-chip strong{font-family:var(--pixel);font-size:13px;color:var(--ink);font-weight:700}.stat-chip.gold strong{color:var(--gold)}.stat-chip.green strong{color:var(--mint)}
+.profile-mini{min-width:130px;display:flex;align-items:center;gap:8px;padding:4px 9px;border-left:1px solid var(--line)}.avatar-mini{width:32px;height:32px;border-radius:8px;background:#344c3d;display:grid;place-items:center;font-family:var(--pixel);font-size:15px;color:var(--mint)}.profile-name{font-size:12px;font-weight:800;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-level{font-size:9px;color:var(--muted);margin-top:2px}
+.game-main{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr) 238px;gap:10px;padding:10px}
+.side{min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#40594b transparent}
+.widget{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 0 var(--shadow)}
+.widget-head{height:38px;padding:0 11px;display:flex;align-items:center;justify-content:space-between;background:#21342a;border-bottom:1px solid var(--line);font-family:var(--pixel);font-size:10px;letter-spacing:.5px;color:#e7efd9}
+.widget-head small{font-family:var(--ui);font-size:9px;letter-spacing:0;color:var(--muted)}
+.widget-body{padding:11px}
+.needs{display:grid;gap:10px}.need-row{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px}.need-label{font-size:10px;color:var(--muted)}.meter{height:9px;background:#0f1914;border:1px solid #3d5748;border-radius:99px;overflow:hidden}.meter b{display:block;height:100%;width:50%;background:var(--mint2);transition:width .18s}.meter.gold b{background:#cfac60}.meter.red b{background:#c76f65}
+.quest-mini{display:grid;gap:9px}.quest-item{padding:8px;border-radius:7px;background:#21342a;border:1px solid #344d3d}.quest-item strong{display:block;font-size:11px;margin-bottom:3px}.quest-item p{margin:0;font-size:10px;line-height:1.4;color:var(--muted)}.quest-progress{height:4px;background:#101a14;border-radius:6px;margin-top:7px;overflow:hidden}.quest-progress b{display:block;height:100%;background:var(--gold)}
+.town-note{font-size:10px;line-height:1.55;color:var(--muted)}.town-note strong{color:var(--mint)}
+.world-panel{position:relative;min-width:0;min-height:0;border:1px solid #506d55;border-radius:11px;background:#283f31;overflow:hidden;box-shadow:0 5px 0 var(--shadow)}
+.world-top{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.location-pill,.weather-pill{padding:7px 10px;background:#132019e8;border:1px solid #6b8d68;border-radius:7px;font-family:var(--pixel);font-size:10px;color:#e6efd8;box-shadow:0 2px 0 #0a100d}.location-pill span{color:var(--mint)}.weather-pill{font-family:var(--ui);font-size:10px;color:var(--muted)}
+#world{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.interaction-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 13px;background:#142219ed;border:1px solid #79956d;border-radius:7px;color:#f3f1df;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 #0a100d;pointer-events:none;opacity:0;transition:opacity .12s}.interaction-hint.visible{opacity:1}.interaction-hint kbd{font-family:var(--pixel);font-size:10px;color:var(--gold);margin-right:6px}
+.mobile-pad{display:none;position:absolute;left:12px;bottom:12px;z-index:3;grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px 38px;gap:3px;opacity:.88}.mobile-pad button{border:1px solid #91a98a;background:#16251dcc;border-radius:7px;font-size:15px;font-weight:900;touch-action:none}.mobile-pad [data-dir=up]{grid-column:2}.mobile-pad [data-dir=left]{grid-column:1;grid-row:2}.mobile-pad [data-dir=down]{grid-column:2;grid-row:2}.mobile-pad [data-dir=right]{grid-column:3;grid-row:2}
+.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.action-card{min-height:63px;padding:9px 7px;text-align:left;background:#21342a;border:1px solid #405c48;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s,border-color .15s,transform .15s}.action-card:hover{background:#2b4433;border-color:#88a878;transform:translateY(-1px)}.action-card .symbol{font-family:var(--pixel);font-size:15px;color:var(--mint)}.action-card strong{font-size:10px}.action-card small{font-size:9px;color:var(--muted)}
+.player-list{display:grid;gap:7px}.resident{display:flex;align-items:center;gap:8px;font-size:10px}.resident-dot{width:23px;height:23px;flex:0 0 23px;border-radius:6px;background:#314a39;display:grid;place-items:center;color:var(--mint);font-family:var(--pixel);font-size:10px}.resident span:last-child{margin-left:auto;color:var(--muted);font-size:9px}
+.bottom-nav{height:64px;flex:0 0 64px;padding:7px 12px;display:flex;justify-content:center;gap:8px;background:#182720;border-top:1px solid var(--line);z-index:4}.nav-btn{min-width:88px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#213229;display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:800;color:var(--muted);transition:background .15s,border-color .15s,color .15s}.nav-btn:hover,.nav-btn.active{background:#304736;border-color:#82a579;color:#eff5df}.nav-glyph{font-family:var(--pixel);font-size:13px;color:var(--mint)}
+.overlay{position:absolute;inset:0;z-index:10;background:#07100bd9;display:none;align-items:center;justify-content:center;padding:18px}.overlay.open{display:flex}.panel{width:min(600px,96%);max-height:min(720px,92%);display:flex;flex-direction:column;background:#1b2a24;border:1px solid #6a8764;border-radius:12px;box-shadow:0 10px 0 #080e0a;overflow:hidden}.panel-head{min-height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#263b2e;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-family:var(--pixel);font-size:14px;letter-spacing:.5px;color:#eff3df}.close-btn{width:32px;height:32px;border:1px solid #526c55;border-radius:7px;background:#17251c;font-size:18px}.panel-content{padding:16px;overflow:auto;line-height:1.5}.panel-foot{padding:11px 16px;background:#17251e;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.panel p{font-size:12px;color:var(--muted)}.panel h3{font-size:13px;margin:0 0 7px;color:#edf2df}.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item-card,.list-card{padding:11px;background:#22352a;border:1px solid #3e5945;border-radius:8px;min-width:0}.item-card strong,.list-card strong{display:block;font-size:12px}.item-card p,.list-card p{margin:5px 0 9px;font-size:10px;line-height:1.5}.item-top{display:flex;justify-content:space-between;gap:8px}.item-qty{font-family:var(--pixel);font-size:10px;color:var(--gold)}.price{font-family:var(--pixel);font-size:10px;color:var(--gold)}
+.primary-btn,.soft-btn,.danger-btn{border:1px solid #7fa174;border-radius:7px;padding:9px 13px;background:#668c59;color:#101c12;font-size:11px;font-weight:900}.soft-btn{background:#293f31;color:#e6efd9;border-color:#536d58}.danger-btn{background:#58352f;color:#f4ded5;border-color:#95645a}.small-btn{padding:6px 9px;font-size:10px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{display:inline-block;padding:3px 6px;border:1px solid #607b5e;border-radius:5px;font-size:9px;color:var(--mint)}.muted{color:var(--muted)}.divider{height:1px;background:#364d3d;margin:13px 0}
+.dialogue{padding:13px;background:#22352a;border:1px solid #506b50;border-radius:8px;color:#eaf0dc;font-size:12px;line-height:1.6}.choice-list{display:grid;gap:7px;margin-top:12px}.choice-btn{width:100%;padding:10px 12px;text-align:left;border:1px solid #465f4b;border-radius:7px;background:#24392c;font-size:11px}.choice-btn:hover{background:#314c38;border-color:#8aa979}.progress-track{height:8px;background:#101a14;border-radius:9px;overflow:hidden}.progress-track b{display:block;height:100%;background:var(--gold)}
+.work-order{padding:17px;border:1px solid #617c5d;background:#24392b;border-radius:9px;text-align:center}.work-order .big{font-family:var(--pixel);font-size:19px;color:var(--gold);margin:5px}
+.toast{position:absolute;z-index:15;left:50%;bottom:85px;transform:translate(-50%,15px);padding:9px 14px;background:#1b3024;border:1px solid #a0bc87;border-radius:8px;font-size:11px;box-shadow:0 4px 0 #09110b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.start-card{width:min(530px,95%);padding:26px;background:#1b2a24;border:1px solid #7e9c6e;border-radius:14px;box-shadow:0 12px 0 #080e0a;text-align:center}.start-logo{font-family:var(--pixel);font-size:clamp(27px,6vw,46px);letter-spacing:4px;color:#dceac6;text-shadow:3px 3px #4f704b}.start-kicker{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--mint);margin:7px 0 16px}.start-card>p{font-size:12px;line-height:1.6;color:var(--muted);max-width:390px;margin:0 auto 18px}.start-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.start-form label{font-size:10px;color:var(--muted);display:grid;gap:5px}.start-form input,.start-form select{width:100%;padding:10px;border:1px solid #526a55;border-radius:7px;background:#101b15;color:var(--ink)}.start-form .wide{grid-column:1/-1}.start-form button{grid-column:1/-1;padding:12px;margin-top:4px}.start-note{font-size:9px;color:#8d9d88;margin-top:12px}
+@media(max-width:1080px){.game-main{grid-template-columns:190px minmax(0,1fr)}.side.right{display:none}.brand{min-width:150px}.stat-chip{min-width:72px}.profile-mini{min-width:100px}}
+@media(max-width:720px){.topbar{height:58px;flex-basis:58px;padding:6px 8px;gap:7px}.brand{min-width:auto}.brand-mark{width:32px;height:32px;font-size:15px}.brand-name{font-size:13px}.brand-sub{font-size:8px}.top-stats{gap:4px}.stat-chip{height:35px;min-width:56px;padding:4px 6px}.stat-chip span{font-size:7px}.stat-chip strong{font-size:10px}.profile-mini{display:none}.game-main{display:block;padding:6px}.side.left{display:none}.world-panel{height:100%;min-height:0}.bottom-nav{height:58px;flex-basis:58px;gap:4px;padding:5px 4px}.nav-btn{min-width:0;flex:1;flex-direction:column;gap:2px;padding:4px;font-size:9px}.nav-glyph{font-size:11px}.mobile-pad{display:grid}.interaction-hint{bottom:10px;left:auto;right:10px;transform:none;max-width:58%;font-size:10px}.toast{bottom:72px}.panel{max-height:88%}}
+@media(max-width:420px){.brand-name{font-size:11px;letter-spacing:1px}.brand-sub{display:none}.stat-chip:nth-child(3){display:none}.start-form{grid-template-columns:1fr}.start-form .wide,.start-form button{grid-column:auto}.panel-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="game">
-  <header class="hud">
-    <button class="profile" data-open="profile" aria-label="Abrir perfil">
-      <span class="portrait" id="portrait">👦</span>
-      <span><span class="profile-name" id="player-name">Alex</span><span class="profile-sub" id="profile-sub">18 años · Nivel 1</span><span class="level-chip" id="level-chip">NOVATO</span></span>
-    </button>
-    <div class="resources">
-      <div class="resource"><div class="resource-top"><span class="resource-icon">💵</span><span class="resource-value" id="cash">$0</span></div><div class="resource-label">DINERO</div></div>
-      <div class="resource"><div class="resource-top"><span class="resource-icon">🍔</span><span class="resource-value" id="hunger-value">20%</span></div><div class="resource-label">HAMBRE</div><div class="meter yellow" id="hunger-meter"><span></span></div></div>
-      <div class="resource"><div class="resource-top"><span class="resource-icon">⚡</span><span class="resource-value" id="energy-value">90%</span></div><div class="resource-label">ENERGÍA</div><div class="meter" id="energy-meter"><span></span></div></div>
-      <div class="resource"><div class="resource-top"><span class="resource-icon">❤️</span><span class="resource-value" id="health-value">100%</span></div><div class="resource-label">SALUD</div><div class="meter" id="health-meter"><span></span></div></div>
-      <div class="resource"><div class="resource-top"><span class="resource-icon">😊</span><span class="resource-value" id="happy-value">60%</span></div><div class="resource-label">ÁNIMO</div><div class="meter" id="happy-meter"><span></span></div></div>
-    </div>
-    <div class="hud-right">
-      <div class="date-box"><small id="date-small">DÍA 1</small><strong id="clock">08:00</strong></div>
-      <button class="help-btn" data-tutorial-open aria-label="Abrir tutorial">?</button>
-      <button class="round-btn" data-open="diary" aria-label="Diario">📋</button>
-    </div>
-  </header>
-
-  <main class="world">
-    <canvas id="scene" aria-label="Escenario del juego"></canvas>
-    <div id="movement-hint">Moverse: W A S D · Flechas</div>
-    <div id="mobile-controls" aria-label="Controles táctiles">
-      <button class="move-key" data-direction="up" aria-label="Arriba">▲</button>
-      <button class="move-key" data-direction="left" aria-label="Izquierda">◀</button>
-      <button class="move-key" data-direction="down" aria-label="Abajo">▼</button>
-      <button class="move-key" data-direction="right" aria-label="Derecha">▶</button>
-    </div>
-    <div class="tutorial-layer hidden" id="tutorial-layer">
-      <section class="tutorial-card" role="dialog" aria-live="polite" aria-labelledby="tutorial-title">
-        <header class="tutorial-head">
-          <div class="tutorial-avatar">👩🏻‍💻</div>
-          <div class="tutorial-guide">MÍA · TU GUÍA<small>Aprende a empezar tu nueva vida</small></div>
-          <div class="tutorial-progress"><span id="tutorial-count">1 / 7</span><div class="tutorial-progress-bar"><span id="tutorial-progress-fill"></span></div></div>
-        </header>
-        <div class="tutorial-body">
-          <h3 id="tutorial-title">¡Bienvenido a Idle Guy Life!</h3>
-          <p id="tutorial-text">Aquí construirás tu vida poco a poco.</p>
-          <div class="tutorial-tip" id="tutorial-tip">Cada decisión cuenta.</div>
-        </div>
-        <div class="tutorial-actions">
-          <button class="tutorial-skip" data-tutorial-skip>Saltar tutorial</button>
-          <button class="tutorial-next" id="tutorial-next" data-tutorial-next>Comenzar ▶</button>
-        </div>
-      </section>
-    </div>
-    <div class="location-tag"><span id="location-icon">🏙️</span><span><strong id="location-name">La calle</strong><small id="location-desc">Un nuevo comienzo</small></span></div>
-    <div class="quest"><span class="quest-label">OBJETIVO ACTUAL</span><strong id="quest-title">Consigue tus primeros 20 $</strong><small id="quest-desc">Busca chatarra o acepta un trabajo puntual.</small></div>
-    <div class="scene-actions" id="scene-actions"></div>
-  </main>
-
-  <nav class="bottom" aria-label="Menú del juego">
-    <button class="dock-btn active" data-open="city"><span class="ico">🗺️</span><span class="txt">CIUDAD</span></button>
-    <button class="dock-btn" data-open="work"><span class="ico">💼</span><span class="txt">TRABAJO</span></button>
-    <button class="dock-btn" data-open="study"><span class="ico">🎓</span><span class="txt">ESTUDIOS</span></button>
-    <button class="dock-btn" data-open="shop"><span class="ico">🛍️</span><span class="txt">TIENDA</span></button>
-    <button class="dock-btn" data-open="social"><span class="ico">💗</span><span class="txt">SOCIAL</span></button>
-    <button class="dock-btn" data-open="health"><span class="ico">🏥</span><span class="txt">SALUD</span></button>
-    <button class="dock-btn" data-open="leisure"><span class="ico">🎳</span><span class="txt">OCIO</span></button>
-  </nav>
-
-  <div class="panel-backdrop hidden" id="panel-backdrop">
-    <section class="panel-window" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-      <header class="panel-head"><div><div class="panel-title" id="panel-title">CIUDAD</div><div class="panel-subtitle" id="panel-subtitle">Elige dónde quieres ir</div></div><button class="close" data-close aria-label="Cerrar">×</button></header>
-      <div class="panel-content" id="panel-content"></div>
-    </section>
+<div class="game-shell">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">L</div><div><div class="brand-name">LUNARIA</div><div class="brand-sub">un mundo por descubrir</div></div></div>
+  <div class="top-stats">
+    <div class="stat-chip gold"><span>Monedas</span><strong id="hud-coins">80</strong></div>
+    <div class="stat-chip green"><span>Nivel</span><strong id="hud-level">1 · 0 XP</strong></div>
+    <div class="stat-chip"><span>Día / hora</span><strong id="hud-time">Día 1 · 08:00</strong></div>
   </div>
-
-  <div class="start-screen hidden" id="start-screen">
-    <form class="start-card" id="start-form">
-      <div class="logo">✦ IDLE GUY LIFE</div>
-      <h1>Tu vida empieza hoy.</h1>
-      <p>Sin dinero, sin trabajo y con todo por delante. Cada decisión cuenta. ¿Cómo quieres empezar?</p>
-      <label class="field" for="name-input">NOMBRE DEL PERSONAJE</label>
-      <input class="text-field" id="name-input" maxlength="20" value="Alex" autocomplete="off" required>
-      <span class="field">TU PUNTO DE PARTIDA</span>
-      <div class="start-options">
-        <button type="button" class="start-option selected" data-start="street"><strong>🛣️ Sin hogar</strong><small>Empiezas en la calle, sin dinero ni trabajo. El reto más difícil.</small></button>
-        <button type="button" class="start-option" data-start="parents"><strong>🏠 Con tus padres</strong><small>Tienes una habitación pequeña, pero sigues sin dinero ni trabajo.</small></button>
-      </div>
-      <button class="start-go" type="submit">EMPEZAR A JUGAR ▶</button>
-    </form>
-  </div>
-  <div class="toast hidden" id="toast"></div>
+  <div class="profile-mini"><div class="avatar-mini" id="hud-avatar">L</div><div><div class="profile-name" id="hud-name">Aventurero</div><div class="profile-level" id="hud-area">Plaza central</div></div></div>
+</header>
+<main class="game-main">
+  <aside class="side left">
+    <section class="widget"><div class="widget-head">ESTADO <small id="condition-label">De buen ánimo</small></div><div class="widget-body"><div class="needs">
+      <div class="need-row"><span class="need-label">Energía</span><div class="meter"><b id="bar-energy"></b></div></div>
+      <div class="need-row"><span class="need-label">Hambre</span><div class="meter gold"><b id="bar-hunger"></b></div></div>
+      <div class="need-row"><span class="need-label">Ánimo</span><div class="meter"><b id="bar-mood"></b></div></div>
+      <div class="need-row"><span class="need-label">Salud</span><div class="meter red"><b id="bar-health"></b></div></div>
+    </div></div></section>
+    <section class="widget"><div class="widget-head">TUS ENCARGOS <small id="quest-count">0 activos</small></div><div class="widget-body"><div class="quest-mini" id="mini-quests"></div></div></section>
+    <section class="widget"><div class="widget-head">LUNARIA <small>guía local</small></div><div class="widget-body"><div class="town-note"><strong>Explora sin prisa.</strong><br>Habla con la gente, acepta encargos, reúne materiales y descubre rincones del pueblo. Nadie te marca un único camino.</div><div class="divider"></div><div class="town-note">Movimiento: <strong>WASD</strong> o flechas.<br>Interactuar: <strong>E</strong>.<br>Menús: botones inferiores.</div></div></section>
+    <section class="widget"><div class="widget-head">ACCIONES</div><div class="widget-body"><div class="side-actions">
+      <button class="action-card" data-action="panel" data-panel="jobs"><span class="symbol">↗</span><strong>Trabajos</strong><small>Turnos y encargos</small></button>
+      <button class="action-card" data-action="panel" data-panel="shop"><span class="symbol">◇</span><strong>Comercios</strong><small>Comprar y vender</small></button>
+      <button class="action-card" data-action="panel" data-panel="inventory"><span class="symbol">▤</span><strong>Mochila</strong><small>Objetos y recursos</small></button>
+      <button class="action-card" data-action="panel" data-panel="quests"><span class="symbol">✧</span><strong>Misiones</strong><small>Tu historia</small></button>
+    </div></div></section>
+  </aside>
+  <section class="world-panel">
+    <div class="world-top"><div class="location-pill">ZONA <span id="location-name">PLAZA CENTRAL</span></div><div class="weather-pill" id="weather-label">Tiempo despejado · Primavera</div></div>
+    <canvas id="world" aria-label="Mundo de Lunaria. Usa WASD o las flechas para moverte."></canvas>
+    <div class="interaction-hint" id="interaction-hint"><kbd>E</kbd><span id="hint-text">Interactuar</span></div>
+    <div class="mobile-pad" aria-label="Controles táctiles"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+    <div class="overlay" id="panel-overlay"><section class="panel"><header class="panel-head"><h2 id="panel-title">LUNARIA</h2><button class="close-btn" data-action="close" aria-label="Cerrar">×</button></header><div class="panel-content" id="panel-content"></div><footer class="panel-foot" id="panel-foot"><button class="soft-btn" data-action="close">Volver</button></footer></section></div>
+    <div class="toast" id="toast"></div>
+  </section>
+  <aside class="side right">
+    <section class="widget"><div class="widget-head">HABITANTES <small>hoy en el pueblo</small></div><div class="widget-body"><div class="player-list" id="resident-list"></div></div></section>
+    <section class="widget"><div class="widget-head">BOLSA</div><div class="widget-body"><div class="row-between"><span class="muted" style="font-size:10px">Monedas disponibles</span><strong id="side-coins" style="font-family:var(--pixel);color:var(--gold)">80</strong></div><div class="divider"></div><div id="bag-summary" class="town-note">La mochila está lista para llenarse.</div></div></section>
+    <section class="widget"><div class="widget-head">REGISTRO</div><div class="widget-body"><div id="activity-log" class="town-note">Has llegado a Lunaria. El pueblo despierta poco a poco.</div></div></section>
+  </aside>
+</main>
+<footer class="bottom-nav">
+  <button class="nav-btn active" data-action="panel" data-panel="character"><span class="nav-glyph">◈</span>Personaje</button>
+  <button class="nav-btn" data-action="panel" data-panel="inventory"><span class="nav-glyph">▤</span>Mochila</button>
+  <button class="nav-btn" data-action="panel" data-panel="quests"><span class="nav-glyph">✧</span>Misiones</button>
+  <button class="nav-btn" data-action="panel" data-panel="map"><span class="nav-glyph">⌖</span>Mapa</button>
+  <button class="nav-btn" data-action="panel" data-panel="jobs"><span class="nav-glyph">↗</span>Trabajo</button>
+  <button class="nav-btn" data-action="panel" data-panel="settings"><span class="nav-glyph">⚙</span>Ajustes</button>
+</footer>
 </div>
-
+<div class="overlay open" id="start-screen">
+  <section class="start-card">
+    <div class="start-logo">LUNARIA</div><div class="start-kicker">un mundo por descubrir</div>
+    <p>Un pueblo pequeño, muchas historias y ninguna prisa. Conoce a sus habitantes, consigue tu propio dinero, reúne objetos y haz que Lunaria se sienta como casa.</p>
+    <form class="start-form" id="start-form">
+      <label class="wide">¿Cómo te llamas?<input id="nickname" maxlength="16" value="Aventurero" autocomplete="off"></label>
+      <label>Aspecto<select id="skin-choice"><option value="0">Cálido</option><option value="1">Oliva</option><option value="2">Canela</option><option value="3">Oscuro</option></select></label>
+      <label>Cabello<select id="hair-choice"><option value="0">Castaño</option><option value="1">Negro</option><option value="2">Rubio</option><option value="3">Rojizo</option></select></label>
+      <button class="primary-btn" type="submit" id="start-button">Entrar en Lunaria</button>
+    </form>
+    <div class="start-note">Partida guardada en este navegador · Sin compras ni APIs externas</div>
+  </section>
+</div>
 <script>
-(() => {
-"use strict";
-const SAVE_KEY="idle-guy-life-game-v2";
-const SPEED=.25;
-const OFFLINE_LIMIT=4*60*60;
-const months=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-const locations={
-  street:{name:"La calle",icon:"🛣️",desc:"El comienzo de tu historia",sky:"#9ed5ee"},
-  home:{name:"Tu habitación",icon:"🏠",desc:"Un lugar donde descansar",sky:"#e7d4a9"},
-  work:{name:"Zona comercial",icon:"🏪",desc:"Oportunidades de trabajo",sky:"#a9d4e8"},
-  university:{name:"Universidad",icon:"🎓",desc:"Aprende y mejora tu futuro",sky:"#9fcde2"},
-  gym:{name:"Gimnasio",icon:"🏋️",desc:"Entrena cuerpo y mente",sky:"#b8c7d0"},
-  shop:{name:"Supermercado",icon:"🛒",desc:"Todo lo que necesitas",sky:"#b2d7e4"},
-  clinic:{name:"Centro médico",icon:"🏥",desc:"Cuida de tu salud",sky:"#bfe0e5"},
-  fun:{name:"Centro de ocio",icon:"🎳",desc:"Desconecta un rato",sky:"#accee0"},
-  park:{name:"Parque del barrio",icon:"🌳",desc:"Respira y conoce gente",sky:"#a9d8b1"}
+'use strict';
+const canvas=document.getElementById('world');
+const ctx=canvas.getContext('2d',{alpha:false});
+const atlas=new Image();
+atlas.crossOrigin='anonymous';
+atlas.src='assets/mmo/world-tileset.png';
+let atlasReady=false;
+atlas.onload=()=>{atlasReady=true;};
+const SAVE_KEY='lunaria-save-v1';
+const TILE=16,WORLD_W=72*TILE,WORLD_H=50*TILE;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmt=(n)=>Math.round(n).toLocaleString('es-ES');
+const escapeHTML=(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const itemDefs={
+  bread:{name:'Pan de pueblo',desc:'Un pan recién hecho. Recupera hambre y algo de energía.',price:8,food:24,energy:5,gift:1},
+  tea:{name:'Té de hierbas',desc:'Una taza caliente que levanta el ánimo.',price:12,mood:13,gift:5},
+  flower:{name:'Flor silvestre',desc:'Un detalle sencillo que alegra el día.',price:9,gift:7},
+  berry:{name:'Bayas dulces',desc:'Fruta recogida en los caminos del bosque.',price:4,food:9,gift:2},
+  mushroom:{name:'Seta de bosque',desc:'Un ingrediente común. Mejor cocinarla antes de comer.',price:7,gift:1},
+  stone:{name:'Piedra lisa',desc:'Material para pequeñas reparaciones.',price:5,gift:0},
+  wood:{name:'Madera',desc:'Tablas ligeras para el taller.',price:6,gift:0},
+  fish:{name:'Pez de río',desc:'Una captura fresca del lago.',price:14,food:20,gift:4},
+  cloth:{name:'Tela suave',desc:'Un retal para fabricar accesorios.',price:18,gift:0},
+  cookie:{name:'Galleta casera',desc:'Un dulce para compartir.',price:15,food:13,mood:5,gift:9},
+  soup:{name:'Sopa caliente',desc:'Recupera hambre y energía.',price:22,food:36,energy:10,gift:3},
+  charm:{name:'Amuleto de Lunaria',desc:'Un pequeño recuerdo del pueblo.',price:30,gift:12}
 };
-const jobs=[
-  {id:"cleaner",name:"Limpiador",place:"Servicios urbanos",salary:34,icon:"🧹",desc:"Mantén limpias las calles y los edificios.",req:{skill:0}},
-  {id:"courier",name:"Repartidor",place:"Mensajería local",salary:52,icon:"🛵",desc:"Entrega pedidos por toda la ciudad.",req:{strength:12,skill:5}},
-  {id:"cashier",name:"Cajero",place:"Supermercado Market",salary:69,icon:"🛒",desc:"Atiende a los clientes y gestiona la caja.",req:{charisma:20,skill:12}},
-  {id:"office",name:"Auxiliar de oficina",place:"Norte & Asociados",salary:105,icon:"💻",desc:"Organiza documentos y ayuda al equipo.",req:{intelligence:32,skill:26}},
-  {id:"developer",name:"Desarrollador junior",place:"Pixel North",salary:165,icon:"👨‍💻",desc:"Crea soluciones y desarrolla productos.",req:{intelligence:52,skill:52}},
-  {id:"manager",name:"Jefe de equipo",place:"Pixel North",salary:255,icon:"📊",desc:"Coordina personas y dirige proyectos.",req:{intelligence:60,skill:70,charisma:48}}
+const questDefs=[
+  {id:'welcome',title:'Un nuevo comienzo',npc:'mia',desc:'Acércate a la cafetería y conoce a Mía.',goal:'talk',need:1,reward:25,xp:20},
+  {id:'berries',title:'Un desayuno silvestre',npc:'mia',desc:'Recoge tres bayas para preparar una tarta.',goal:'berry',need:3,reward:55,xp:35},
+  {id:'repairs',title:'Manos a la obra',npc:'teo',desc:'Reúne cuatro piedras para el taller.',goal:'stone',need:4,reward:65,xp:42},
+  {id:'river',title:'Del lago a la mesa',npc:'kai',desc:'Consigue dos peces en la orilla.',goal:'fish',need:2,reward:80,xp:50},
+  {id:'firstshift',title:'Un turno honrado',npc:'leo',desc:'Completa un turno de trabajo.',goal:'work',need:1,reward:70,xp:55}
 ];
-const statNames={energy:"Energía",hunger:"Hambre",health:"Salud",happiness:"Ánimo",intelligence:"Inteligencia",strength:"Fuerza",charisma:"Carisma",skill:"Habilidad",reputation:"Reputación"};
-let state=null,scene="street",panel=null,startMode="street",lastTick=Date.now(),fraction=0,toastTimer=0,frame=0,canvas,ctx,playerPose=0,poseUntil=0,spriteReady=false;
-let player={x:.52,y:.82,dir:"down",moving:false,walkClock:0};
-const heldDirections=new Set();
-const characterSheet=new Image();
-let characterReady=false;
-characterSheet.src="assets/player.svg";
-characterSheet.addEventListener("load",()=>{characterReady=true;drawWorld();});
-characterSheet.addEventListener("error",()=>{characterReady=false;});
-const spriteSheet=new Image();
-spriteSheet.src="assets/sprites.svg";
-spriteSheet.addEventListener("load",()=>{spriteReady=true;drawWorld();});
-spriteSheet.addEventListener("error",()=>{spriteReady=false;});
-const el=id=>document.getElementById(id);
-const clamp=n=>Math.max(0,Math.min(100,n));
-const cash=n=>"$"+Math.round(n).toLocaleString("es-ES");
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const jobNow=()=>jobs.find(j=>j.id===state.job);
-const dateString=()=>pad(state.day)+" "+months[state.month]+" "+state.year;
-const pad=n=>String(n).padStart(2,"0");
-function newGame(name,mode){
-  state={version:2,name:name.trim().slice(0,20)||"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,money:0,totalEarned:0,stats:{energy:88,hunger:24,health:96,happiness:62,intelligence:20,strength:18,charisma:18,skill:0,reputation:0},job:null,friend:12,partner:false,home:mode==="parents"?"parents":"street",university:false,clothes:0,level:1,xp:0,days:0,soupDay:-1,log:[],savedAt:Date.now(),gameOver:false,tutorial:{step:0,done:false,moved:false,earned:false,ate:false,gotJob:false,worked:false},position:{x:.52,y:mode==="parents"?.84:.82,scene:mode==="parents"?"home":"street"}};
-  addLog("Has comenzado tu nueva vida. Hoy empieza todo.","system");
-  scene=mode==="parents"?"home":"street";
-  player={x:.52,y:mode==="parents"?.84:.82,dir:"down",moving:false,walkClock:0};
-  heldDirections.clear();
-  save();el("start-screen").classList.add("hidden");renderAll();renderTutorial();notify("¡Buena suerte, "+state.name+"!");
-}
-function addLog(text,type="life"){
-  state.log.unshift({text,type,day:state.days+1});
-  state.log=state.log.slice(0,40);
-}
-function save(){
-  if(!state)return;
-  state.savedAt=Date.now();
-  state.position={x:player.x,y:player.y,dir:player.dir,scene};
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}
-}
-function load(){
+const npcDefs=[
+  {id:'mia',name:'Mía',role:'Barista',x:25*TILE+48,y:13*TILE+8,skin:1,hair:2,shirt:'#d78d72',likes:'flower',line:'¡Hola! La cafetería huele a canela desde primera hora. ¿Te apetece ayudarme con algo?'},
+  {id:'noa',name:'Noa',role:'Ilustradora',x:17*TILE+8,y:19*TILE+10,skin:2,hair:3,shirt:'#7f9ac9',likes:'berry',line:'Estoy dibujando los rincones de Lunaria. Cada persona ve un pueblo distinto, ¿verdad?'},
+  {id:'teo',name:'Teo',role:'Carpintero',x:46*TILE+44,y:35*TILE+6,skin:0,hair:1,shirt:'#c18b55',likes:'stone',line:'Si encuentras piedras lisas, tráelas al taller. Siempre hay algo que reparar por aquí.'},
+  {id:'iris',name:'Iris',role:'Librera',x:26*TILE+45,y:37*TILE+5,skin:3,hair:0,shirt:'#9b82bd',likes:'tea',line:'Los libros guardan recuerdos de gente que quizá nunca lleguemos a conocer.'},
+  {id:'alba',name:'Alba',role:'Enfermera',x:11*TILE+50,y:29*TILE+8,skin:1,hair:1,shirt:'#8cb9a5',likes:'soup',line:'No olvides descansar y comer. Hasta los aventureros necesitan cuidarse.'},
+  {id:'kai',name:'Kai',role:'Pescador',x:14*TILE+25,y:37*TILE+8,skin:2,hair:1,shirt:'#6c9da8',likes:'cookie',line:'El lago está tranquilo. Cuando el agua brilla así, suele haber peces cerca.'},
+  {id:'leo',name:'Leo',role:'Encargado del pueblo',x:43*TILE+30,y:15*TILE+6,skin:0,hair:0,shirt:'#b39a61',likes:'charm',line:'Bienvenido. En Lunaria siempre necesitamos manos dispuestas a echar una mano.'}
+];
+const buildings=[
+  {id:'home',name:'Tu casa',x:7*TILE,y:7*TILE,w:6*TILE,h:5*TILE,kind:'home',roof:'#865e46'},
+  {id:'cafe',name:'Cafetería Lumbre',x:24*TILE,y:7*TILE,w:7*TILE,h:5*TILE,kind:'cafe',roof:'#9a624e'},
+  {id:'hall',name:'Ayuntamiento',x:42*TILE,y:7*TILE,w:7*TILE,h:5*TILE,kind:'hall',roof:'#798956'},
+  {id:'clinic',name:'Clínica del Roble',x:7*TILE,y:25*TILE,w:7*TILE,h:5*TILE,kind:'clinic',roof:'#8a9e88'},
+  {id:'market',name:'Tienda de Iris',x:52*TILE,y:25*TILE,w:6*TILE,h:5*TILE,kind:'market',roof:'#b48551'},
+  {id:'library',name:'Biblioteca',x:24*TILE,y:33*TILE,w:7*TILE,h:5*TILE,kind:'library',roof:'#726e91'},
+  {id:'workshop',name:'Taller de Teo',x:43*TILE,y:38*TILE,w:7*TILE,h:5*TILE,kind:'workshop',roof:'#8d6948'}
+];
+const trees=[
+  [3,5,0],[16,4,1],[20,6,2],[34,5,0],[37,7,1],[53,5,2],[60,8,0],[66,6,1],
+  [3,15,2],[17,14,0],[21,16,1],[36,15,2],[51,15,0],[58,16,1],[67,17,2],
+  [3,35,0],[5,40,1],[17,30,2],[19,36,0],[33,42,1],[37,38,2],[54,35,0],[60,39,1],[67,34,2],
+  [4,46,1],[10,44,0],[17,45,2],[31,46,1],[37,46,0],[54,46,2],[64,45,1],[69,43,0]
+];
+const nodes=[
+  {id:'berry-a',x:18*TILE+15,y:22*TILE+8,type:'berry',label:'Matorral de bayas',cooldown:160},
+  {id:'berry-b',x:21*TILE+20,y:28*TILE+20,type:'berry',label:'Matorral de bayas',cooldown:160},
+  {id:'stone-a',x:18*TILE+8,y:40*TILE+9,type:'stone',label:'Piedras lisas',cooldown:190},
+  {id:'stone-b',x:38*TILE+11,y:31*TILE+14,type:'stone',label:'Piedras lisas',cooldown:190},
+  {id:'wood-a',x:34*TILE+12,y:41*TILE+9,type:'wood',label:'Madera caída',cooldown:210},
+  {id:'mush-a',x:8*TILE+11,y:39*TILE+8,type:'mushroom',label:'Setas',cooldown:180},
+  {id:'flower-a',x:19*TILE+2,y:18*TILE+8,type:'flower',label:'Flores',cooldown:140},
+  {id:'fish-a',x:14*TILE+48,y:34*TILE+15,type:'fish',label:'Zona de pesca',cooldown:120}
+];
+const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
+trees.forEach(t=>obstacles.push({x:t[0]*TILE+6,y:t[1]*TILE+14,w:24,h:18}));
+const defaultState=()=>({
+  version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0},coins:80,level:1,xp:0,
+  energy:100,hunger:88,mood:75,health:100,day:1,minutes:8*60,
+  position:{x:34*TILE,y:22*TILE,dir:'down'},inventory:{bread:2,berry:1,flower:1},
+  affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0},activeQuests:['welcome'],completedQuests:[],
+  progress:{talk:0,berry:0,stone:0,fish:0,work:0},readyQuests:[],nodeReady:{},talkedToday:{},
+  lastShiftMinute:-1000,lastSave:Date.now(),settings:{sound:false}
+});
+function loadState(){
   try{
-    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-    if(!s||s.version!==2||!s.stats||!s.name)return false;
-    state=s;
-    scene=locations[s.position?.scene]?s.position.scene:"street";
-    player={x:Number.isFinite(s.position?.x)?s.position.x:.52,y:Number.isFinite(s.position?.y)?s.position.y:(scene==="home"?.84:.82),dir:["left","right","up","down"].includes(s.position?.dir)?s.position.dir:"down",moving:false,walkClock:0};
-    state.tutorial=state.tutorial||{step:0,done:false,moved:false,earned:!!s.money,ate:false,gotJob:!!s.job,worked:false};
-    const away=Math.max(0,Math.min(OFFLINE_LIMIT,(Date.now()-(Number(s.savedAt)||Date.now()))/1000));
-    if(away>0)advance(Math.floor(away*SPEED),false);
-    if(away>120)addLog("Mientras no estabas, pasaron "+Math.round(away/60)+" minutos y tu vida siguió avanzando.","system");
-    save();return true;
-  }catch(e){return false;}
+    const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(!saved||saved.version!==1)return defaultState();
+    const fresh=defaultState();
+    const merged={...fresh,...saved,profile:{...fresh.profile,...saved.profile},position:{...fresh.position,...saved.position},inventory:{...fresh.inventory,...saved.inventory},affinity:{...fresh.affinity,...saved.affinity},progress:{...fresh.progress,...saved.progress},settings:{...fresh.settings,...saved.settings}};
+    const away=clamp((Date.now()-(saved.lastSave||Date.now()))/1000,0,4*60*60);
+    if(merged.started&&away>60){merged.hunger=clamp(merged.hunger-away/180,0,100);merged.mood=clamp(merged.mood-away/420,0,100);}
+    merged.lastSave=Date.now();
+    return merged;
+  }catch(e){return defaultState();}
 }
-function nextDay(){
-  state.days++;state.day++;
-  if(state.day>30){
-    state.day=1;state.month++;
-    if(state.month>11){state.month=0;state.year++;state.age++;addLog("Has cumplido "+state.age+" años. ¡Feliz cumpleaños!","event");}
-    if(state.home==="dorm"){
-      const rent=42;
-      if(state.money>=rent){state.money-=rent;addLog("Has pagado "+cash(rent)+" de alquiler.","money");}
-      else{state.stats.happiness=clamp(state.stats.happiness-7);addLog("No has podido pagar el alquiler. El casero te ha avisado.","event");}
+let state=loadState();
+let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down',moving:false,walk:0};
+let camera={x:0,y:0};
+let keys=new Set(),touchDirections=new Set();
+let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
+let lastFrame=0,uiTimer=0,gameStarted=state.started;
+let worldView={w:640,h:360,scale:1};
+const residents=document.getElementById('resident-list');
+const panelOverlay=document.getElementById('panel-overlay');
+const panelContent=document.getElementById('panel-content');
+const panelTitle=document.getElementById('panel-title');
+const panelFoot=document.getElementById('panel-foot');
+const hint=document.getElementById('interaction-hint');
+const hintText=document.getElementById('hint-text');
+function save(){
+  state.position={x:player.x,y:player.y,dir:player.dir};
+  state.lastSave=Date.now();
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){showToast('No se pudo guardar en este navegador.');}
+}
+function showToast(message){
+  const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function logActivity(message){const box=document.getElementById('activity-log');if(box)box.textContent=message;}
+function addItem(id,amount=1){state.inventory[id]=(state.inventory[id]||0)+amount;renderUI();}
+function removeItem(id,amount=1){if((state.inventory[id]||0)<amount)return false;state.inventory[id]-=amount;if(state.inventory[id]<=0)delete state.inventory[id];renderUI();return true;}
+function addXP(amount){
+  state.xp+=amount;
+  while(state.xp>=state.level*100){state.xp-=state.level*100;state.level++;state.energy=clamp(state.energy+15,0,100);showToast('¡Has subido al nivel '+state.level+'!');}
+}
+function worldMinute(){return (state.day-1)*1440+state.minutes;}
+function advanceMinutes(amount){
+  const oldDay=state.day;state.minutes+=amount;
+  while(state.minutes>=1440){state.minutes-=1440;state.day++;state.talkedToday={};state.mood=clamp(state.mood+8,0,100);showToast('Ha comenzado el día '+state.day+'.');}
+  if(state.minutes<0)state.minutes=0;
+  state.hunger=clamp(state.hunger-amount*.012,0,100);state.energy=clamp(state.energy-amount*.006,0,100);
+  if(state.hunger<12){state.health=clamp(state.health-amount*.003,0,100);state.mood=clamp(state.mood-amount*.006,0,100);}
+  if(state.energy<8)state.mood=clamp(state.mood-amount*.004,0,100);
+  if(oldDay!==state.day)save();
+}
+function timeLabel(){const h=Math.floor(state.minutes/60)%24,m=Math.floor(state.minutes%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function zoneName(x=player.x,y=player.y){
+  if(x<17*TILE&&y>24*TILE)return 'Lago del Sauce';
+  if(x<17*TILE&&y<21*TILE)return 'Barrio del Roble';
+  if(x>50*TILE&&y>23*TILE)return 'Mercado';
+  if(y>32*TILE)return 'Camino del Bosque';
+  if(y<18*TILE&&x>37*TILE)return 'Ayuntamiento';
+  if(x>20*TILE&&x<38*TILE&&y<18*TILE)return 'Plaza de la Cafetería';
+  return 'Plaza central';
+}
+function npcAt(n){
+  const hour=state.minutes/60;
+  const p={x:n.x,y:n.y};
+  if(n.id==='mia'&&(hour>=19||hour<7)){p.x=10*TILE+40;p.y=15*TILE;}
+  if(n.id==='noa'&&hour>=17){p.x=27*TILE+45;p.y=39*TILE+15;}
+  if(n.id==='teo'&&hour>=18){p.x=35*TILE+25;p.y=23*TILE+10;}
+  if(n.id==='iris'&&(hour<8||hour>=18)){p.x=54*TILE+42;p.y=31*TILE+8;}
+  if(n.id==='alba'&&hour>=19){p.x=13*TILE+20;p.y=23*TILE;}
+  if(n.id==='kai'&&hour>=13&&hour<18){p.x=18*TILE+18;p.y=37*TILE+7;}
+  if(n.id==='leo'&&hour>=16){p.x=35*TILE+30;p.y=24*TILE+8;}
+  return p;
+}
+function getNpc(id){return npcDefs.find(n=>n.id===id);}
+function questStatus(q){return state.completedQuests.includes(q.id)?'done':state.readyQuests.includes(q.id)?'ready':state.activeQuests.includes(q.id)?'active':'available';}
+function checkQuests(){
+  questDefs.forEach(q=>{
+    if(state.activeQuests.includes(q.id)&&!state.readyQuests.includes(q.id)&&(state.progress[q.goal]||0)>=q.need){
+      state.readyQuests.push(q.id);showToast('Encargo completado: '+q.title+'.');
     }
+  });
+}
+function acceptQuest(id){
+  const q=questDefs.find(q=>q.id===id);if(!q)return;
+  if(questStatus(q)!=='available'){showToast('Ese encargo ya está en tu lista.');return;}
+  state.activeQuests.push(id);showToast('Nuevo encargo: '+q.title+'.');save();openPanel('quests');
+}
+function claimQuest(id){
+  const q=questDefs.find(q=>q.id===id);if(!q||!state.readyQuests.includes(id))return;
+  state.readyQuests=state.readyQuests.filter(x=>x!==id);state.activeQuests=state.activeQuests.filter(x=>x!==id);state.completedQuests.push(id);
+  state.coins+=q.reward;addXP(q.xp);showToast('Recompensa: '+q.reward+' monedas y '+q.xp+' XP.');logActivity('Has completado «'+q.title+'».');save();openPanel('quests');
+}
+function nearbyTarget(){
+  let best=null,bestD=48;
+  npcDefs.forEach(n=>{const p=npcAt(n);const d=dist(player,p);if(d<bestD){bestD=d;best={type:'npc',id:n.id,name:n.name,distance:d};}});
+  nodes.forEach(n=>{const d=dist(player,n);if(d<bestD){bestD=d;best={type:'node',id:n.id,name:n.label,distance:d};}});
+  buildings.forEach(b=>{const c={x:b.x+b.w/2,y:b.y+b.h+10};const d=dist(player,c);if(d<bestD+5&&d<55){bestD=d;best={type:'building',id:b.id,name:b.name,distance:d};}});
+  return best;
+}
+function updateHint(){
+  nearest=nearbyTarget();
+  if(nearest){hint.classList.add('visible');hintText.textContent=nearest.type==='npc'?'Hablar con '+nearest.name:nearest.type==='node'?'Recoger: '+nearest.name:'Entrar: '+nearest.name;}
+  else hint.classList.remove('visible');
+}
+function interact(){
+  if(!gameStarted)return;const target=nearbyTarget();
+  if(!target){showToast('No hay nada cerca. Explora un poco.');return;}
+  if(target.type==='npc'){openConversation(target.id);return;}
+  if(target.type==='node'){gatherNode(target.id);return;}
+  if(target.type==='building'){useBuilding(target.id);return;}
+}
+function openConversation(id){
+  const n=getNpc(id);if(!n)return;currentNpc=id;
+  const affinity=state.affinity[id]||0,talked=state.talkedToday[id]===state.day;
+  const available=questDefs.filter(q=>q.npc===id&&questStatus(q)==='available');
+  const gifts=Object.keys(state.inventory).filter(k=>(state.inventory[k]||0)>0&&(itemDefs[k]?.gift||0)>0);
+  const routines={mia:'Cafetería por la mañana · casa por la noche',noa:'Plaza y lago · biblioteca al atardecer',teo:'Taller durante el día · plaza al anochecer',iris:'Biblioteca · mercado al cerrar',alba:'Clínica · barrio residencial por la noche',kai:'Lago por la mañana · orilla este por la tarde',leo:'Ayuntamiento · plaza central al final del día'};
+  let html='<div class="row-between"><div><h3>'+escapeHTML(n.name)+' <span class="tag">'+escapeHTML(n.role)+'</span></h3><p style="margin:3px 0 0">Afinidad: '+affinity+'/100</p></div><strong style="font-family:var(--pixel);color:var(--gold)">♥ '+affinity+'</strong></div>';
+  html+='<div class="dialogue" style="margin-top:12px">«'+escapeHTML(n.line)+'»</div><p class="muted" style="margin:8px 0 0;font-size:10px">Suele estar: '+routines[id]+'.</p>';
+  html+='<div class="choice-list"><button class="choice-btn" data-action="talk" data-npc="'+id+'">Hablar un rato <span class="muted">· '+(talked?'ya os habéis visto hoy':'10 min')+'</span></button>';
+  if(available.length)available.forEach(q=>{html+='<button class="choice-btn" data-action="accept-quest" data-quest="'+q.id+'">Pedir encargo: '+escapeHTML(q.title)+'</button>';});
+  if(gifts.length){html+='<div class="divider"></div><h3>Hacer un regalo</h3><div class="panel-grid">';gifts.slice(0,4).forEach(k=>{html+='<button class="choice-btn" data-action="gift" data-item="'+k+'" data-npc="'+id+'">'+escapeHTML(itemDefs[k].name)+' ×'+state.inventory[k]+'</button>';});html+='</div>';}
+  html+='</div>';openPanel('conversation',html,'Conversación con '+n.name);
+}
+function talkToNpc(id){
+  const n=getNpc(id);if(!n)return;
+  if(state.talkedToday[id]!==state.day){state.talkedToday[id]=state.day;state.affinity[id]=clamp((state.affinity[id]||0)+4,0,100);state.mood=clamp(state.mood+4,0,100);advanceMinutes(10);}
+  if(id==='mia'&&state.progress.talk<1)state.progress.talk=1;
+  checkQuests();showToast(n.name+' agradece la charla.');logActivity('Has pasado un rato hablando con '+n.name+'.');save();openConversation(id);
+}
+function giftNpc(id,item){
+  const n=getNpc(id);if(!n||!removeItem(item,1))return;
+  const base=itemDefs[item]?.gift||1,bonus=item===n.likes?5:0;
+  state.affinity[id]=clamp((state.affinity[id]||0)+base+bonus,0,100);state.mood=clamp(state.mood+5,0,100);advanceMinutes(5);
+  showToast(n.name+' sonríe al recibir '+itemDefs[item].name.toLowerCase()+'.');save();openConversation(id);
+}
+function gatherNode(id){
+  const n=nodes.find(x=>x.id===id);if(!n)return;const readyAt=state.nodeReady[id]||0;
+  if(worldMinute()<readyAt){showToast('Aquí ya has recogido todo. Vuelve más tarde.');return;}
+  if(state.energy<4){showToast('Estás sin energía. Descansa un poco.');return;}
+  state.energy=clamp(state.energy-4,0,100);advanceMinutes(8);state.nodeReady[id]=worldMinute()+n.cooldown;addItem(n.type,1);addXP(5);
+  if(n.type==='berry')state.progress.berry++;if(n.type==='stone')state.progress.stone++;if(n.type==='fish')state.progress.fish++;
+  checkQuests();showToast('Has conseguido: '+itemDefs[n.type].name+'.');logActivity('Has recogido '+itemDefs[n.type].name.toLowerCase()+'.');save();
+}
+function useBuilding(id){
+  const b=buildings.find(x=>x.id===id);if(!b)return;
+  if(id==='home'){openPanel('home');return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
+  if(id==='market'){openPanel('shop');return;}if(id==='clinic'){openPanel('clinic');return;}
+  if(id==='library'){openPanel('library');return;}if(id==='workshop'){openPanel('craft');return;}
+}
+const jobs=[
+  {id:'cafe',name:'Ayudante de cafetería',place:'Cafetería Lumbre',pay:34,desc:'Prepara los pedidos de la mañana. Necesitarás prestar atención a cada comanda.',tasks:['Café','Té','Tarta']},
+  {id:'garden',name:'Cuidador del jardín',place:'Plaza central',pay:29,desc:'Ayuda a mantener las zonas verdes del pueblo en buen estado.',tasks:['Regar','Podar','Plantar']},
+  {id:'delivery',name:'Repartidor local',place:'Ayuntamiento',pay:38,desc:'Organiza paquetes y llévalos a su destino sin confundir las etiquetas.',tasks:['Carta','Paquete','Cesta']}
+];
+function startShift(id){
+  const job=jobs.find(j=>j.id===id);if(!job)return;
+  if(state.energy<24){showToast('Necesitas al menos 24 de energía para empezar un turno.');return;}
+  if(worldMinute()-state.lastShiftMinute<150){showToast('Ya has trabajado hace poco. Espera un par de horas de juego.');return;}
+  currentJob=id;workRound=0;workHits=0;workWrong=0;workSequence=Array.from({length:4},()=>Math.floor(Math.random()*job.tasks.length));renderWorkPanel();
+}
+function renderWorkPanel(){
+  const job=jobs.find(j=>j.id===currentJob);if(!job)return;
+  const task=job.tasks[workSequence[workRound]];
+  const html='<div class="row-between"><div><h3>'+escapeHTML(job.name)+'</h3><p>'+escapeHTML(job.place)+' · Pago base '+job.pay+' monedas</p></div><span class="tag">Turno activo</span></div>'+
+    '<div class="work-order"><div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:1px">Comanda '+(workRound+1)+' de 4</div><div class="big">'+escapeHTML(task)+'</div><p>Selecciona la tarea que corresponde a esta comanda.</p><div class="progress-track"><b style="width:'+(workRound/4*100)+'%"></b></div></div>'+
+    '<div class="choice-list">'+job.tasks.map((t,i)=>'<button class="choice-btn" data-action="work-choice" data-choice="'+i+'">'+escapeHTML(t)+'</button>').join('')+'</div>'+
+    '<p class="muted">Aciertos: '+workHits+' · Errores: '+workWrong+' · La paga depende de cómo completes el turno.</p>';
+  openPanel('work',html,'Turno de trabajo');
+}
+function workChoice(choice){
+  if(!currentJob)return;const job=jobs.find(j=>j.id===currentJob);
+  if(Number(choice)===workSequence[workRound]){workHits++;workRound++;advanceMinutes(15);showToast('¡Bien hecho! Comanda servida.');}
+  else{workWrong++;state.energy=clamp(state.energy-1,0,100);showToast('Ese pedido no corresponde. Prueba otra vez.');}
+  if(workRound>=4){finishShift(job);return;}save();renderWorkPanel();
+}
+function finishShift(job){
+  const bonus=workHits*5-workWrong*2,payout=Math.max(12,job.pay+bonus);
+  state.coins+=payout;state.energy=clamp(state.energy-17,0,100);state.mood=clamp(state.mood+3,0,100);
+  state.lastShiftMinute=worldMinute();state.progress.work++;addXP(24+workHits*3);checkQuests();currentJob=null;
+  showToast('Turno terminado: +'+payout+' monedas.');logActivity('Has terminado un turno en '+job.place+'.');save();openPanel('jobs');
+}
+function buyItem(id){
+  const item=itemDefs[id];if(!item)return;if(state.coins<item.price){showToast('No tienes suficientes monedas.');return;}
+  state.coins-=item.price;addItem(id,1);showToast('Has comprado '+item.name+'.');save();openPanel('shop');
+}
+function useItem(id){
+  const it=itemDefs[id];if(!it||!removeItem(id,1))return;
+  let changed=false;if(it.food){state.hunger=clamp(state.hunger+it.food,0,100);changed=true;}
+  if(it.energy){state.energy=clamp(state.energy+it.energy,0,100);changed=true;}
+  if(it.mood){state.mood=clamp(state.mood+it.mood,0,100);changed=true;}
+  if(id==='soup')state.health=clamp(state.health+4,0,100);
+  if(changed){advanceMinutes(5);showToast('Has usado '+it.name+'.');}
+  else{addItem(id,1);showToast('Este objeto no se puede consumir.');}
+  save();openPanel('inventory');
+}
+function sellItem(id){
+  const it=itemDefs[id];if(!it||!removeItem(id,1))return;
+  const value=Math.max(1,Math.floor(it.price*.55));state.coins+=value;showToast('Has vendido '+it.name+' por '+value+' monedas.');save();openPanel('inventory');
+}
+function restAtHome(){
+  const home=buildings.find(b=>b.id==='home'),door={x:home.x+home.w/2,y:home.y+home.h+10};
+  if(dist(player,door)>65){showToast('Ve hasta tu casa para descansar.');return;}
+  advanceMinutes(8*60);state.energy=100;state.hunger=clamp(state.hunger-12,0,100);state.mood=clamp(state.mood+18,0,100);state.health=clamp(state.health+8,0,100);
+  showToast('Has descansado. ¡Nuevo día, nuevas historias!');logActivity('Has pasado la noche en casa.');save();openPanel('home');
+}
+function openPanel(type,customHTML=null,title=null){
+  panelType=type;
+  const titles={character:'Tu personaje',inventory:'Mochila',quests:'Tus misiones',map:'Mapa de Lunaria',jobs:'Trabajos y turnos',shop:'Tienda de Iris',settings:'Ajustes',conversation:'Conversación',work:'Turno de trabajo',home:'Tu casa',clinic:'Clínica del Roble',library:'Biblioteca',craft:'Taller de Teo'};
+  panelTitle.textContent=title||titles[type]||'Lunaria';panelContent.innerHTML=customHTML===null?panelHTML(type):customHTML;
+  panelFoot.innerHTML=type==='settings'?'<button class="danger-btn small-btn" data-action="reset">Borrar partida</button><button class="soft-btn" data-action="close">Cerrar</button>':type==='work'?'<button class="soft-btn" data-action="cancel-work">Abandonar turno</button>':'<button class="soft-btn" data-action="close">Volver</button>';
+  panelOverlay.classList.add('open');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===type));
+}
+function closePanel(){panelOverlay.classList.remove('open');panelType=null;currentNpc=null;document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===0));}
+function panelHTML(type){
+  if(type==='character'){
+    const affinities=npcDefs.map(n=>'<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(n.name)+' <small class="muted">· '+escapeHTML(n.role)+'</small></span><strong style="color:var(--gold)">♥ '+(state.affinity[n.id]||0)+'</strong></div>').join('');
+    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p></div><span class="tag">Habitante de Lunaria</span></div><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
   }
-  if(state.job){
-    const j=jobNow();
-    if(j){state.money+=j.salary;state.totalEarned+=j.salary;state.xp+=5;addLog("Has cobrado "+cash(j.salary)+" por tu trabajo como "+j.name+".","money");}
+  if(type==='inventory'){
+    const keys=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);
+    if(!keys.length)return '<p>Tu mochila está vacía. Explora el pueblo para recoger recursos o visita la tienda.</p>';
+    return '<p>Objetos guardados: '+keys.reduce((a,k)=>a+state.inventory[k],0)+'.</p><div class="panel-grid">'+keys.map(k=>{const it=itemDefs[k];return '<article class="item-card"><div class="item-top"><strong>'+escapeHTML(it.name)+'</strong><span class="item-qty">×'+state.inventory[k]+'</span></div><p>'+escapeHTML(it.desc)+'</p><div class="row-between">'+(it.food||it.energy||it.mood?'<button class="soft-btn small-btn" data-action="use" data-item="'+k+'">Usar</button>':'<span class="muted" style="font-size:9px">Material</span>')+'<button class="soft-btn small-btn" data-action="sell" data-item="'+k+'">Vender '+Math.max(1,Math.floor(it.price*.55))+' ¢</button></div></article>';}).join('')+'</div>';
   }
-  state.stats.happiness=clamp(state.stats.happiness-.8);
-  state.friend=clamp(state.friend-.3);
-  if(Math.random()<.08)randomEvent();
-}
-function randomEvent(){
-  const r=Math.random();
-  if(r<.25){state.money+=15;state.totalEarned+=15;addLog("Has encontrado una cartera con "+cash(15)+". ¡Qué suerte!","event");}
-  else if(r<.5){state.stats.happiness=clamp(state.stats.happiness+9);state.friend=clamp(state.friend+7);addLog("Lucas te ha invitado a dar una vuelta. Te ha sentado bien.","social");}
-  else if(r<.75&&state.money>=12){state.money-=12;addLog("Has tenido un gasto imprevisto de "+cash(12)+".","event");}
-  else{state.stats.health=clamp(state.stats.health+4);addLog("Has pasado un día tranquilo y has recuperado un poco de salud.","event");}
-}
-function advance(minutes,shouldRender=true){
-  if(!state||minutes<=0)return;
-  let remain=Math.floor(minutes);
-  while(remain>0){
-    const step=Math.min(remain,60-state.minute),hours=step/60;
-    state.minute+=step;
-    state.stats.hunger=clamp(state.stats.hunger+.045*step);
-    state.stats.happiness=clamp(state.stats.happiness-.006*step);
-    if(state.hour>=7&&state.hour<23)state.stats.energy=clamp(state.stats.energy-.018*step);
-    if(state.stats.hunger>84)state.stats.health=clamp(state.stats.health-.012*step);
-    if(state.stats.energy<8)state.stats.health=clamp(state.stats.health-.012*step);
-    if(state.stats.hunger<45&&state.stats.energy>45)state.stats.health=clamp(state.stats.health+.003*step);
-    remain-=step;
-    if(state.minute>=60){state.minute=0;state.hour++;if(state.hour>=24){state.hour=0;nextDay();}}
+  if(type==='quests'){
+    const active=questDefs.filter(q=>state.activeQuests.includes(q.id)||state.readyQuests.includes(q.id)),done=questDefs.filter(q=>state.completedQuests.includes(q.id));
+    let html='<p>Completa encargos para conocer mejor a la gente y conseguir monedas y experiencia.</p><h3>En curso</h3>';
+    html+=active.length?active.map(q=>{const ready=state.readyQuests.includes(q.id);return '<article class="list-card" style="margin-bottom:8px"><div class="row-between"><strong>'+escapeHTML(q.title)+'</strong><span class="tag">'+(ready?'Listo':'En curso')+'</span></div><p>'+escapeHTML(q.desc)+'</p><div class="row-between"><small class="muted">'+Math.min(state.progress[q.goal]||0,q.need)+' / '+q.need+'</small><small class="price">+'+q.reward+' ¢ · '+q.xp+' XP</small></div><div class="quest-progress"><b style="width:'+Math.min(100,(state.progress[q.goal]||0)/q.need*100)+'%"></b></div>'+(ready?'<button class="primary-btn small-btn" style="margin-top:9px" data-action="claim" data-quest="'+q.id+'">Reclamar recompensa</button>':'')+'</article>';}).join(''):'<p>No tienes encargos activos. Habla con los vecinos para encontrar alguno.</p>';
+    html+='<div class="divider"></div><h3>Completados · '+done.length+'</h3>'+(done.length?done.map(q=>'<div class="row-between" style="padding:6px 0"><span style="font-size:11px">'+escapeHTML(q.title)+'</span><span class="tag">✓ Hecho</span></div>').join(''):'<p>Aún no has terminado ninguno.</p>');
+    return html;
   }
-  if(state.stats.health<=0){state.gameOver=true;addLog("Tu salud ha llegado al límite. La partida ha terminado.","event");}
-  if(shouldRender){save();renderAll();}
+  if(type==='map'){
+    const places=buildings.map(b=>'<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(b.name)+'</span><button class="soft-btn small-btn" data-action="waypoint" data-building="'+b.id+'">Marcar</button></div>').join('');
+    return '<p>Lunaria es pequeña, pero guarda más rincones de los que parece. Muévete por el mapa; los puntos cercanos se pueden usar con <strong>E</strong>.</p><div class="item-card"><strong>Tu posición</strong><p>'+escapeHTML(zoneName())+' · Coordenadas '+Math.round(player.x/TILE)+', '+Math.round(player.y/TILE)+'</p></div><div class="divider"></div><h3>Lugares conocidos</h3>'+places;
+  }
+  if(type==='jobs'){
+    return '<p>Los turnos requieren atención y energía. Para cobrar tendrás que completar cuatro pedidos: equivocarte no te penaliza demasiado, pero sí reduce la paga.</p><div class="panel-grid">'+jobs.map(j=>'<article class="item-card"><span class="tag">'+escapeHTML(j.place)+'</span><strong style="margin-top:7px">'+escapeHTML(j.name)+'</strong><p>'+escapeHTML(j.desc)+'</p><div class="row-between"><span class="price">'+j.pay+' ¢ base</span><button class="primary-btn small-btn" data-action="start-shift" data-job="'+j.id+'">Empezar turno</button></div></article>').join('')+'</div><div class="divider"></div><p class="muted">Energía actual: '+Math.round(state.energy)+'%. Entre turnos hay un pequeño descanso obligatorio.</p>';
+  }
+  if(type==='shop'){
+    const stock=['bread','tea','flower','berry','cookie','soup','cloth','charm'];
+    return '<div class="row-between"><p>Productos de temporada y pequeños regalos.</p><strong class="price">'+state.coins+' ¢</strong></div><div class="panel-grid">'+stock.map(k=>{const it=itemDefs[k];return '<article class="item-card"><strong>'+escapeHTML(it.name)+'</strong><p>'+escapeHTML(it.desc)+'</p><div class="row-between"><span class="price">'+it.price+' ¢</span><button class="primary-btn small-btn" data-action="buy" data-item="'+k+'">Comprar</button></div></article>';}).join('')+'</div><div class="divider"></div><p class="muted">También puedes vender lo que recojas desde la mochila.</p>';
+  }
+  if(type==='home'){
+    return '<h3>Un sitio al que volver</h3><p>Tu habitación es sencilla, pero suficiente para descansar después de un día largo.</p><div class="item-card"><div class="row-between"><strong>Descanso completo</strong><span class="tag">8 horas</span></div><p>Recupera energía, mejora el ánimo y pasa al siguiente día. El hambre baja un poco al despertarte.</p><button class="primary-btn" data-action="sleep">Dormir y recuperar energía</button></div><div class="divider"></div><p>Consejo: no hace falta trabajar cada día. Pasear y conocer a los vecinos también forma parte de la vida en Lunaria.</p>';
+  }
+  if(type==='clinic'){
+    return '<h3>Cuídate un poco</h3><p>Alba puede ayudarte a recuperar la salud. Una revisión cuesta 18 monedas.</p><div class="item-card"><div class="row-between"><strong>Revisión rápida</strong><span class="price">18 ¢</span></div><p>Recupera 30 puntos de salud y 5 de ánimo.</p><button class="primary-btn" data-action="heal">Pedir revisión</button></div>';
+  }
+  if(type==='library'){
+    return '<h3>Un rato de lectura</h3><p>La biblioteca es un lugar tranquilo. Leer te ayuda a ordenar las ideas y recuperar el ánimo.</p><div class="item-card"><strong>Leer durante una hora</strong><p>Cuesta un poco de energía, pero conseguirás experiencia y mejorarás el ánimo.</p><button class="primary-btn" data-action="read">Leer un libro</button></div>';
+  }
+  if(type==='craft'){
+    const recipes=[{id:'cookie',name:'Galleta casera',desc:'2 bayas → 1 galleta'},{id:'soup',name:'Sopa caliente',desc:'1 seta + 1 baya → 1 sopa'}];
+    return '<p>Teo puede enseñarte recetas sencillas. Reúne materiales por el bosque y vuelve al taller.</p><div class="panel-grid">'+recipes.map(r=>'<article class="item-card"><strong>'+r.name+'</strong><p>'+r.desc+'</p><button class="primary-btn small-btn" data-action="craft" data-recipe="'+r.id+'">Fabricar</button></article>').join('')+'</div>';
+  }
+  if(type==='settings'){
+    return '<h3>Partida local</h3><p>Tu progreso se guarda automáticamente en este navegador. No hay cuenta, pagos ni llamadas a servicios externos.</p><div class="item-card"><div class="row-between"><strong>Guardado</strong><span class="tag">Activo</span></div><p>Último guardado: al cerrar los menús, completar acciones y salir del juego.</p><button class="primary-btn" data-action="save">Guardar ahora</button></div><div class="divider"></div><p class="muted">Esta versión es una demo de mundo compartido simulado: los habitantes son NPCs. Para convertirlo en un MMO con jugadores reales hace falta desplegar un servidor de mundo y cuentas.</p>';
+  }
+  return '<p>Explora Lunaria para descubrir más.</p>';
 }
-function spend(amount){
-  if(state.money<amount){notify("No tienes suficiente dinero.");return false;}
-  state.money-=amount;return true;
-}
-function completeAction(minutes,text,type="life"){
-  advance(minutes,false);addLog(text,type);state.xp+=Math.max(1,Math.floor(minutes/60));
-  const nextLevel=Math.floor(state.xp/40)+1;
-  if(nextLevel>state.level){state.level=nextLevel;state.stats.happiness=clamp(state.stats.happiness+8);addLog("¡Has subido al nivel "+state.level+"! Tus experiencias te hacen crecer.","event");}
-  save();renderAll();updateTutorialProgress();notify(text);
-}
-function action(id){
-  if(!state||state.gameOver)return;
-  if(id==="scrap"){playerPose=4;poseUntil=Date.now()+2400;}
-  else if(id==="study"){playerPose=5;poseUntil=Date.now()+3000;}
-  else if(id==="soup"||id==="food"){playerPose=6;poseUntil=Date.now()+1800;}
-  else if(id==="sleep"||id==="rest"){playerPose=7;poseUntil=Date.now()+2200;}
-  else{playerPose=0;poseUntil=0;}
-  const s=state.stats;
-  switch(id){
-    case "scrap":
-      state.money+=18;state.totalEarned+=18;s.energy=clamp(s.energy-14);s.hunger=clamp(s.hunger+13);s.happiness=clamp(s.happiness-1);
-      if(state.tutorial)state.tutorial.earned=true;playerPose=4;poseUntil=Date.now()+2200;
-      completeAction(180,"Has recogido chatarra y latas. Has ganado "+cash(18)+".","money");break;
-    case "soup":
-      if(state.soupDay===state.days){notify("Hoy ya has pasado por el comedor social.");return;}
-      state.soupDay=state.days;s.hunger=clamp(s.hunger-35);s.happiness=clamp(s.happiness+3);
-      if(state.tutorial)state.tutorial.ate=true;playerPose=6;poseUntil=Date.now()+1800;
-      completeAction(45,"Has comido en el comedor comunitario. No te ha costado nada.","life");break;
-    case "food":
-      if(!spend(6))return;s.hunger=clamp(s.hunger-34);s.energy=clamp(s.energy+3);
-      if(state.tutorial)state.tutorial.ate=true;playerPose=6;poseUntil=Date.now()+1800;
-      completeAction(25,"Has comprado un bocadillo por 6 $.","money");break;
-    case "sleep":
-      s.energy=clamp(s.energy+78);s.health=clamp(s.health+3);playerPose=7;poseUntil=Date.now()+2200;
-      completeAction(480,"Has dormido ocho horas y has recuperado energía.","life");break;
-    case "rest":
-      s.energy=clamp(s.energy+28);s.happiness=clamp(s.happiness+3);playerPose=7;poseUntil=Date.now()+1800;
-      completeAction(180,"Has descansado un rato.","life");break;
-    case "workshift":{
-      const j=jobNow();if(!j){notify("Primero necesitas conseguir un empleo.");return;}
-      if(s.energy<15){notify("Estás demasiado cansado. Descansa antes de trabajar.");return;}
-      const earned=Math.round(j.salary*.4);state.money+=earned;state.totalEarned+=earned;s.energy=clamp(s.energy-28);s.hunger=clamp(s.hunger+18);s.skill=clamp(s.skill+2);s.reputation=clamp(s.reputation+2);playerPose=4;poseUntil=Date.now()+2200;
-      if(state.tutorial)state.tutorial.worked=true;
-      completeAction(480,"Has completado un turno extra y has ganado "+cash(earned)+".","money");break;
-    }
-    case "study":
-      if(!state.university){notify("Necesitas matricularte en la universidad primero.");return;}
-      if(!spend(12))return;if(s.energy<12){state.money+=12;notify("Necesitas descansar para poder estudiar.");return;}
-      s.intelligence=clamp(s.intelligence+4);s.skill=clamp(s.skill+3);s.energy=clamp(s.energy-12);s.hunger=clamp(s.hunger+8);playerPose=5;poseUntil=Date.now()+2200;
-      completeAction(180,"Has completado una sesión de estudio.","life");break;
-    case "enroll":
-      if(state.university){notify("Ya estás matriculado.");return;}
-      if(!spend(80))return;state.university=true;s.intelligence=clamp(s.intelligence+2);
-      completeAction(60,"Te has matriculado en la universidad. ¡Empieza una nueva etapa!","life");break;
-    case "gym":
-      if(!spend(8))return;if(s.energy<15){state.money+=8;notify("No tienes energía suficiente para entrenar.");return;}
-      s.strength=clamp(s.strength+5);s.health=clamp(s.health+2);s.energy=clamp(s.energy-18);s.hunger=clamp(s.hunger+10);
-      completeAction(90,"Has entrenado y has mejorado tu condición física.","life");break;
-    case "clothes":
-      if(state.clothes>=1){notify("Ya tienes ropa nueva.");return;}if(!spend(55))return;
-      state.clothes=1;s.charisma=clamp(s.charisma+8);s.happiness=clamp(s.happiness+7);
-      completeAction(45,"Has comprado ropa nueva. ¡Menudo cambio!","money");break;
-    case "dorm":
-      if(state.home==="dorm"){notify("Ya tienes una habitación alquilada.");return;}if(!spend(100))return;
-      state.home="dorm";s.happiness=clamp(s.happiness+8);scene="home";
-      completeAction(60,"Has alquilado una habitación en una residencia. Recuerda pagar 42 $ cada mes.","money");break;
-    case "friend":
-      s.happiness=clamp(s.happiness+8);s.charisma=clamp(s.charisma+2);state.friend=clamp(state.friend+15);s.energy=clamp(s.energy-5);
-      completeAction(90,"Has pasado un rato con Lucas. Vuestra amistad ha mejorado.","social");break;
-    case "date":
-      if(state.friend<70){notify("Necesitas al menos 70 puntos de amistad para tener una cita.");return;}
-      if(!spend(25))return;state.partner=true;state.friend=clamp(state.friend+8);s.happiness=clamp(s.happiness+18);
-      completeAction(120,"Has tenido una cita estupenda. ¡Ahora sois pareja!","social");break;
-    case "clinic":
-      if(!spend(30))return;s.health=clamp(s.health+38);s.happiness=clamp(s.happiness+2);
-      completeAction(90,"Te han atendido en el centro médico. Tu salud ha mejorado.","money");break;
-    case "bowling":
-      if(!spend(14))return;s.happiness=clamp(s.happiness+18);s.energy=clamp(s.energy-8);
-      completeAction(120,"Has jugado a los bolos y te lo has pasado genial.","money");break;
-    case "concert":
-      if(!spend(32))return;s.happiness=clamp(s.happiness+27);state.friend=clamp(state.friend+5);
-      completeAction(180,"Has ido a un concierto. Ha sido una noche inolvidable.","money");break;
-    case "move":
-      if(!spend(4))return;completeAction(25,"Has viajado a otra zona de la ciudad.","life");break;
-    default:break;
+function cancelWork(){currentJob=null;workRound=0;openPanel('jobs');showToast('Has dejado el turno antes de terminar.');}
+function handleAction(action,el){
+  const item=el.dataset.item,npc=el.dataset.npc,quest=el.dataset.quest,job=el.dataset.job;
+  if(action==='panel')openPanel(el.dataset.panel);
+  else if(action==='close')closePanel();
+  else if(action==='talk')talkToNpc(npc);
+  else if(action==='gift')giftNpc(npc,item);
+  else if(action==='accept-quest')acceptQuest(quest);
+  else if(action==='claim')claimQuest(quest);
+  else if(action==='buy')buyItem(item);
+  else if(action==='use')useItem(item);
+  else if(action==='sell')sellItem(item);
+  else if(action==='start-shift')startShift(job);
+  else if(action==='work-choice')workChoice(el.dataset.choice);
+  else if(action==='cancel-work')cancelWork();
+  else if(action==='sleep')restAtHome();
+  else if(action==='heal'){
+    if(state.coins<18)showToast('No tienes suficientes monedas.');
+    else{state.coins-=18;state.health=clamp(state.health+30,0,100);state.mood=clamp(state.mood+5,0,100);advanceMinutes(25);showToast('Alba te ha atendido.');save();openPanel('clinic');}
+  }
+  else if(action==='read'){
+    if(state.energy<5)showToast('Estás demasiado cansado para leer.');
+    else{state.energy-=5;state.mood=clamp(state.mood+12,0,100);advanceMinutes(60);addXP(12);showToast('Has descubierto una historia nueva.');save();openPanel('library');}
+  }
+  else if(action==='craft'){
+    if(el.dataset.recipe==='cookie'){if((state.inventory.berry||0)<2){showToast('Necesitas dos bayas.');return;}removeItem('berry',2);addItem('cookie',1);}
+    if(el.dataset.recipe==='soup'){if((state.inventory.mushroom||0)<1||(state.inventory.berry||0)<1){showToast('Necesitas una seta y una baya.');return;}removeItem('mushroom',1);removeItem('berry',1);addItem('soup',1);}
+    advanceMinutes(15);addXP(8);save();showToast('Has fabricado algo en el taller.');openPanel('craft');
+  }
+  else if(action==='save'){save();showToast('Partida guardada.');}
+  else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};closePanel();document.getElementById('start-screen').classList.add('open');document.getElementById('nickname').value='Aventurero';}}
+  else if(action==='waypoint'){
+    const b=buildings.find(x=>x.id===el.dataset.building);
+    if(b){player.x=b.x+b.w/2;player.y=b.y+b.h+30;player.dir='up';showToast('Te has desplazado cerca de '+b.name+'.');closePanel();save();}
   }
 }
-function applyJob(id){
-  const j=jobs.find(x=>x.id===id);if(!j)return;
-  if(state.job===id){notify("Ya tienes este empleo.");return;}
-  const missing=Object.entries(j.req).filter(([k,v])=>state.stats[k]<v);
-  if(missing.length){notify("Todavía no cumples los requisitos de este puesto.");return;}
-  if(!spend(5))return;state.job=id;if(state.tutorial)state.tutorial.gotJob=true;
-  completeAction(60,"¡Te han contratado como "+j.name+"! Cobrarás "+cash(j.salary)+" cada día.","money");
-}
-function travel(where){
-  if(!locations[where])return;
-  if(where===scene){closePanel();return;}
-  scene=where;player.x=.52;player.y=where==="home"?.84:.82;player.dir="down";player.moving=false;heldDirections.clear();
-  advance(20,false);addLog("Has llegado a "+locations[where].name+".","system");
-  save();closePanel();renderAll();renderTutorial();notify("Has viajado a "+locations[where].name+".");
-}
-function notify(text){
-  const t=el("toast");t.textContent=text;t.classList.remove("hidden");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
-}
-function updateTutorialProgress(){
-  if(!state||!state.tutorial||state.tutorial.done||state.tutorial.review)return;
-  const t=state.tutorial;
-  let changed=false;
-  while(true){
-    if(t.step===1&&t.moved){t.step=2;changed=true;continue;}
-    if(t.step===2&&t.earned){t.step=3;changed=true;continue;}
-    if(t.step===3&&t.ate){t.step=4;changed=true;continue;}
-    if(t.step===4&&t.gotJob){t.step=5;changed=true;continue;}
-    if(t.step===5&&t.worked){t.step=6;changed=true;continue;}
-    break;
-  }
-  if(changed){save();renderTutorial();}
-}
-function renderTutorial(){
-  const root=el("tutorial-layer");
-  if(!root)return;
-  if(!state||!state.tutorial||state.tutorial.done||panel){root.classList.add("hidden");return;}
-  const t=state.tutorial,step=Math.max(0,Math.min(9,t.step||0));
-  const data=[
-    ["¡Bienvenido a Idle Guy Life!","Soy Mía y te acompañaré en tus primeros pasos. Empiezas sin dinero, sin trabajo y sin una casa propia. Tu objetivo es construir una vida mejor poco a poco.","Primero aprenderás a sobrevivir; después podrás crear tu propio camino.","Comenzar ▶"],
-    ["Aprende a moverte","Muévete por el escenario para explorar los lugares. Puedes usar W, A, S, D o las flechas del teclado. En móvil tienes el pad direccional.","Camina un poco por la escena. Tu posición se guardará automáticamente.","¡Ya me he movido!"],
-    ["Consigue tus primeros 18 $","Necesitarás dinero para comer y solicitar tu primer empleo. Busca latas y chatarra: es una forma sencilla de empezar desde cero.","La acción de recoger chatarra te dará 18 $.","Buscar chatarra"],
-    ["No te olvides de comer","El hambre aumenta con el tiempo. Antes de ponerte a trabajar, pásate por el comedor comunitario para conseguir una comida gratuita.","El comedor ofrece una comida gratis cada día de juego.","Comer gratis"],
-    ["Encuentra tu primer empleo","Abre Trabajo y solicita el puesto de Limpiador. Es un empleo inicial, no exige experiencia y te dará un salario diario.","Solicitar un empleo cuesta 5 $. Ya puedes pagarlo con lo que has recogido.","Buscar trabajo"],
-    ["Haz tu primer turno","Ve a la zona comercial y completa un turno. Trabajar consume energía y aumenta tu habilidad, pero también te permite ganar dinero.","Recuerda comer y descansar para mantenerte en forma.","Ir a trabajar"],
-    ["Mejora tu aspecto y consigue un cuarto","Cuando ahorres, compra ropa para mejorar tu carisma y alquila una habitación en la residencia. Tener un sitio donde dormir hará más fácil tu día a día.","La ropa cuesta 55 $ y la habitación 100 $. No tienes que comprarlo todo hoy.","Abrir la tienda"],
-    ["Invierte en tus estudios","La universidad te ayuda a mejorar tu inteligencia y tus habilidades. Más adelante podrás optar a puestos mejor pagados y ascender en tu carrera.","La matrícula cuesta 80 $; las sesiones de estudio también consumen tiempo y dinero.","Ver estudios"],
-    ["Cuida tus relaciones y tu bienestar","Conoce a Lucas, fortalece vuestras amistades y, cuando haya confianza, podrás tener una cita. También puedes ir al médico, jugar a los bolos o asistir a conciertos.","Explora los apartados Social, Salud y Ocio cuando quieras.","Ver relaciones"],
-    ["¡Tu historia acaba de empezar!","Ya conoces los primeros pasos de Idle Guy Life. Ahora puedes mejorar tu trabajo, estudiar, hacer amistades, cuidar tu salud y perseguir tus propias metas.","El juego guarda tu progreso automáticamente. Pulsa ? cuando necesites repasar la guía.","Terminar tutorial ✓"]
-  ];
-  const item=data[step];
-  el("tutorial-count").textContent=(step+1)+" / 10";
-  el("tutorial-progress-fill").style.width=(step/9*100)+"%";
-  el("tutorial-title").textContent=item[0];
-  el("tutorial-text").textContent=item[1];
-  el("tutorial-tip").textContent=item[2];
-  const btn=el("tutorial-next");
-  btn.textContent=t.review&&step>0&&step<9?"Siguiente ▶":item[3];
-  btn.disabled=step===1&&!t.moved&&!t.review;
-  btn.removeAttribute("data-tutorial-action");
-  btn.removeAttribute("data-tutorial-next");
-  if((t.review&&step>0&&step<9)||step===0||step===1||step===9)btn.setAttribute("data-tutorial-next","");
-  else{
-    let action="scrap";
-    if(step===2)action=scene==="street"?"scrap":"street";
-    if(step===3)action=scene==="street"?"soup":"street";
-    if(step===4)action="jobs";
-    if(step===5)action=scene==="work"?"workshift":"work";
-    if(step===6)action="shop";
-    if(step===7)action="study";
-    if(step===8)action="social";
-    btn.dataset.tutorialAction=action;
-    if(step===2&&scene!=="street")btn.textContent="Ir a la calle";
-    if(step===3&&scene!=="street")btn.textContent="Ir al comedor";
-    if(step===5&&scene!=="work")btn.textContent="Ir a la zona comercial";
-  }
-  root.classList.remove("hidden");
-}
-function nextTutorialStep(){
-  if(!state||!state.tutorial)return;
-  const t=state.tutorial;
-  if(t.review&&t.step>0&&t.step<9){t.step++;save();renderTutorial();return;}
-  if(t.step===1&&!t.moved){notify("Muévete un poco con WASD o las flechas.");return;}
-  if(t.step===0){t.step=1;save();renderTutorial();return;}
-  if(t.step===9){finishTutorial();return;}
-  updateTutorialProgress();
-}
-function tutorialMarkVisited(section){
-  if(!state||!state.tutorial)return;
-  state.tutorial.visited=state.tutorial.visited||{};
-  state.tutorial.visited[section]=true;
-  state.tutorial.step=section==="shop"?7:section==="study"?8:9;
-  save();renderTutorial();
-}
-function finishTutorial(){
-  if(!state||!state.tutorial)return;
-  state.tutorial.done=true;state.tutorial.step=10;
-  addLog("Has completado el tutorial de Mía. ¡Tu vida está en tus manos!","system");
-  save();renderTutorial();notify("Tutorial completado. ¡A disfrutar de tu nueva vida!");
-}
-function openTutorial(){
-  if(!state)return;
-  if(panel)closePanel();
-  if(!state.tutorial)state.tutorial={step:0,done:false,moved:false,earned:false,ate:false,gotJob:false,worked:false};
-  if(state.tutorial.done){
-    state.tutorial.done=false;state.tutorial.review=true;state.tutorial.step=0;
-  }else if(!state.tutorial.review){
-    state.tutorial.step=Math.min(state.tutorial.step,9);
-  }
-  save();renderTutorial();
-}
-function runTutorialAction(action){
-  if(action==="street"){travel("street");return;}
-  if(action==="work"){travel("work");return;}
-  if(action==="jobs"){openPanel("work");return;}
-  if(action==="shop"){tutorialMarkVisited("shop");openPanel("shop");return;}
-  if(action==="study"){tutorialMarkVisited("study");openPanel("study");return;}
-  if(action==="social"){tutorialMarkVisited("social");openPanel("social");return;}
-  if(action==="scrap"||action==="soup"||action==="workshift"){actionClick(action);return;}
-}
-function updateMeter(id,value,reverse=false){
-  const root=el(id),fill=root.querySelector("span");
-  const shown=reverse?100-value:value;
-  fill.style.width=shown+"%";
-  root.classList.toggle("red",reverse?value>78:value<24);
-  root.classList.toggle("yellow",reverse?value>55&&value<=78:value>=24&&value<48);
-}
-function syncHud(){
-  if(!state)return;
-  el("player-name").textContent=state.name;el("profile-sub").textContent=state.age+" años · Nivel "+state.level;
-  el("level-chip").textContent=state.level<3?"NOVATO":state.level<6?"APRENDIZ":state.level<10?"EXPERTO":"LEYENDA";
-  el("cash").textContent=cash(state.money);el("hunger-value").textContent=Math.round(state.stats.hunger)+"%";
-  el("energy-value").textContent=Math.round(state.stats.energy)+"%";el("health-value").textContent=Math.round(state.stats.health)+"%";el("happy-value").textContent=Math.round(state.stats.happiness)+"%";
-  updateMeter("hunger-meter",state.stats.hunger,true);updateMeter("energy-meter",state.stats.energy);updateMeter("health-meter",state.stats.health);updateMeter("happy-meter",state.stats.happiness);
-  el("date-small").textContent="DÍA "+state.day+" · "+months[state.month].toUpperCase();el("clock").textContent=pad(state.hour)+":"+pad(state.minute);
-  el("portrait").textContent=state.clothes?"🧑":"👦";
-}
-function currentQuest(){
-  if(state.home==="street"&&state.money<100)return ["Consigue 100 $","Busca chatarra y acepta trabajos para alquilar una habitación."];
-  if(!state.job)return ["Consigue tu primer empleo","Abre Trabajo y solicita un puesto disponible."];
-  if(state.stats.hunger>72)return ["Busca algo de comer","Ve a la tienda o al comedor comunitario."];
-  if(state.stats.energy<20)return ["Necesitas descansar","Busca un lugar donde dormir para recuperar energía."];
-  if(!state.university)return ["Mejora tu futuro","Matricúlate en la universidad cuando puedas."];
-  if(!state.partner)return ["Conoce gente nueva","Queda con Lucas y fortalece vuestra amistad."];
-  return ["Construye tu futuro","Ahorra, mejora tus habilidades y consigue una vivienda mejor."];
-}
-function renderLocation(){
-  const l=locations[scene];el("location-name").textContent=l.name;el("location-icon").textContent=l.icon;el("location-desc").textContent=l.desc;
-  const q=currentQuest();el("quest-title").textContent=q[0];el("quest-desc").textContent=q[1];
-  const actions={
-    street:[["🔎 Buscar chatarra","scrap","yellow"],["🥣 Comedor social","soup","green"]],
-    home:[["🛏️ Dormir","sleep","blue"],["☕ Descansar","rest","green"]],
-    work:[["💼 Buscar empleo","open:work","yellow"],["🧰 Hacer turno","workshift","green"]],
-    university:[["📚 Estudiar","study","blue"],["🎓 Matricularse","enroll","yellow"]],
-    gym:[["🏋️ Entrenar","gym","green"],["💤 Descansar","rest","blue"]],
-    shop:[["🥪 Comprar comida","food","yellow"],["👕 Comprar ropa","open:shop","blue"]],
-    clinic:[["❤️ Recibir tratamiento","clinic","green"],["💤 Descansar","rest","blue"]],
-    fun:[["🎳 Jugar a los bolos","bowling","yellow"],["🎵 Ir a un concierto","concert","blue"]],
-    park:[["🤝 Quedar con Lucas","friend","green"],["🗺️ Ver la ciudad","open:city","blue"]]
-  };
-  el("scene-actions").innerHTML=(actions[scene]||[]).map(a=>'<button class="world-action '+a[2]+'" data-action="'+a[1]+'">'+a[0]+'</button>').join("");
-}
-function statMarkup(){
-  return '<div class="stat-list">'+Object.keys(statNames).map(k=>{
-    const v=Math.round(state.stats[k]),reverse=k==="hunger",w=reverse?100-v:v;
-    return '<div class="stat-line"><div class="stat-line-top"><span>'+statNames[k]+'</span><span>'+v+'%</span></div><div class="meter '+(reverse?"yellow":"")+'"><span style="width:'+w+'%"></span></div></div>';
-  }).join("")+'</div>';
-}
-function card(icon,title,desc,price,button,id,disabled=false,color=""){
-  return '<article class="game-card"><div class="card-art">'+icon+'</div><div class="card-body"><strong>'+title+'</strong><p>'+desc+'</p><div class="card-foot"><span class="price '+(price==="Gratis"?"muted-price":"")+'">'+price+'</span><button class="game-btn '+color+'" data-action="'+id+'" '+(disabled?"disabled":"")+'>'+button+'</button></div></div></article>';
-}
-function openPanel(id){
-  panel=id;heldDirections.clear();player.moving=false;
-  const titles={city:["MAPA DE LA CIUDAD","Elige tu próximo destino"],work:["TRABAJO","Encuentra un empleo y gana dinero"],study:["ESTUDIOS","Invierte en tu futuro"],shop:["TIENDA","Comida, ropa y vivienda"],social:["RELACIONES","Las personas también importan"],health:["SALUD","Cuida tu cuerpo y descansa"],leisure:["TIEMPO LIBRE","Disfruta de tu vida"],profile:["PERSONAJE","Tus atributos y progresos"],diary:["DIARIO","Los últimos acontecimientos"]};
-  const t=titles[id]||["MENÚ",""];
-  el("panel-title").textContent=t[0];el("panel-subtitle").textContent=t[1];
-  el("panel-content").innerHTML=panelContent(id);
-  el("panel-backdrop").classList.remove("hidden");
-  document.querySelectorAll(".dock-btn").forEach(b=>b.classList.toggle("active",b.dataset.open===id));
-  renderTutorial();
-}
-function closePanel(){
-  panel=null;heldDirections.clear();player.moving=false;el("panel-backdrop").classList.add("hidden");
-  document.querySelectorAll(".dock-btn").forEach(b=>b.classList.remove("active"));
-  save();renderTutorial();
-}
-function panelContent(id){
-  if(id==="city"){
-    const list=[["street","🛣️","La calle","Empieza desde cero, busca algo de dinero."],["home","🏠","Residencia","Una cama y un techo para descansar."],["work","🏪","Zona comercial","Tiendas y oportunidades laborales."],["university","🎓","Universidad","Estudia para conseguir mejores empleos."],["gym","🏋️","Gimnasio","Entrena y mejora tu fuerza."],["shop","🛒","Supermercado","Compra comida y ropa."],["clinic","🏥","Centro médico","Recupera tu salud."],["fun","🎳","Centro de ocio","Bolos, conciertos y diversión."],["park","🌳","Parque","Queda con amigos y relájate."]];
-    return '<div class="panel-intro">La ciudad está llena de oportunidades. Viajar consume 20 minutos del tiempo del juego.</div><div class="cards">'+list.map(p=>'<article class="game-card place-card" data-travel="'+p[0]+'"><div class="card-art">'+p[1]+'</div><div class="card-body"><strong>'+p[2]+'</strong><p>'+p[3]+'</p><div class="card-foot"><small>'+(scene===p[0]?"ESTÁS AQUÍ":"VIAJAR · 20 MIN")+'</small><button class="game-btn blue" data-travel="'+p[0]+'">'+(scene===p[0]?"Actual":"Ir")+'</button></div></div></article>').join("")+'</div>';
-  }
-  if(id==="work"){
-    return '<div class="panel-intro">'+(state.job?"Tu empleo actual: "+jobNow().name+". Cobras cada día del juego.":"No tienes empleo. Puedes empezar por un trabajo sencillo y mejorar tus habilidades para desbloquear otros.")+'</div><div class="cards">'+jobs.map(j=>{
-      const missing=Object.entries(j.req).filter(([k,v])=>state.stats[k]<v);
-      const req=Object.entries(j.req).map(([k,v])=>statNames[k]+" "+v).join(" · ");
-      return '<article class="game-card"><div class="card-art">'+j.icon+'</div><div class="card-body"><strong>'+j.name+'</strong><p>'+j.place+'<br>'+j.desc+'<br><b>Requisitos:</b> '+req+'</p><div class="card-foot"><span class="price">'+cash(j.salary)+' / día</span>'+(state.job===j.id?'<span class="price">✓ ACTUAL</span>':'<button class="game-btn" data-action="job:'+j.id+'" '+(missing.length?"disabled":"")+'>'+(missing.length?"Bloqueado":"Solicitar")+'</button>')+'</div></div></article>';
-    }).join("")+'</div>';
-  }
-  if(id==="study"){
-    return '<div class="panel-intro">La formación abre puertas. Estudiar mejora tu inteligencia y tu habilidad profesional, requisitos para acceder a puestos mejores.</div><div class="cards">'+card("🎓","Matrícula universitaria","Accede a cursos de formación y mejora tu perfil.","80 $",state.university?"Matriculado":"Matricularse","enroll",state.university,"blue")+card("📚","Sesión de estudio","3 horas · +4 inteligencia · +3 habilidad.","12 $","Estudiar","study",!state.university,"")+card("📖","Biblioteca pública","Pasa un rato leyendo. Recupera ánimo y aprende un poco.","Gratis","Leer","read",false,"yellow")+'</div>';
-  }
-  if(id==="shop"){
-    return '<div class="panel-intro">Administra bien tu dinero. Necesitarás comida, algo de ropa y un lugar donde dormir.</div><div class="cards">'+card("🥪","Bocadillo","Reduce el hambre y recupera un poco de energía.","6 $","Comprar","food")+card("👕","Ropa nueva","Mejora tu carisma y tu estado de ánimo.","55 $",state.clothes?"Comprado":"Comprar","clothes",!!state.clothes,"blue")+card("🛏️","Habitación en residencia","Un techo para dormir. Alquiler: 42 $ al mes.","100 $",state.home==="dorm"?"Alquilada":"Alquilar","dorm",state.home==="dorm","yellow")+card("🥣","Comedor comunitario","Una comida gratuita al día si estás en la calle.","Gratis","Comer","soup",state.soupDay===state.days,"green")+'</div>';
-  }
-  if(id==="social"){
-    return '<div class="panel-intro">Las relaciones crecen con el tiempo. Queda con tus amigos y, cuando exista confianza, podrás empezar una relación.</div><div class="cards">'+card("🧑","Lucas · Amigo","Amistad: "+Math.round(state.friend)+" / 100. Quedad y hablad un rato.","Gratis","Quedar","friend",false,"green")+card("💗","Tener una cita",state.partner?"Ya tienes pareja. Cuida vuestra relación.":"Necesitas 70 de amistad para invitarle a salir.","25 $",state.partner?"En pareja":"Invitar", "date",state.partner||state.friend<70,"yellow")+card("👨‍👩‍👧","Familia","Mantén el contacto con las personas importantes de tu vida.","Gratis","Llamar","family",false,"blue")+'</div>';
-  }
-  if(id==="health"){
-    return '<div class="panel-intro">No descuides tu cuerpo. El hambre y el cansancio pueden afectar a tu salud.</div><div class="cards">'+card("🏥","Consulta médica","Recupera hasta 38 puntos de salud.","30 $","Visitar","clinic",state.stats.health>94,"green")+card("🛏️","Dormir ocho horas","Recupera energía y cuida tu salud.","Gratis","Dormir","sleep",state.stats.energy>95,"blue")+card("☕","Descansar","Tres horas de descanso y un poco de ánimo.","Gratis","Descansar","rest",state.stats.energy>85,"yellow")+'</div>'+statMarkup();
-  }
-  if(id==="leisure"){
-    return '<div class="panel-intro">La vida no es solo trabajar. Divertirte mantiene alto tu estado de ánimo y te ayuda a conocer gente.</div><div class="cards">'+card("🎳","Partida de bolos","Dos horas de diversión. +18 ánimo.","14 $","Jugar","bowling",false,"yellow")+card("🎵","Concierto","Una noche especial. +27 ánimo.","32 $","Comprar entrada","concert",false,"blue")+card("🌳","Pasear por el parque","Sal a caminar y despeja la cabeza.","Gratis","Pasear","walk",false,"green")+'</div>';
-  }
-  if(id==="profile"){
-    return '<div class="panel-intro">'+state.name+' · '+state.age+' años · Nivel '+state.level+' · '+(jobNow()?jobNow().name:"Sin empleo")+'</div>'+statMarkup()+'<div class="panel-intro" style="margin-top:12px">Dinero ganado en total: '+cash(state.totalEarned)+'<br>Personalidad: '+(state.partner?"En una relación":state.friend>=70?"Con buenas amistades":"Construyendo relaciones")+'<br>Vivienda: '+(state.home==="street"?"Sin hogar":state.home==="parents"?"Con tus padres":"Habitación alquilada")+'</div><div class="cards">'+card("🧭","Tutorial de Mía","Repite la guía inicial y sus primeros objetivos.","Gratis","Abrir tutorial","tutorial",false,"blue")+card("📖","Diario de vida","Consulta los últimos acontecimientos.","Gratis","Abrir diario","open:diary")+card("🔄","Nueva partida","Borra esta vida y empieza desde el principio.","","Reiniciar","reset",false,"red")+'</div>';
-  }
-  if(id==="diary"){
-    return '<div class="log-list">'+(state.log.length?state.log.map(x=>'<div class="log-entry">'+safe(x.text)+'<small>Día '+x.day+'</small></div>').join(""):'<div class="empty">Todavía no hay acontecimientos.</div>')+'</div>';
-  }
-  return '<div class="empty">No hay nada que mostrar.</div>';
-}
-function doExtra(id){
-  if(id==="read"){state.stats.intelligence=clamp(state.stats.intelligence+1);state.stats.happiness=clamp(state.stats.happiness+3);completeAction(90,"Has leído en la biblioteca y aprendido algo nuevo.","life");}
-  if(id==="family"){state.stats.happiness=clamp(state.stats.happiness+5);completeAction(30,"Has llamado a tu familia. Les ha alegrado saber de ti.","social");}
-  if(id==="walk"){state.stats.happiness=clamp(state.stats.happiness+8);state.stats.energy=clamp(state.stats.energy-4);completeAction(45,"Has dado un paseo por el parque.","life");}
-}
-function renderAll(){
-  if(!state)return;
-  syncHud();renderLocation();drawWorld();renderTutorial();
-}
-function actionClick(id){
-  if(id==="tutorial"){openTutorial();return;}
-  if(id.startsWith("open:")){openPanel(id.slice(5));return;}
-  if(id.startsWith("job:")){applyJob(id.slice(4));openPanel("work");return;}
-  if(id==="reset"){if(confirm("¿Seguro que quieres borrar esta partida y empezar de nuevo?")){localStorage.removeItem(SAVE_KEY);state=null;closePanel();el("start-screen").classList.remove("hidden");}return;}
-  if(["read","family","walk"].includes(id)){doExtra(id);if(panel)openPanel(panel);return;}
-  action(id);if(panel)openPanel(panel);
-  renderTutorial();
-}
-document.addEventListener("click",e=>{
-  const b=e.target.closest("button,[data-travel]");
-  if(!b)return;
-  if(b.hasAttribute("data-close")){closePanel();return;}
-  if(b.dataset.tutorialSkip!==undefined){finishTutorial();return;}
-  if(b.dataset.tutorialNext!==undefined){nextTutorialStep();return;}
-  if(b.dataset.tutorialOpen!==undefined){openTutorial();return;}
-  if(b.dataset.tutorialAction){runTutorialAction(b.dataset.tutorialAction);return;}
-  if(b.dataset.direction)return;
-  if(b.dataset.open){openPanel(b.dataset.open);return;}
-  if(b.dataset.travel){travel(b.dataset.travel);return;}
-  if(b.dataset.start){startMode=b.dataset.start;document.querySelectorAll("[data-start]").forEach(x=>x.classList.toggle("selected",x===b));return;}
-  if(b.dataset.action){actionClick(b.dataset.action);return;}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');if(button){handleAction(button.dataset.action,button);return;}
+  if(e.target===panelOverlay)closePanel();
 });
-el("start-form").addEventListener("submit",e=>{e.preventDefault();newGame(el("name-input").value,startMode);});
-el("panel-backdrop").addEventListener("click",e=>{if(e.target===el("panel-backdrop"))closePanel();});
-window.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&panel){closePanel();return;}
-  const tag=e.target&&e.target.tagName;
-  if(tag==="INPUT"||tag==="TEXTAREA"||e.target?.isContentEditable)return;
-  const key=e.key.toLowerCase(),dir=({w:"up",arrowup:"up",s:"down",arrowdown:"down",a:"left",arrowleft:"left",d:"right",arrowright:"right"})[key];
-  if(dir){e.preventDefault();heldDirections.add(dir);}
+document.getElementById('start-form').addEventListener('submit',e=>{
+  e.preventDefault();state.profile.name=(document.getElementById('nickname').value.trim()||'Aventurero').slice(0,16);
+  state.profile.skin=Number(document.getElementById('skin-choice').value)||0;state.profile.hair=Number(document.getElementById('hair-choice').value)||0;
+  state.started=true;gameStarted=true;document.getElementById('start-screen').classList.remove('open');showToast('¡Bienvenido a Lunaria, '+state.profile.name+'!');save();renderUI();
 });
-window.addEventListener("keyup",e=>{
-  const key=e.key.toLowerCase(),dir=({w:"up",arrowup:"up",s:"down",arrowdown:"down",a:"left",arrowleft:"left",d:"right",arrowright:"right"})[key];
-  if(dir){heldDirections.delete(dir);document.querySelectorAll(".move-key").forEach(b=>b.classList.toggle("pressed",heldDirections.has(b.dataset.direction)));}
-});
-window.addEventListener("blur",()=>{heldDirections.clear();player.moving=false;document.querySelectorAll(".move-key").forEach(b=>b.classList.remove("pressed"));});
-document.querySelectorAll(".move-key").forEach(button=>{
-  button.addEventListener("pointerdown",e=>{e.preventDefault();button.setPointerCapture(e.pointerId);heldDirections.add(button.dataset.direction);button.classList.add("pressed");});
-  const release=()=>{heldDirections.delete(button.dataset.direction);button.classList.remove("pressed");};
-  button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
-});
-window.addEventListener("pagehide",save);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
-
-// Original low-cost, vector-drawn cartoon world. No game engine or remote asset is needed.
+if(state.started){document.getElementById('start-screen').classList.remove('open');document.getElementById('nickname').value=state.profile.name;document.getElementById('skin-choice').value=String(state.profile.skin);document.getElementById('hair-choice').value=String(state.profile.hair);}
 function resizeCanvas(){
-  const box=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
-  canvas.width=Math.max(1,Math.floor(box.width*dpr));canvas.height=Math.max(1,Math.floor(box.height*dpr));
-  ctx.setTransform(dpr,0,0,dpr,0,0);drawWorld();
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
+  canvas.width=Math.max(320,Math.floor(rect.width*dpr));canvas.height=Math.max(220,Math.floor(rect.height*dpr));
+  worldView.w=canvas.width;worldView.h=canvas.height;worldView.scale=dpr;ctx.imageSmoothingEnabled=false;
 }
-function rr(x,y,w,h,r,fill,stroke="#263e57",sw=3){
-  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=sw;ctx.strokeStyle=stroke;ctx.stroke();}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function hash(x,y){let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177;return(n^(n>>>16))>>>0;}
+function isRoad(tx,ty){
+  return (ty>=22&&ty<=24&&tx>=1&&tx<=70)||(tx>=34&&tx<=36&&ty>=2&&ty<=47)||
+    (ty>=14&&ty<=16&&tx>=12&&tx<=25)||(ty>=33&&ty<=35&&tx>=12&&tx<=26)||
+    (ty>=17&&ty<=23&&tx>=45&&tx<=56)||(ty>=28&&ty<=34&&tx>=48&&tx<=55);
 }
-function circle(x,y,r,fill,stroke="#263e57",sw=3){
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=sw;ctx.strokeStyle=stroke;ctx.stroke();}
-}
-function cloud(x,y,s=1){
-  ctx.fillStyle="#f4fbf6";ctx.strokeStyle="#52778d";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(x,y,14*s,Math.PI,0);ctx.arc(x+18*s,y-9*s,18*s,Math.PI,0);ctx.arc(x+39*s,y,13*s,Math.PI,0);ctx.lineTo(x+52*s,y+8*s);ctx.lineTo(x-12*s,y+8*s);ctx.closePath();ctx.fill();ctx.stroke();
-}
-function tree(x,y,s=1){
-  rr(x-7*s,y-7*s,14*s,48*s,"#92613d");
-  ctx.save();ctx.strokeStyle="#d4a06a";ctx.globalAlpha=.5;ctx.lineWidth=1.5;
-  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x+i*2*s,y+2*s);ctx.lineTo(x+i*2*s,y+34*s);ctx.stroke();}
-  ctx.restore();
-  circle(x,y-35*s,28*s,"#5b9b61");circle(x-18*s,y-20*s,18*s,"#79b969");circle(x+19*s,y-17*s,18*s,"#75b866");
-  for(let i=0;i<10;i++){const a=i*2.399,r=(10+noise2(i,4,2)*13)*s;circle(x+Math.cos(a)*r,y-35*s+Math.sin(a)*r*.68,3.2*s,i%2?"#8acb68":"#43894d",null);}
-}
-function drawBuilding(x,y,w,h,color,windows=true){
-  rr(x,y,w,h,4,color,"#304c62",3);
-  ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();
-  drawBrickTexture(x,y,w,h);
-  ctx.globalAlpha=.12;ctx.fillStyle="#fff6d9";ctx.fillRect(x+3,y+3,w-6,5);
-  ctx.restore();
-  drawRoofTexture(x,y-12,w,10,"#7d8c91");
-  rr(x+w*.34,y-16,w*.32,18,3,"#c6d8dc","#304c62",2);drawMetalTexture(x+w*.34,y-16,w*.32,18);
-  ctx.save();ctx.fillStyle="#4b6572";ctx.globalAlpha=.5;ctx.fillRect(x+3,y-3,w-6,4);
-  ctx.strokeStyle="#eff0d9";ctx.globalAlpha=.6;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+4,y-15);ctx.lineTo(x+w-4,y-15);ctx.stroke();
-  ctx.fillStyle="#879ba0";ctx.globalAlpha=.85;ctx.fillRect(x+w*.08,y-12,Math.max(7,w*.1),9);ctx.fillRect(x+w*.82,y-11,Math.max(7,w*.09),8);
-  ctx.strokeStyle="#526b78";ctx.globalAlpha=.5;ctx.strokeRect(x+w*.08,y-12,Math.max(7,w*.1),9);ctx.strokeRect(x+w*.82,y-11,Math.max(7,w*.09),8);
-  ctx.restore();
-  if(windows){
-    const cols=Math.max(2,Math.floor(w/43)),rows=Math.max(1,Math.floor(h/54));
-    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-      const wx=x+9+col*((w-24)/cols),wy=y+13+row*49,ww=18,wh=25;
-      rr(wx-2,wy-2,ww+4,wh+4,3,"#6c8790","#465c6e",1.8);
-      drawWindowDetails(wx,wy,ww,wh,state&&(state.hour>=18||state.hour<6)&&((row+col)%3===0));
-    }
+function isWater(tx,ty){return tx>=10&&tx<=15&&ty>=31&&ty<=36;}
+function drawGround(tx,ty,x,y){
+  const h=hash(tx,ty),road=isRoad(tx,ty),water=isWater(tx,ty);
+  if(water){
+    ctx.fillStyle='#255c67';ctx.fillRect(x,y,TILE,TILE);
+    ctx.fillStyle='#3d8790';if((h&3)!==0)ctx.fillRect(x+((h>>4)&7),y+((h>>7)&9),5,2);
+    ctx.fillStyle='#173f4b';ctx.fillRect(x,y+14,TILE,2);return;
   }
-  // Building sill and foundation shadow.
-  ctx.save();ctx.fillStyle="#344b5c";ctx.globalAlpha=.25;ctx.fillRect(x,y+h-4,w,4);
-  ctx.strokeStyle="#fff1d2";ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(x+4,y+h-7);ctx.lineTo(x+w-4,y+h-7);ctx.stroke();ctx.restore();
-  drawConcreteTexture(x,y+h-8,w,8,"#455e68");
-}
-
-// Lightweight deterministic material textures: no external images or random flicker.
-function noise2(x,y,seed=1){
-  const v=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;
-  return v-Math.floor(v);
-}
-function drawGrassTexture(x,y,w,h){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.globalAlpha=.2;ctx.fillStyle="#285d43";
-  for(let i=0;i<54;i++){const px=x+noise2(i,2,4)*w,py=y+noise2(i,8,9)*h;ctx.fillRect(px,py,2+noise2(i,6,3)*3,1.5);}
-  ctx.globalAlpha=.42;
-  for(let i=0;i<38;i++){
-    const px=x+noise2(i,3,12)*w,py=y+noise2(i,5,7)*h,len=3+noise2(i,9,5)*7;
-    ctx.strokeStyle=i%3?"#4c914c":"#b2d978";ctx.lineWidth=1.3;
-    ctx.beginPath();ctx.moveTo(px,py+len);ctx.quadraticCurveTo(px-2,py+len*.35,px+(noise2(i,2,7)-.5)*7,py);ctx.stroke();
+  ctx.fillStyle=road?((h&3)?'#967b55':'#a88a60'):((h&7)===0?'#648653':(h&3)===0?'#73945c':'#6d8d56');
+  ctx.fillRect(x,y,TILE,TILE);
+  if(road){
+    ctx.fillStyle='#c2a477';ctx.fillRect(x+((h>>3)&11),y+((h>>7)&11),2,2);
+    if((h&7)===1){ctx.fillStyle='#806b4c';ctx.fillRect(x+4,y+8,5,1);}
+  }else{
+    ctx.fillStyle=(h&1)?'#8da86a':'#587b4b';
+    if((h&3)===0)ctx.fillRect(x+((h>>3)&13),y+((h>>8)&13),2,2);
+    if((h&15)===2){ctx.fillStyle='#d4c184';ctx.fillRect(x+10,y+4,2,2);}
   }
-  for(let i=0;i<9;i++){
-    const px=x+noise2(i,11,2)*w,py=y+noise2(i,13,8)*h;
-    ctx.fillStyle=i%2?"#f5df8d":"#fff0cc";ctx.beginPath();ctx.arc(px,py,1.7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#d4a84e";ctx.beginPath();ctx.arc(px,py,0.65,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
 }
-function drawAsphaltTexture(x,y,w,h){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.globalAlpha=.18;
-  for(let i=0;i<95;i++){
-    const px=x+noise2(i,1,19)*w,py=y+noise2(i,3,4)*h;
-    ctx.fillStyle=i%3?"#d3d5c9":"#253a4b";
-    ctx.fillRect(px,py,1+noise2(i,6,7)*2,.7+noise2(i,2,6)*1.2);
-  }
-  ctx.globalAlpha=.35;ctx.strokeStyle="#354750";ctx.lineWidth=1.3;
-  for(let i=0;i<3;i++){
-    const px=x+noise2(i,21,4)*w,py=y+noise2(i,22,8)*h;
-    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+5,py+2);ctx.lineTo(px+8,py+1);ctx.lineTo(px+13,py+4);ctx.stroke();
-  }
-  ctx.globalAlpha=.22;ctx.fillStyle="#d4d2bd";
-  for(let i=0;i<3;i++){
-    const px=x+noise2(i,31,7)*w,py=y+noise2(i,32,2)*h;
-    ctx.beginPath();ctx.ellipse(px,py,8,2,0,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
+function drawPond(){
+  const x=10*TILE,y=31*TILE;
+  if(atlasReady)ctx.drawImage(atlas,0,530,165,160,x,y,6*TILE,6*TILE);
+  else{ctx.fillStyle='#255c67';ctx.fillRect(x,y,6*TILE,6*TILE);}
 }
-function drawPavementTexture(x,y,w,h){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.strokeStyle="#9c9279";ctx.lineWidth=1;ctx.globalAlpha=.45;
-  const tileW=54,tileH=25;
-  for(let py=y;py<y+h;py+=tileH){
-    ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+w,py);ctx.stroke();
-    const shift=(Math.floor((py-y)/tileH)%2)*tileW/2;
-    for(let px=x-shift;px<x+w;px+=tileW){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,Math.min(y+h,py+tileH));ctx.stroke();}
-  }
-  ctx.globalAlpha=.18;
-  for(let i=0;i<34;i++){
-    const px=x+noise2(i,12,5)*w,py=y+noise2(i,14,9)*h;
-    ctx.fillStyle=i%2?"#fff5d7":"#827a6a";ctx.fillRect(px,py,2,1);
-  }
-  ctx.restore();
+function drawTree(tx,ty,variant=0){
+  const x=tx*TILE-13,y=ty*TILE-25;
+  if(atlasReady){const sx=[0,170,340,510,680,850][variant%6];ctx.drawImage(atlas,sx,0,160,172,x,y,47,51);}
+  else{ctx.fillStyle='#4d7442';ctx.fillRect(x+6,y+7,34,31);ctx.fillStyle='#79583c';ctx.fillRect(x+20,y+29,6,19);}
 }
-function drawWoodTexture(x,y,w,h,spacing=22){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  for(let py=y;py<y+h;py+=spacing){
-    ctx.fillStyle="#5f432e";ctx.globalAlpha=.3;ctx.fillRect(x,py,w,1.5);
-    ctx.globalAlpha=.22;ctx.strokeStyle="#f0c78e";ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(x,py+3);ctx.bezierCurveTo(x+w*.3,py+1,x+w*.62,py+6,x+w,py+2);ctx.stroke();
-    const offset=((Math.floor((py-y)/spacing)%2)*31);
-    ctx.globalAlpha=.35;ctx.strokeStyle="#6b4d35";
-    for(let px=x+offset+45;px<x+w;px+=92){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py+spacing);ctx.stroke();}
-    for(let i=0;i<2;i++){
-      const k=noise2(py,i,4),px=x+k*w;
-      ctx.globalAlpha=.18;ctx.beginPath();ctx.ellipse(px,py+spacing*.48,6,2,0,0,Math.PI*2);ctx.stroke();
-    }
-  }
-  ctx.restore();
+function drawBush(x,y){
+  if(atlasReady)ctx.drawImage(atlas,170,695,160,165,x-16,y-16,40,40);
+  else{ctx.fillStyle='#4c733e';ctx.fillRect(x-9,y-7,18,14);}
 }
-function drawWallTexture(x,y,w,h,color="#b58d68"){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.globalAlpha=.14;ctx.strokeStyle=color;ctx.lineWidth=1;
-  for(let px=x+12;px<x+w;px+=36){ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px,y+h);ctx.stroke();}
-  ctx.globalAlpha=.12;
-  for(let i=0;i<65;i++){
-    const px=x+noise2(i,7,12)*w,py=y+noise2(i,9,6)*h;
-    ctx.fillStyle=i%2?"#fff7df":color;ctx.fillRect(px,py,1.4,1.4);
-  }
-  ctx.restore();
+function drawRock(x,y){
+  if(atlasReady)ctx.drawImage(atlas,835,350,165,170,x-15,y-17,34,34);
+  else{ctx.fillStyle='#8a9281';ctx.fillRect(x-9,y-7,18,14);}
 }
-function drawBrickTexture(x,y,w,h){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.globalAlpha=.25;ctx.strokeStyle="#775b4c";ctx.lineWidth=1;
-  const rowH=18,brickW=35;
-  for(let py=y+rowH;py<y+h;py+=rowH){
-    ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+w,py);ctx.stroke();
-    const offset=(Math.floor((py-y)/rowH)%2)*brickW/2;
-    for(let px=x+offset;px<x+w;px+=brickW){ctx.beginPath();ctx.moveTo(px,py-rowH);ctx.lineTo(px,py);ctx.stroke();}
-  }
-  ctx.globalAlpha=.12;ctx.fillStyle="#fff3d4";
-  for(let i=0;i<40;i++){const px=x+noise2(i,5,2)*w,py=y+noise2(i,8,7)*h;ctx.fillRect(px,py,3,1.3);}
-  ctx.restore();
+function drawFence(x,y,w){
+  if(atlasReady)ctx.drawImage(atlas,665,492,330,46,x,y,w,13);
+  else{ctx.fillStyle='#88603d';ctx.fillRect(x,y,w,4);}
 }
-function drawTileTexture(x,y,w,h,tone="#819ba3"){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  const size=30;ctx.globalAlpha=.38;ctx.strokeStyle=tone;ctx.lineWidth=1.2;
-  for(let py=y;py<y+h;py+=size){ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+w,py);ctx.stroke();const shift=(Math.floor((py-y)/size)%2)*size/2;for(let px=x-shift;px<x+w;px+=size){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py+size);ctx.stroke();}}
-  ctx.globalAlpha=.14;ctx.fillStyle="#fff";
-  for(let i=0;i<26;i++){const px=x+noise2(i,15,3)*w,py=y+noise2(i,18,4)*h;ctx.fillRect(px,py,5,1);}
-  ctx.restore();
+function drawBuilding(b){
+  const x=b.x,y=b.y,w=b.w,h=b.h;
+  ctx.fillStyle='#273a2d';ctx.fillRect(x-5,y+h-3,w+10,9);
+  ctx.fillStyle='#d8c7a0';ctx.fillRect(x,y+18,w,h-18);
+  ctx.fillStyle='#3d342d';ctx.fillRect(x-3,y+12,w+6,12);
+  ctx.fillStyle=b.roof;ctx.fillRect(x-4,y,w+8,20);
+  ctx.fillStyle='#d6a96d';ctx.fillRect(x+5,y+5,w-10,2);
+  for(let i=0;i<w;i+=15){ctx.fillStyle='rgba(35,27,22,.28)';ctx.fillRect(x+i,y+3,2,13);}
+  ctx.fillStyle='#252c24';ctx.fillRect(x+w/2-7,y+h-26,14,26);
+  ctx.fillStyle='#b5a078';ctx.fillRect(x+w/2-5,y+h-24,10,24);
+  ctx.fillStyle='#4b5a43';ctx.fillRect(x+10,y+28,14,13);ctx.fillRect(x+w-24,y+28,14,13);
+  ctx.fillStyle='#a9c9bc';ctx.fillRect(x+12,y+30,10,9);ctx.fillRect(x+w-22,y+30,10,9);
+  ctx.fillStyle='#354537';ctx.fillRect(x+9,y+26,16,3);ctx.fillRect(x+w-25,y+26,16,3);
+  ctx.fillStyle='#e6d8ae';ctx.fillRect(x+w/2-27,y+22,54,10);
+  ctx.fillStyle='#2d3a2f';ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillText(b.name.toUpperCase(),x+w/2,y+29);
 }
-function drawWindowDetails(x,y,w,h,warm=false){
-  ctx.save();ctx.fillStyle=warm?"#f8d78c":"#8fd0e7";ctx.fillRect(x+2,y+2,w-4,h-4);
-  if(warm)drawGlow(x+w*.5,y+h*.52,Math.max(w,h)*1.8,"rgba(255,216,133,.34)");
-  ctx.globalAlpha=.52;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(x+4,y+3);ctx.lineTo(x+w*.45,y+3);ctx.lineTo(x+w*.22,y+h-3);ctx.lineTo(x+4,y+h-3);ctx.closePath();ctx.fill();
-  ctx.globalAlpha=.25;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(x+w*.65,y+3);ctx.lineTo(x+w-3,y+3);ctx.lineTo(x+w-3,y+h*.42);ctx.closePath();ctx.fill();
-  ctx.globalAlpha=.55;ctx.strokeStyle="#526c7c";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x+w*.5,y+2);ctx.lineTo(x+w*.5,y+h-2);ctx.moveTo(x+2,y+h*.55);ctx.lineTo(x+w-2,y+h*.55);ctx.stroke();
-  if(!warm){ctx.globalAlpha=.24;ctx.fillStyle="#45657a";ctx.fillRect(x+3,y+h*.72,w-6,Math.max(2,h*.12));}
-  ctx.globalAlpha=1;ctx.fillStyle="#53687a";ctx.fillRect(x-2,y+h,w+4,2);ctx.restore();
+function drawFlowers(){
+  const patches=[[18,18],[20,20],[23,29],[7,38],[40,12],[57,37],[64,29]];
+  patches.forEach((p,i)=>{const x=p[0]*TILE,y=p[1]*TILE;for(let j=0;j<5;j++){const xx=x+((j*13+i*7)%27),yy=y+((j*9+i*11)%23);ctx.fillStyle=['#e5c47b','#d78c91','#eee2b4'][j%3];ctx.fillRect(xx,yy,3,3);ctx.fillStyle='#6c984e';ctx.fillRect(xx+1,yy+3,2,2);}});
 }
-
-function drawRoofTexture(x,y,w,h,base="#7d8c91"){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=base;ctx.fillRect(x,y,w,h);
-  const rowH=Math.max(4,h/2.7),tileW=Math.max(12,w/11);
-  for(let row=0,py=y;py<y+h;row++,py+=rowH){
-    const offset=row%2?tileW*.5:0;
-    for(let px=x-tileW+offset;px<x+w;px+=tileW){
-      ctx.fillStyle=row%2?"#aab5ad":"#c0c8bd";ctx.globalAlpha=.35;
-      ctx.beginPath();ctx.moveTo(px,py+rowH);ctx.quadraticCurveTo(px+tileW*.5,py-2,px+tileW,py+rowH);ctx.closePath();ctx.fill();
-      ctx.globalAlpha=.3;ctx.strokeStyle="#455b66";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+tileW,py);ctx.lineTo(px+tileW,py+rowH);ctx.stroke();
-    }
-  }
-  ctx.globalAlpha=.4;ctx.strokeStyle="#354c5d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+h-1);ctx.lineTo(x+w,y+h-1);ctx.stroke();ctx.restore();
+function drawClockShade(vw,vh){
+  const hour=state.minutes/60;let alpha=0;
+  if(hour<6||hour>20)alpha=.34;else if(hour<8)alpha=.16;else if(hour>18)alpha=.18;
+  if(alpha){ctx.fillStyle='rgba(12,25,39,'+alpha+')';ctx.fillRect(camera.x,camera.y,vw,vh);}
 }
-function drawConcreteTexture(x,y,w,h,shade="#7e8e91"){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.globalAlpha=.17;
-  for(let i=0;i<32;i++){
-    const px=x+noise2(i,5,18)*w,py=y+noise2(i,7,14)*h;
-    ctx.fillStyle=i%2?"#fff5df":shade;ctx.beginPath();ctx.ellipse(px,py,2+noise2(i,2,9)*5,1+noise2(i,3,11)*2,noise2(i,4,10),0,Math.PI*2);ctx.fill();
-  }
-  ctx.globalAlpha=.26;ctx.strokeStyle=shade;ctx.lineWidth=1;
-  for(let i=0;i<3;i++){const px=x+noise2(i,31,4)*w,py=y+noise2(i,33,6)*h;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+3,py+4);ctx.lineTo(px+1,py+7);ctx.stroke();}
-  ctx.restore();
-}
-function drawMetalTexture(x,y,w,h){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.globalAlpha=.2;ctx.strokeStyle="#f3f7f3";ctx.lineWidth=1;
-  for(let py=y+3;py<y+h;py+=5){ctx.beginPath();ctx.moveTo(x+2,py);ctx.lineTo(x+w-2,py);ctx.stroke();}
-  ctx.globalAlpha=.3;ctx.fillStyle="#273d4e";
-  for(const px of [x+5,x+w-5])for(const py of [y+5,y+h-5]){ctx.beginPath();ctx.arc(px,py,1.5,0,Math.PI*2);ctx.fill();}
-  ctx.restore();
-}
-function drawFabricTexture(x,y,w,h,base="#617eae"){
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.globalAlpha=.16;
-  for(let py=y;py<y+h;py+=3){ctx.fillStyle=py%2?"#fff":"#253956";ctx.fillRect(x,py,w,1);}
-  ctx.globalAlpha=.22;
-  for(let px=x;px<x+w;px+=4){ctx.fillStyle=px%2?"#fff":"#243a58";ctx.fillRect(px,y,1,h);}
-  ctx.globalAlpha=.38;ctx.strokeStyle="#fff1d4";ctx.lineWidth=1;ctx.setLineDash([3,4]);
-  ctx.strokeRect(x+3,y+3,Math.max(0,w-6),Math.max(0,h-6));ctx.setLineDash([]);ctx.restore();
-}
-function drawGlow(x,y,r,color="rgba(255,220,143,.2)"){
-  const g=ctx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"rgba(255,220,143,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-function drawAtmosphere(w,h){
-  if(!state)return;
-  const hour=state.hour,night=hour>=20||hour<6,evening=hour>=17&&hour<20,morning=hour>=5&&hour<8;
-  if(night){
-    ctx.save();ctx.fillStyle="rgba(24,39,75,.25)";ctx.fillRect(0,0,w,h);
-    const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"rgba(27,43,89,.25)");sky.addColorStop(1,"rgba(45,54,79,.08)");
-    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-    for(let i=0;i<22;i++){const sx=noise2(i,4,31)*w,sy=noise2(i,7,22)*h*.52;ctx.fillStyle="rgba(255,245,207,"+(.35+noise2(i,8,3)*.45)+")";ctx.fillRect(sx,sy,1.5,1.5);}
-    ctx.restore();
-  }else if(evening){ctx.save();ctx.fillStyle="rgba(246,144,85,.09)";ctx.fillRect(0,0,w,h);ctx.restore();}
-  else if(morning){ctx.save();ctx.fillStyle="rgba(255,237,175,.08)";ctx.fillRect(0,0,w,h);ctx.restore();}
-  if(scene==="home"&&night)drawGlow(w*.225,h*.27,Math.max(45,w*.12),"rgba(255,213,128,.28)");
-  const vignette=ctx.createRadialGradient(w*.5,h*.46,Math.min(w,h)*.2,w*.5,h*.48,Math.max(w,h)*.78);
-  vignette.addColorStop(0,"rgba(22,35,51,0)");vignette.addColorStop(1,night?"rgba(13,25,48,.20)":"rgba(36,49,55,.12)");
-  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
-}
-
-function drawMaterialOverlay(){
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  if(scene==="home"){
-    drawWallTexture(0,0,w,h*.72,"#a47a60");
-    ctx.save();ctx.fillStyle="#b78a5f";ctx.fillRect(0,h*.64,w,h*.08);
-    ctx.strokeStyle="#8f6649";ctx.globalAlpha=.35;ctx.lineWidth=1.3;
-    for(let x=0;x<w;x+=25){ctx.beginPath();ctx.moveTo(x,h*.64);ctx.lineTo(x,h*.72);ctx.stroke();}
-    ctx.restore();
-    drawWoodTexture(0,h*.72,w,h*.28,25);
-    // Wall trim, corner seams and small nail heads.
-    ctx.save();ctx.strokeStyle="#795b46";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,h*.715);ctx.lineTo(w,h*.715);ctx.stroke();
-    ctx.strokeStyle="#f3dfba";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,h*.727);ctx.lineTo(w,h*.727);ctx.stroke();
-    ctx.globalAlpha=.35;for(let x=20;x<w;x+=88){ctx.fillStyle="#614a3a";ctx.beginPath();ctx.arc(x,h*.69,1.5,0,Math.PI*2);ctx.fill();}
-    ctx.restore();
-    // Bed sheet stitching and a small bedside textile panel.
-    ctx.save();ctx.strokeStyle="#d6e2f4";ctx.globalAlpha=.6;ctx.lineWidth=1.4;
-    ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(w*.12,h*.86);ctx.lineTo(w*.64,h*.86);ctx.stroke();ctx.setLineDash([]);
-    ctx.globalAlpha=.22;ctx.fillStyle="#fff";ctx.fillRect(w*.16,h*.76,w*.47,3);ctx.restore();
-    // Desk / cupboard wood grain and drawer seams.
-    ctx.save();ctx.globalAlpha=.26;ctx.strokeStyle="#684932";ctx.lineWidth=1;
-    for(let i=0;i<4;i++){const yy=h*(.47+i*.055);ctx.beginPath();ctx.moveTo(w*.73,yy);ctx.lineTo(w*.9,yy);ctx.stroke();}
-    ctx.fillStyle="#e7c27d";for(let i=0;i<3;i++)ctx.fillRect(w*(.78+i*.045),h*(.53+i*.055),3,3);
-    ctx.restore();
-    return;
-  }
-  drawGrassTexture(0,h*.68,w,h*.09);
-  drawAsphaltTexture(0,h*.77,w,h*.12);
-  drawPavementTexture(0,h*.89,w,h*.11);
-  drawConcreteTexture(0,h*.89,w,h*.11,"#9c9279");
-  // A brighter curb edge and drain grate break up the flat road band.
-  ctx.save();ctx.fillStyle="#f5e5bf";ctx.globalAlpha=.65;ctx.fillRect(0,h*.885,w,2);
-  ctx.fillStyle="#354b59";ctx.globalAlpha=.5;ctx.fillRect(w*.73,h*.865,38,5);
-  ctx.strokeStyle="#d1d8d2";ctx.lineWidth=1;
-  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(w*.735+i*6,h*.866);ctx.lineTo(w*.735+i*6,h*.87);ctx.stroke();}
-  ctx.restore();
-}
-
-function drawNpc(x,y,s=1,shirt="#e8a15f"){
-  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  ctx.fillStyle="rgba(34,53,67,.22)";ctx.beginPath();ctx.ellipse(0,42,16,4,0,0,Math.PI*2);ctx.fill();
-  rr(-12,-28,24,42,7,shirt,"#283d54",3);
-  ctx.save();ctx.globalAlpha=.42;ctx.strokeStyle="#ffe0b3";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-6,-22);ctx.lineTo(6,-22);ctx.moveTo(-6,-15);ctx.lineTo(6,-15);ctx.stroke();ctx.restore();
-  circle(0,-42,13,"#dba67c","#283d54",3);
-  ctx.fillStyle="#45352e";ctx.beginPath();ctx.arc(0,-48,13,Math.PI,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#705344";ctx.globalAlpha=.6;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(-3,-49,9,Math.PI,Math.PI*1.85);ctx.stroke();ctx.globalAlpha=1;
-  circle(-4,-42,1.6,"#283d54",null);circle(4,-42,1.6,"#283d54",null);
-  ctx.strokeStyle="#ae725f";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-2,-35);ctx.lineTo(2,-35);ctx.stroke();
-  rr(-10,10,8,29,3,"#36516c");rr(2,10,8,29,3,"#36516c");
-  ctx.restore();
-}
-function drawSprite(index,x,y,width,height){
-  if(!spriteReady)return false;
-  const sx=(index%4)*128,sy=Math.floor(index/4)*128;
-  ctx.save();ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(spriteSheet,sx,sy,128,128,x-width/2,y-height,width,height);
-  ctx.restore();return true;
-}
-function drawPlayer(x,y){
-  if(!characterReady){
-    ctx.save();ctx.fillStyle="rgba(33,52,70,.2)";ctx.beginPath();ctx.ellipse(x,y-2,21,5,0,0,Math.PI*2);ctx.fill();
-    rr(x-12,y-45,24,28,6,"#355e91","#222b3c",2);circle(x,y-59,12,"#efbd91","#222b3c",2);rr(x-12,y-67,24,8,4,"#282536","#222b3c",2);ctx.restore();return;
-  }
-  const pose=poseUntil>Date.now()?playerPose:(player.moving?1+(Math.floor(player.walkClock*6)%2):0);
-  const sx=(pose%4)*64,sy=Math.floor(pose/4)*96;
-  const baseScale=Math.min(1.35,Math.max(1.05,canvas.clientHeight/450));
-  const scale=baseScale*(.9+Math.max(0,player.y-.65)*.38);
-  const dw=64*scale,dh=96*scale;
-  ctx.save();
-  if(player.dir==="left"){ctx.translate(x*2,0);ctx.scale(-1,1);}
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(characterSheet,sx,sy,64,96,x-dw/2,y-dh,dw,dh);
-  ctx.restore();
-}
-function drawRoom(w,h){
-  ctx.fillStyle="#edcf9c";ctx.fillRect(0,0,w,h*.72);ctx.fillStyle="#bb986c";ctx.fillRect(0,h*.72,w,h*.28);
-  drawWallTexture(0,0,w,h*.72,"#ad8261");
-  // Wallpaper panels, baseboard and worn paint near the corners.
-  ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle="#9c7456";ctx.lineWidth=1;
-  for(let x=18;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h*.63);ctx.stroke();}
-  ctx.globalAlpha=.12;ctx.fillStyle="#fff8df";for(let x=15;x<w;x+=52)for(let y=18;y<h*.6;y+=45){ctx.beginPath();ctx.arc(x,y,1.8,0,Math.PI*2);ctx.fill();}
-  ctx.globalAlpha=.55;ctx.fillStyle="#8d694b";ctx.fillRect(0,h*.69,w,h*.03);ctx.globalAlpha=1;ctx.fillStyle="#f4dfb9";ctx.fillRect(0,h*.685,w,2);ctx.restore();
-  // Window frame, glass reflections, crossbars and sill.
-  rr(w*.1,h*.12,w*.25,h*.3,5,"#d8e8e7","#344c60",6);ctx.fillStyle="#9fd4e7";ctx.fillRect(w*.12,h*.15,w*.21,h*.24);
-  ctx.save();ctx.globalAlpha=.36;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(w*.125,h*.16);ctx.lineTo(w*.205,h*.16);ctx.lineTo(w*.15,h*.37);ctx.lineTo(w*.125,h*.37);ctx.closePath();ctx.fill();
-  ctx.globalAlpha=.7;ctx.strokeStyle="#58758c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.225,h*.15);ctx.lineTo(w*.225,h*.39);ctx.moveTo(w*.12,h*.27);ctx.lineTo(w*.33,h*.27);ctx.stroke();ctx.restore();
-  rr(w*.105,h*.42,w*.24,h*.025,3,"#9a7958","#344c60",2);
-  // Cupboard with grain, separated doors and small handles.
-  rr(w*.73,h*.43,w*.17,h*.3,6,"#ad865d","#344c60",4);drawWoodTexture(w*.735,h*.45,w*.16,h*.26,20);
-  ctx.save();ctx.strokeStyle="#684a32";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.815,h*.45);ctx.lineTo(w*.815,h*.7);ctx.stroke();
-  ctx.fillStyle="#e3bd7c";ctx.beginPath();ctx.arc(w*.795,h*.57,2,0,Math.PI*2);ctx.arc(w*.835,h*.57,2,0,Math.PI*2);ctx.fill();ctx.restore();
-  // Study desk, drawers, monitor, keyboard and a warm desk lamp.
-  rr(w*.48,h*.53,w*.22,h*.045,4,"#9b6946","#344c60",3);drawWoodTexture(w*.485,h*.535,w*.21,h*.035,8);
-  rr(w*.5,h*.57,w*.018,h*.13,2,"#76513a");rr(w*.67,h*.57,w*.018,h*.13,2,"#76513a");
-  rr(w*.545,h*.42,w*.095,h*.105,4,"#293d59","#26394f",3);rr(w*.553,h*.43,w*.079,h*.075,2,"#7357bc","#26394f",1.5);
-  ctx.save();ctx.fillStyle="#9fe4ef";ctx.globalAlpha=.65;ctx.fillRect(w*.56,h*.44,w*.064,h*.022);ctx.fillStyle="#d3a4ff";ctx.fillRect(w*.56,h*.47,w*.044,h*.012);ctx.restore();
-  rr(w*.57,h*.515,w*.05,h*.009,2,"#d9e4e6",null);rr(w*.495,h*.505,w*.07,h*.012,2,"#d4d8d1","#344c60",1);
-  // Desk lamp and wall-mounted posters.
-  ctx.save();ctx.strokeStyle="#4c5260";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.675,h*.53);ctx.lineTo(w*.69,h*.45);ctx.lineTo(w*.665,h*.42);ctx.stroke();
-  ctx.fillStyle="#f8d06f";ctx.beginPath();ctx.moveTo(w*.645,h*.42);ctx.lineTo(w*.683,h*.42);ctx.lineTo(w*.675,h*.39);ctx.lineTo(w*.653,h*.39);ctx.closePath();ctx.fill();drawGlow(w*.665,h*.43,32,"rgba(255,218,132,.2)");ctx.restore();
-  rr(w*.39,h*.21,w*.09,h*.13,3,"#4b385f","#344c60",3);ctx.fillStyle="#d7b2ff";ctx.font="900 11px Nunito";ctx.textAlign="center";ctx.fillText("PLAY",w*.435,h*.285);
-  rr(w*.54,h*.2,w*.11,h*.14,3,"#8c624e","#344c60",3);ctx.fillStyle="#f4d78c";ctx.fillRect(w*.565,h*.225,w*.06,h*.012);ctx.fillRect(w*.565,h*.25,w*.06,h*.012);
-  // Small shelf and a potted plant on the left wall.
-  rr(w*.08,h*.48,w*.12,h*.035,3,"#8a5d42","#344c60",2);rr(w*.09,h*.43,w*.025,h*.05,2,"#b68a54");rr(w*.13,h*.41,w*.024,h*.07,2,"#6d7fa1");
-  ctx.save();ctx.strokeStyle="#477c4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.2,h*.52);ctx.lineTo(w*.2,h*.43);ctx.moveTo(w*.2,h*.47);ctx.lineTo(w*.17,h*.44);ctx.moveTo(w*.2,h*.48);ctx.lineTo(w*.23,h*.45);ctx.stroke();ctx.fillStyle="#699b58";ctx.fillRect(w*.185,h*.51,w*.03,h*.025);ctx.restore();
-  // Wooden floor and woven rug under the bed.
-  drawWoodTexture(0,h*.72,w,h*.28,25);
-  ctx.save();ctx.fillStyle="#6f6690";ctx.globalAlpha=.35;ctx.fillRect(w*.09,h*.82,w*.57,h*.15);drawFabricTexture(w*.09,h*.82,w*.57,h*.15,"#72659b");
-  ctx.globalAlpha=.5;ctx.strokeStyle="#e6d4c0";ctx.lineWidth=1;
-  for(let x=w*.1;x<w*.65;x+=8){ctx.beginPath();ctx.moveTo(x,h*.825);ctx.lineTo(x,h*.965);ctx.stroke();}
-  for(let y=h*.83;y<h*.97;y+=8){ctx.beginPath();ctx.moveTo(w*.095,y);ctx.lineTo(w*.66,y);ctx.stroke();}ctx.restore();
-  drawSprite(15,w*.29,h*.91,Math.max(125,w*.39),Math.max(130,h*.46));
-}
+function drawMapBorder(vw,vh){ctx.strokeStyle='#adc18d';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);}
 function drawWorld(){
-  if(!canvas||!ctx)return;
-  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  ctx.clearRect(0,0,w,h);
-  const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,locations[scene].sky);grad.addColorStop(1,scene==="home"?"#e8c999":"#e7e7c8");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-  cloud(w*.17,h*.18,.9);cloud(w*.69,h*.13,.7);circle(w*.86,h*.18,27,"#ffdc7a","#d39c49",3);
-  if(scene==="home"){drawRoom(w,h);}
-  else{
-    // distant neighbourhood
-    drawBuilding(w*.02,h*.31,w*.18,h*.34,"#e9bd8d");drawBuilding(w*.22,h*.24,w*.17,h*.41,"#8db5c6");drawBuilding(w*.43,h*.33,w*.16,h*.32,"#e0a27d");drawBuilding(w*.64,h*.25,w*.17,h*.4,"#d8c28f");drawBuilding(w*.84,h*.34,w*.16,h*.31,"#9bb7a2");
-    drawSprite(4,w*.12,h*.68,Math.max(76,w*.17),Math.max(100,h*.35));
-    drawSprite(5,w*.34,h*.68,Math.max(76,w*.17),Math.max(100,h*.35));
-    drawSprite(6,w*.66,h*.68,Math.max(76,w*.17),Math.max(100,h*.35));
-    drawSprite(7,w*.88,h*.68,Math.max(76,w*.17),Math.max(100,h*.35));
-    if(scene==="street"||scene==="park"){tree(w*.12,h*.64,.85);tree(w*.9,h*.64,1.05);}
-    // sidewalk, grass and road
-    ctx.fillStyle="#83b878";ctx.fillRect(0,h*.68,w,h*.12);ctx.fillStyle="#d8c9a2";ctx.fillRect(0,h*.8,w,h*.2);
-    ctx.fillStyle="#687d86";ctx.fillRect(0,h*.77,w,h*.12);ctx.fillStyle="#f6edcd";for(let x=0;x<w;x+=100)ctx.fillRect(x+15,h*.82,48,5);
-    drawMaterialOverlay();
-    if(scene==="street"){
-      rr(w*.08,h*.6,w*.18,h*.11,5,"#9c7656");rr(w*.08,h*.55,w*.18,h*.06,4,"#b6a080");rr(w*.72,h*.59,w*.1,h*.14,5,"#57949d");rr(w*.73,h*.55,w*.08,h*.05,3,"#a5d9e0");
-      // Cracked wall, brick patch and rust on the old street furniture.
-      ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle="#765f4d";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(w*.1,h*.57);ctx.lineTo(w*.13,h*.59);ctx.lineTo(w*.12,h*.62);ctx.moveTo(w*.2,h*.61);ctx.lineTo(w*.23,h*.64);ctx.stroke();ctx.globalAlpha=.24;ctx.fillStyle="#fff0c8";ctx.fillRect(w*.095,h*.605,w*.14,2);ctx.restore();
-      rr(w*.36,h*.64,w*.1,h*.07,6,"#b9a47c");circle(w*.4,h*.62,9,"#e2c58d");tree(w*.56,h*.68,.75);
-      drawSprite(12,w*.18,h*.81,Math.max(95,w*.22),Math.max(115,h*.4));
-      drawSprite(13,w*.79,h*.81,Math.max(76,w*.16),Math.max(100,h*.35));
-      drawSprite(14,w*.91,h*.81,Math.max(92,w*.2),Math.max(110,h*.37));
-    }
-    if(scene==="work"||scene==="shop"){
-      rr(w*.22,h*.43,w*.52,h*.3,8,scene==="shop"?"#e7f1e9":"#dce8ed","#344c60",5);
-      rr(w*.28,h*.48,w*.4,h*.1,5,"#5f9dc2");ctx.fillStyle="#fff7d8";ctx.font="900 20px Nunito";ctx.textAlign="center";ctx.fillText(scene==="shop"?"MARKET":"ZONA DE TRABAJO",w*.48,h*.55);
-      rr(w*.32,h*.62,w*.1,h*.1,3,"#a3d1df");rr(w*.53,h*.62,w*.1,h*.1,3,"#a3d1df");
-      drawSprite(5,w*.5,h*.81,Math.max(180,w*.48),Math.max(170,h*.57));
-    }
-    if(scene==="university"){
-      rr(w*.18,h*.28,w*.65,h*.44,7,"#e2d6b6","#344c60",5);drawBrickTexture(w*.18,h*.28,w*.65,h*.44);
-      rr(w*.14,h*.24,w*.73,h*.08,6,"#9d7955");ctx.fillStyle="#fff3cf";ctx.font="900 22px Nunito";ctx.textAlign="center";ctx.fillText("UNIVERSIDAD",w*.5,h*.37);
-      for(let x=w*.25;x<w*.8;x+=w*.13){rr(x,h*.48,w*.07,h*.14,3,"#9acde0");ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+3,h*.49);ctx.lineTo(x+3,h*.61);ctx.stroke();ctx.restore();}
-      drawSprite(6,w*.5,h*.82,Math.max(190,w*.52),Math.max(175,h*.6));
-    }
-    if(scene==="gym"){
-      rr(w*.2,h*.45,w*.62,h*.28,9,"#b1c6d2","#344c60",5);drawTileTexture(w*.2,h*.45,w*.62,h*.28,"#6f8997");
-      rr(w*.3,h*.55,w*.3,h*.04,4,"#4a5868");rr(w*.35,h*.5,w*.05,h*.13,4,"#e7a85e");rr(w*.5,h*.5,w*.05,h*.13,4,"#e7a85e");
-      circle(w*.72,h*.58,26,"#ef9a69");ctx.fillStyle="#344c60";ctx.font="900 16px Nunito";ctx.textAlign="center";ctx.fillText("GYM",w*.5,h*.42);
-      drawSprite(7,w*.5,h*.82,Math.max(190,w*.52),Math.max(175,h*.6));
-    }
-    if(scene==="clinic"){
-      rr(w*.2,h*.42,w*.6,h*.31,7,"#eff4ed","#344c60",5);drawTileTexture(w*.2,h*.42,w*.6,h*.31,"#8faeb4");
-      rr(w*.43,h*.28,w*.15,h*.14,4,"#e76f66");ctx.fillStyle="#fff";ctx.fillRect(w*.495,h*.3,w*.04,h*.1);ctx.fillRect(w*.46,h*.335,w*.11,h*.035);
-      ctx.save();ctx.globalAlpha=.5;ctx.fillStyle="#d2e8e7";ctx.fillRect(w*.23,h*.68,w*.54,h*.045);ctx.restore();
-      drawSprite(8,w*.5,h*.82,Math.max(180,w*.48),Math.max(175,h*.6));
-    }
-    if(scene==="fun"){
-      rr(w*.14,h*.47,w*.72,h*.27,10,"#d5c0a7","#344c60",5);
-      drawWoodTexture(w*.15,h*.48,w*.7,h*.25,18);
-      for(let i=0;i<5;i++){circle(w*(.28+i*.11),h*.6,15,"#f7e3b6");ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle="#a78c66";ctx.beginPath();ctx.arc(w*(.28+i*.11),h*.6,10,0,Math.PI*2);ctx.stroke();ctx.restore();}
-      rr(w*.35,h*.36,w*.3,h*.06,4,"#e8a55e");ctx.fillStyle="#fff6dc";ctx.font="900 18px Nunito";ctx.textAlign="center";ctx.fillText("CENTRO DE OCIO",w*.5,h*.34);
-      drawSprite(14,w*.48,h*.83,Math.max(160,w*.43),Math.max(150,h*.5));
-      drawSprite(10,w*.81,h*.83,Math.max(90,w*.2),Math.max(100,h*.34));
-    }
-    if(scene==="park"){
-      tree(w*.3,h*.7,1.2);tree(w*.7,h*.7,1.1);
-      rr(w*.39,h*.66,w*.2,h*.04,4,"#9a704c");rr(w*.41,h*.68,w*.025,h*.1,3,"#73533b");rr(w*.57,h*.68,w*.025,h*.1,3,"#73533b");
-      drawSprite(9,w*.22,h*.82,Math.max(125,w*.29),Math.max(145,h*.5));drawSprite(10,w*.56,h*.82,Math.max(98,w*.22),Math.max(100,h*.34));drawSprite(11,w*.83,h*.82,Math.max(65,w*.14),Math.max(125,h*.45));
-      drawGrassTexture(w*.05,h*.66,w*.9,h*.12);
-      // Park path stones and scattered fallen leaves.
-      ctx.save();ctx.globalAlpha=.28;ctx.fillStyle="#e7d7b3";
-      for(let i=0;i<8;i++){const px=w*(.34+noise2(i,20,3)*.3),py=h*(.76+noise2(i,21,5)*.07);ctx.beginPath();ctx.ellipse(px,py,5,2,noise2(i,22,2),0,Math.PI*2);ctx.fill();}
-      ctx.globalAlpha=.7;for(let i=0;i<8;i++){const px=w*(.12+noise2(i,23,8)*.75),py=h*(.73+noise2(i,25,1)*.1);ctx.fillStyle=i%2?"#db9c58":"#c36f4e";ctx.beginPath();ctx.ellipse(px,py,3,1.4,.5,0,Math.PI*2);ctx.fill();}ctx.restore();
-    }
-  }
-  if(scene!=="home")drawNpc(w*.78,h*.78,.9,scene==="park"?"#d57d64":"#e4aa56");
-  drawAtmosphere(w,h);
-  const px=player.x*w,py=player.y*h;
-  drawPlayer(px,py);
-  ctx.fillStyle="#263e57";ctx.font="900 12px Nunito";ctx.textAlign="center";ctx.fillText(state?state.name:"Tu personaje",px,py-Math.min(1.4,Math.max(1.05,h/450))*101);
-  // subtle foreground accents
-  for(let i=0;i<8;i++){const x=((i*137+35)%w),y=h*.91+(i%2)*9;circle(x,y,2.2,"#fff1c3",null);}
-  frame++;
+  const vw=worldView.w,vh=worldView.h;
+  camera.x=clamp(player.x-vw/2,0,WORLD_W-vw);camera.y=clamp(player.y-vh/2,0,WORLD_H-vh);
+  ctx.fillStyle='#6d8d56';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-Math.floor(camera.x),-Math.floor(camera.y));
+  const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(71,Math.ceil((camera.x+vw)/TILE)+1);
+  const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(49,Math.ceil((camera.y+vh)/TILE)+1);
+  for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
+  drawPond();drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
+  trees.forEach(t=>drawTree(t[0],t[1],t[2]));drawFlowers();
+  drawBush(18*TILE+15,22*TILE+8);drawBush(21*TILE+20,28*TILE+20);drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
+  buildings.forEach(drawBuilding);
+  nodes.forEach(n=>{
+    if(n.type==='berry'||n.type==='flower'||n.type==='mushroom')drawBush(n.x,n.y);
+    else if(n.type==='stone')drawRock(n.x,n.y);
+    else if(n.type==='wood'){ctx.fillStyle='#815c3b';ctx.fillRect(n.x-11,n.y-4,23,8);ctx.fillStyle='#d2a66e';ctx.fillRect(n.x-7,n.y-2,14,3);}
+    else if(n.type==='fish'){ctx.fillStyle='#d7c27f';ctx.fillRect(n.x-7,n.y-2,14,3);ctx.fillStyle='#6ea8ad';ctx.fillRect(n.x-3,n.y-5,6,4);}
+  });
+  const sorted=[...npcDefs.map(n=>({...n,...npcAt(n),player:false})),{...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,shirt:'#89aa70',player:true}].sort((a,b)=>a.y-b.y);
+  sorted.forEach(c=>drawCharacter(c));drawClockShade(vw,vh);ctx.restore();drawMapBorder(vw,vh);
 }
-function updatePlayerMovement(delta){
-  if(!state||panel||el("start-screen").classList.contains("hidden")===false){player.moving=false;return;}
-  const left=heldDirections.has("left"),right=heldDirections.has("right"),up=heldDirections.has("up"),down=heldDirections.has("down");
-  let dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0);
-  if(!dx&&!dy){player.moving=false;return;}
-  const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;
-  const previousX=player.x,previousY=player.y;
-  player.x=clampPosition(player.x+dx*.24*delta,.07,.93);
-  player.y=clampPosition(player.y+dy*.21*delta,scene==="home"?.73:.7,.9);
-  if(Math.abs(dx)>.01)player.dir=dx<0?"left":"right";
-  else player.dir=dy<0?"up":"down";
-  const moved=Math.hypot(player.x-previousX,player.y-previousY);
-  player.moving=moved>.0001;
+const skinTones=['#f2c99d','#d5a477','#b87853','#80513d'];
+const hairTones=['#68442f','#282b2b','#d3ae65','#9b553f'];
+function drawCharacter(c){
+  const x=Math.round(c.x),y=Math.round(c.y),skin=skinTones[c.skin||0],hair=hairTones[c.hair||0],shirt=c.shirt||'#89aa70';
+  const step=c.player&&c.moving?Math.floor(c.walk*9)%2:0,bob=c.player&&c.moving?step:0;
+  ctx.fillStyle='rgba(23,37,25,.42)';ctx.fillRect(x-7,y+8,15,5);
+  ctx.fillStyle='#30382e';ctx.fillRect(x-5,y-1+bob,10,10);ctx.fillStyle=shirt;ctx.fillRect(x-6,y-7+bob,12,9);
+  ctx.fillStyle='#26322a';ctx.fillRect(x-5+(step?2:0),y+5,4,6);ctx.fillRect(x+1-(step?2:0),y+5,4,6);
+  ctx.fillStyle='#e1d1ad';ctx.fillRect(x-5+(step?2:0),y+10,5,2);ctx.fillRect(x+1-(step?2:0),y+10,5,2);
+  ctx.fillStyle=skin;ctx.fillRect(x-5,y-18+bob,10,11);ctx.fillStyle=hair;ctx.fillRect(x-6,y-20+bob,12,5);ctx.fillRect(x-6,y-16+bob,3,5);
+  if(c.dir!=='up'||!c.player){ctx.fillStyle='#302b27';ctx.fillRect(x-3,y-13+bob,2,2);ctx.fillRect(x+2,y-13+bob,2,2);}
+  if(c.player){ctx.fillStyle='#e8d59f';ctx.fillRect(x-6,y-22+bob,12,2);}
+  if(c.name){const label=c.name.length>12?c.name.slice(0,11)+'…':c.name;ctx.font='bold 8px monospace';ctx.textAlign='center';const w=ctx.measureText(label).width+8;ctx.fillStyle='rgba(15,27,19,.88)';ctx.fillRect(x-w/2,y-34,w,11);ctx.fillStyle=c.player?'#d8ebbd':'#f0e6c9';ctx.fillText(label,x,y-26);}
+}
+function renderUI(){
+  document.getElementById('hud-coins').textContent=fmt(state.coins);document.getElementById('hud-level').textContent=state.level+' · '+fmt(state.xp)+' XP';
+  document.getElementById('hud-time').textContent='Día '+state.day+' · '+timeLabel();document.getElementById('hud-name').textContent=state.profile.name;
+  document.getElementById('hud-avatar').textContent=state.profile.name.slice(0,1).toUpperCase();document.getElementById('hud-area').textContent=zoneName();
+  document.getElementById('location-name').textContent=zoneName().toUpperCase();document.getElementById('side-coins').textContent=fmt(state.coins)+' ¢';
+  document.getElementById('bar-energy').style.width=state.energy+'%';document.getElementById('bar-hunger').style.width=state.hunger+'%';document.getElementById('bar-mood').style.width=state.mood+'%';document.getElementById('bar-health').style.width=state.health+'%';
+  const condition=state.energy<18?'Cansado':state.hunger<18?'Necesitas comer':state.mood<30?'Un poco decaído':'De buen ánimo';document.getElementById('condition-label').textContent=condition;
+  document.getElementById('quest-count').textContent=state.activeQuests.length+' activos';
+  const mini=questDefs.filter(q=>state.activeQuests.includes(q.id)||state.readyQuests.includes(q.id)).slice(0,3);
+  document.getElementById('mini-quests').innerHTML=mini.length?mini.map(q=>'<div class="quest-item"><strong>'+escapeHTML(q.title)+'</strong><p>'+escapeHTML(q.desc)+'</p><div class="row-between" style="margin-top:5px"><small class="muted">'+(state.progress[q.goal]||0)+' / '+q.need+'</small><small style="color:var(--gold)">'+(state.readyQuests.includes(q.id)?'Listo':'En curso')+'</small></div><div class="quest-progress"><b style="width:'+Math.min(100,(state.progress[q.goal]||0)/q.need*100)+'%"></b></div></div>').join(''):'<p class="town-note">No tienes encargos activos. Habla con los vecinos.</p>';
+  const inv=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);document.getElementById('bag-summary').textContent=inv.length?inv.slice(0,4).map(k=>itemDefs[k].name+' ×'+state.inventory[k]).join(' · '):'La mochila está vacía.';
+  document.getElementById('weather-label').textContent=state.minutes>19*60||state.minutes<6*60?'Atardecer · Brisa suave':'Tiempo despejado · Primavera';
+  if(residents)residents.innerHTML=npcDefs.map(n=>'<div class="resident"><span class="resident-dot">'+n.name.slice(0,1)+'</span><span>'+n.name+'<br><small class="muted">'+n.role+'</small></span><span>♥ '+(state.affinity[n.id]||0)+'</span></div>').join('');
+}
+function updatePlayer(dt){
+  let dx=0,dy=0;if(keys.has('KeyA')||keys.has('ArrowLeft')||touchDirections.has('left'))dx--;
+  if(keys.has('KeyD')||keys.has('ArrowRight')||touchDirections.has('right'))dx++;
+  if(keys.has('KeyW')||keys.has('ArrowUp')||touchDirections.has('up'))dy--;
+  if(keys.has('KeyS')||keys.has('ArrowDown')||touchDirections.has('down'))dy++;
+  if(dx&&dy){dx*=.7071;dy*=.7071;}player.moving=!!(dx||dy);
   if(player.moving){
-    player.walkClock+=delta;
-    if(state.tutorial&&!state.tutorial.moved){
-      state.tutorial.walked=(state.tutorial.walked||0)+moved;
-      if(state.tutorial.walked>.075){state.tutorial.moved=true;updateTutorialProgress();}
+    player.walk+=dt;const nextX=clamp(player.x+dx*78*dt,12,WORLD_W-12),nextY=clamp(player.y+dy*78*dt,12,WORLD_H-12);
+    const box={x:nextX-5,y:nextY-6,w:10,h:13};
+    if(!obstacles.some(o=>box.x<o.x+o.w&&box.x+box.w>o.x&&box.y<o.y+o.h&&box.y+box.h>o.y)&&!isWater(Math.floor(nextX/TILE),Math.floor(nextY/TILE))){player.x=nextX;player.y=nextY;}
+    else{
+      const bx={x:nextX-5,y:player.y-6,w:10,h:13},by={x:player.x-5,y:nextY-6,w:10,h:13};
+      if(!obstacles.some(o=>bx.x<o.x+o.w&&bx.x+bx.w>o.x&&bx.y<o.y+o.h&&bx.y+bx.h>o.y)&&!isWater(Math.floor(nextX/TILE),Math.floor(player.y/TILE)))player.x=nextX;
+      if(!obstacles.some(o=>by.x<o.x+o.w&&by.x+by.w>o.x&&by.y<o.y+o.h&&by.y+by.h>o.y)&&!isWater(Math.floor(player.x/TILE),Math.floor(nextY/TILE)))player.y=nextY;
     }
+    player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
   }
 }
-function clampPosition(n,min,max){return Math.max(min,Math.min(max,n));}
-function gameLoop(){
-  const now=Date.now(),elapsed=Math.max(0,(now-lastTick)/1000),moveDelta=Math.min(.05,elapsed);
-  if(state){
-    lastTick=now;
-    updatePlayerMovement(moveDelta);
-    fraction+=Math.min(5,elapsed)*SPEED;
-    if(fraction>=1){const min=Math.floor(fraction);fraction-=min;advance(min,false);syncHud();}
-    if(now-(state.savedAt||0)>12000)save();
-  }else lastTick=now;
-  drawWorld();
-  requestAnimationFrame(gameLoop);
+function loop(ts){
+  const dt=Math.min(.05,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;
+  if(gameStarted){updatePlayer(dt);advanceMinutes(dt*1.35);updateHint();uiTimer+=dt;if(uiTimer>.35){renderUI();uiTimer=0;}if(Math.floor(ts/1000)%20===0&&Math.floor(ts/1000)!==Math.floor((ts-dt*1000)/1000))save();}
+  drawWorld();requestAnimationFrame(loop);
 }
-canvas=el("scene");ctx=canvas.getContext("2d",{alpha:false});
-window.addEventListener("resize",resizeCanvas);
-if(!load()){el("start-screen").classList.remove("hidden");state={name:"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,money:0,level:1,stats:{energy:88,hunger:24,health:96,happiness:62},clothes:0};scene="street";}
-resizeCanvas();renderAll();lastTick=Date.now();requestAnimationFrame(gameLoop);
-})();
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  if(e.code==='KeyE'&&!e.repeat){interact();return;}if(e.code==='Escape'){closePanel();return;}
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!panelType)keys.add(e.code);
+});
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchDirections.clear();});
+document.querySelectorAll('[data-dir]').forEach(button=>{
+  const direction=button.dataset.dir;button.addEventListener('pointerdown',e=>{e.preventDefault();touchDirections.add(direction);button.setPointerCapture(e.pointerId);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>button.addEventListener(name,()=>touchDirections.delete(direction)));
+});
+if(state.started){gameStarted=true;document.getElementById('start-screen').classList.remove('open');}
+renderUI();requestAnimationFrame(loop);window.addEventListener('beforeunload',save);
 </script>
 </body>
 </html>
