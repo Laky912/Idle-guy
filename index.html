@@ -934,6 +934,7 @@ function dungeonInteract(id){
   }
   if(target.type==='altar'){
     if(state.dungeonOpened[id]){showToast('El sello ya está activo. La cámara secreta está abierta.');return;}
+    if(!state.dungeonOpened['crypt-guardian']){showToast('El guardián mantiene el sello dormido. Debes derrotarlo primero.');return;}
     if((state.inventory.moonstone||0)<3){showToast('El sello necesita tres piedras lunares.');return;}
     removeItem('moonstone',3);state.dungeonOpened[id]=true;
     addItem('rune',1);state.coins+=55;addXP(45);
@@ -948,6 +949,7 @@ function dungeonInteract(id){
     checkQuests();soundEffect('collect');showToast('Has extraído una piedra lunar.');save();return;
   }
   if(target.type==='enemy'){
+    if(id==='crypt-guardian'&&state.dungeonOpened[id]){showToast('El guardián ya ha sido derrotado.');return;}
     const ready=state.dungeonReady[id]||0;
     if(worldMinute()<ready){showToast('La criatura se está recomponiendo en la oscuridad.');return;}
     if(state.energy<3){showToast('No tienes energía suficiente para luchar.');return;}
@@ -956,6 +958,7 @@ function dungeonInteract(id){
     const hp=target.hp||3;
     if(hits>=hp){
       state.dungeonEnemyHits[id]=0;state.dungeonReady[id]=worldMinute()+240;
+      state.dungeonOpened[id]=true;
       addItem(target.drop||'slime',1);state.coins+=target.id==='crypt-guardian'?24:target.id==='crypt-sentinel'?18:8;
       addXP(target.id==='crypt-guardian'?32:target.id==='crypt-sentinel'?22:14);
       if(target.id==='crypt-guardian'){
@@ -1034,7 +1037,7 @@ function drawDungeonWorld(){
     else if(t.type==='altar')drawDungeonKenney(state.dungeonOpened[t.id]?64:63,t.x-8,t.y-8,16,16);
     else if(t.type==='chest'&&t.id!=='crypt-chest'&&!state.dungeonOpened[t.id])drawDungeonKenney(state.dungeonOpened['crypt-seal']?31:45,t.x-8,t.y-8,16,16);
     else if(t.type==='crystal'&&worldMinute()>=(state.dungeonReady[t.id]||0))drawDungeonKenney(t.sprite,t.x-8,t.y-8,16,16);
-    else if(t.type==='enemy'&&worldMinute()>=(state.dungeonReady[t.id]||0)){
+    else if(t.type==='enemy'&&worldMinute()>=(state.dungeonReady[t.id]||0)&&!(t.id==='crypt-guardian'&&state.dungeonOpened[t.id])){
       const bob=Math.sin(state.minutes/8+(t.id==='crypt-guardian'?1:0))*2;
       drawDungeonKenney(t.sprite,t.x-8,t.y-11+bob,16,20);
       const hp=t.hp-(state.dungeonEnemyHits[t.id]||0),barX=t.x-10,barY=t.y-20+bob;
