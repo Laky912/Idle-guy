@@ -59,7 +59,7 @@ assert(js.includes('playerPose=4') && js.includes('playerPose=5') && js.includes
 assert(js.includes('state.position={x:player.x,y:player.y,dir:player.dir,scene}'), "player position and current location are saved");
 assert(html.includes('id="tutorial-layer"') && html.includes('MÍA · TU GUÍA'), "the first-time guided tutorial is present");
 assert(js.includes('function updateTutorialProgress(') && js.includes('function runTutorialAction('), "tutorial steps advance from real gameplay actions");
-assert(js.includes('t.earned=true') && js.includes('t.ate=true') && js.includes('t.gotJob=true') && js.includes('t.worked=true'), "the tutorial teaches money, food, work and first shift");
+assert(js.includes('state.tutorial.earned=true') && js.includes('state.tutorial.ate=true') && js.includes('state.tutorial.gotJob=true') && js.includes('state.tutorial.worked=true'), "the tutorial teaches money, food, work and first shift");
 assert(js.includes('function finishTutorial(') && js.includes('function openTutorial('), "the tutorial can be skipped, completed and reopened");
 assert(js.includes('function drawSprite(') && js.includes('ctx.drawImage(spriteSheet'), "the game renders atlas sprites on the canvas");
 assert(js.includes('function drawGrassTexture(') && js.includes('function drawAsphaltTexture('), "grass and asphalt receive deterministic surface textures");
