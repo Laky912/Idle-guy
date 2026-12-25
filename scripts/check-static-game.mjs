@@ -39,6 +39,13 @@ assert(js.includes("function gatherNode("), "world resources can be collected");
 assert(js.includes("function startShift(") && js.includes("function workChoice(") && js.includes("function finishShift("), "jobs require completing tasks before payment");
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
+assert(js.includes("function soundEffect(") && js.includes("function syncMusic("), "sound effects and optional ambient music are implemented");
+assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
+assert(js.includes("quality.scale") && js.includes("canvas.width=Math.max(240"), "graphics quality changes internal render resolution");
+assert(js.includes("function handleGameKeyDown(") && js.includes("waitingForKey"), "keyboard bindings can be reassigned interactively");
+assert(js.includes("keys.has(binds.left)") && js.includes("keys.has(binds.up)"), "movement uses the saved key bindings");
+assert(js.includes('data-setting="effects"') && js.includes('data-setting="music"') && js.includes('data-setting="volume"'), "effects, ambient music and master volume have controls");
+assert(js.includes("1000/(state.settings.fps||45)"), "the selected FPS cap is applied to the render loop");
 assert(!html.includes("Idle Guy Life"), "the previous idle-game title has been replaced");
 
 if (scriptStart >= 0 && scriptEnd > scriptStart) {
