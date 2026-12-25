@@ -412,7 +412,7 @@ function renderTutorial(){
   const root=el("tutorial-layer");
   if(!root)return;
   if(!state||!state.tutorial||state.tutorial.done||panel){root.classList.add("hidden");return;}
-  const t=state.tutorial,step=Math.max(0,Math.min(6,t.step||0));
+  const t=state.tutorial,step=Math.max(0,Math.min(9,t.step||0));
   const data=[
     ["¡Bienvenido a Idle Guy Life!","Soy Mía y te acompañaré en tus primeros pasos. Empiezas sin dinero, sin trabajo y sin una casa propia. Tu objetivo es construir una vida mejor poco a poco.","Primero aprenderás a sobrevivir; después podrás crear tu propio camino.","Comenzar ▶"],
     ["Aprende a moverte","Muévete por el escenario para explorar los lugares. Puedes usar W, A, S, D o las flechas del teclado. En móvil tienes el pad direccional.","Camina un poco por la escena. Tu posición se guardará automáticamente.","¡Ya me he movido!"],
@@ -426,14 +426,13 @@ function renderTutorial(){
     ["¡Tu historia acaba de empezar!","Ya conoces los primeros pasos de Idle Guy Life. Ahora puedes mejorar tu trabajo, estudiar, hacer amistades, cuidar tu salud y perseguir tus propias metas.","El juego guarda tu progreso automáticamente. Pulsa ? cuando necesites repasar la guía.","Terminar tutorial ✓"]
   ];
   const item=data[step];
-  if(t.review&&step>0&&step<9)el("tutorial-next").textContent="Siguiente ▶";
   el("tutorial-count").textContent=(step+1)+" / 10";
   el("tutorial-progress-fill").style.width=(step/9*100)+"%";
   el("tutorial-title").textContent=item[0];
   el("tutorial-text").textContent=item[1];
   el("tutorial-tip").textContent=item[2];
   const btn=el("tutorial-next");
-  btn.textContent=item[3];
+  btn.textContent=t.review&&step>0&&step<9?"Siguiente ▶":item[3];
   btn.disabled=step===1&&!t.moved&&!t.review;
   btn.removeAttribute("data-tutorial-action");
   btn.removeAttribute("data-tutorial-next");
