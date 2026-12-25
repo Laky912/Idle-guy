@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const sprites = readFileSync(new URL("../assets/sprites.svg", import.meta.url), "utf8");
 const scriptStart = html.indexOf("<script>");
 const scriptEnd = html.indexOf("</script>", scriptStart);
 const js = scriptStart >= 0 && scriptEnd > scriptStart
@@ -20,6 +21,10 @@ assert(html.startsWith("<!doctype html>"), "the game is a standalone HTML docume
 assert(html.includes('<html lang="es">'), "the game declares Spanish");
 assert(html.includes('name="viewport"'), "the game has a responsive viewport");
 assert(html.includes('id="scene"'), "the main game world is a canvas");
+assert(html.includes('spriteSheet.src="assets/sprites.svg"'), "the game loads its original SVG sprite atlas");
+assert(sprites.includes('viewBox="0 0 512 512"'), "the sprite atlas has a 4-by-4 tile layout");
+assert(sprites.includes('<!-- character: idle -->') && sprites.includes('<!-- character: walking -->'), "the atlas includes character idle and walking poses");
+assert(sprites.includes('<!-- house -->') && sprites.includes('<!-- shop -->') && sprites.includes('<!-- university -->') && sprites.includes('<!-- clinic -->'), "the atlas includes location building sprites");
 assert(html.includes('class="bottom"'), "the game has an in-game bottom navigation dock");
 assert(html.includes('id="panel-backdrop"'), "game menus open as in-game panels");
 assert(html.includes('id="start-screen"'), "a new-game start screen is present");
@@ -42,6 +47,9 @@ assert(js.includes('case "friend"') && js.includes('case "date"'), "friendship a
 assert(js.includes('case "clinic"'), "health treatment is implemented");
 assert(js.includes('case "bowling"') && js.includes('case "concert"'), "leisure activities are implemented");
 assert(js.includes('function drawWorld()') && js.includes('function drawPlayer('), "the cartoon world and player are drawn on canvas");
+assert(js.includes('function drawSprite(') && js.includes('ctx.drawImage(spriteSheet'), "the game renders atlas sprites on the canvas");
+assert(js.includes('playerPose=2') && js.includes('playerPose=3'), "actions switch the character to activity poses");
+assert(js.includes('drawSprite(15'), "the room uses the bed sprite");
 assert(js.includes('requestAnimationFrame(gameLoop)'), "the game has a live animation loop");
 assert(js.includes('function travel(where)'), "the player can travel between locations");
 assert(js.includes('function openPanel(id)'), "in-game menus are interactive");
