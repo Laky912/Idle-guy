@@ -39,6 +39,8 @@
 .work-order{padding:17px;border:1px solid #617c5d;background:#24392b;border-radius:9px;text-align:center}.work-order .big{font-family:var(--pixel);font-size:19px;color:var(--gold);margin:5px}
 .toast{position:absolute;z-index:15;left:50%;bottom:85px;transform:translate(-50%,15px);padding:9px 14px;background:#1b3024;border:1px solid #a0bc87;border-radius:8px;font-size:11px;box-shadow:0 4px 0 #09110b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 .start-card{width:min(530px,95%);padding:26px;background:#1b2a24;border:1px solid #7e9c6e;border-radius:14px;box-shadow:0 12px 0 #080e0a;text-align:center}.start-logo{font-family:var(--pixel);font-size:clamp(27px,6vw,46px);letter-spacing:4px;color:#dceac6;text-shadow:3px 3px #4f704b}.start-kicker{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--mint);margin:7px 0 16px}.start-card>p{font-size:12px;line-height:1.6;color:var(--muted);max-width:390px;margin:0 auto 18px}.start-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.start-form label{font-size:10px;color:var(--muted);display:grid;gap:5px}.start-form input,.start-form select{width:100%;padding:10px;border:1px solid #526a55;border-radius:7px;background:#101b15;color:var(--ink)}.start-form .wide{grid-column:1/-1}.start-form button{grid-column:1/-1;padding:12px;margin-top:4px}.start-note{font-size:9px;color:#8d9d88;margin-top:12px}
+.settings-group{padding:12px;margin:10px 0;background:#203229;border:1px solid #3c5844;border-radius:8px}.settings-group h3{margin:0 0 9px;font-family:var(--pixel);font-size:11px;letter-spacing:.5px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #354b3b;font-size:11px}.setting-row:first-of-type{border-top:0}.setting-row span{display:grid;gap:3px;min-width:0}.setting-row small{font-size:9px;color:var(--muted);line-height:1.35}.setting-row select{max-width:190px;padding:7px 8px;background:#111d16;color:var(--ink);border:1px solid #506a52;border-radius:6px;font-size:10px}.setting-check{width:19px;height:19px;accent-color:#85ad72;flex:0 0 auto}.setting-range{width:150px;accent-color:#91b67b}.keybind-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.key-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:6px;background:#17271d;font-size:10px}.key-button{min-width:72px;padding:6px 8px;border:1px solid #66805d;border-radius:5px;background:#2d4632;color:#eff4e5;font-family:var(--pixel);font-size:10px}.key-button.listening{background:#6f8d54;color:#101a12;border-color:#b6d18d}.settings-group .muted{font-size:10px;line-height:1.5}
+@media(max-width:480px){.keybind-grid{grid-template-columns:1fr}.setting-row{align-items:flex-start;flex-direction:column}.setting-row select,.setting-range{max-width:none;width:100%}.settings-group{padding:10px}}
 @media(max-width:1080px){.game-main{grid-template-columns:190px minmax(0,1fr)}.side.right{display:none}.brand{min-width:150px}.stat-chip{min-width:72px}.profile-mini{min-width:100px}}
 @media(max-width:720px){.topbar{height:58px;flex-basis:58px;padding:6px 8px;gap:7px}.brand{min-width:auto}.brand-mark{width:32px;height:32px;font-size:15px}.brand-name{font-size:13px}.brand-sub{font-size:8px}.top-stats{gap:4px}.stat-chip{height:35px;min-width:56px;padding:4px 6px}.stat-chip span{font-size:7px}.stat-chip strong{font-size:10px}.profile-mini{display:none}.game-main{display:block;padding:6px}.side.left{display:none}.world-panel{height:100%;min-height:0}.bottom-nav{height:58px;flex-basis:58px;gap:4px;padding:5px 4px}.nav-btn{min-width:0;flex:1;flex-direction:column;gap:2px;padding:4px;font-size:9px}.nav-glyph{font-size:11px}.mobile-pad{display:grid}.interaction-hint{bottom:10px;left:auto;right:10px;transform:none;max-width:58%;font-size:10px}.toast{bottom:72px}.panel{max-height:88%}}
 @media(max-width:420px){.brand-name{font-size:11px;letter-spacing:1px}.brand-sub{display:none}.stat-chip:nth-child(3){display:none}.start-form{grid-template-columns:1fr}.start-form .wide,.start-form button{grid-column:auto}.panel-grid{grid-template-columns:1fr}}
@@ -187,14 +189,14 @@ const defaultState=()=>({
   position:{x:34*TILE,y:22*TILE,dir:'down'},inventory:{bread:2,berry:1,flower:1},
   affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0},activeQuests:['welcome'],completedQuests:[],
   progress:{talk:0,berry:0,stone:0,fish:0,work:0},readyQuests:[],nodeReady:{},talkedToday:{},
-  lastShiftMinute:-1000,lastSave:Date.now(),settings:{sound:false}
+  lastShiftMinute:-1000,lastSave:Date.now(),settings:{effects:true,music:false,volume:45,quality:'medium',fps:45,keys:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'}}
 });
 function loadState(){
   try{
     const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
     if(!saved||saved.version!==1)return defaultState();
     const fresh=defaultState();
-    const merged={...fresh,...saved,profile:{...fresh.profile,...saved.profile},position:{...fresh.position,...saved.position},inventory:{...fresh.inventory,...saved.inventory},affinity:{...fresh.affinity,...saved.affinity},progress:{...fresh.progress,...saved.progress},settings:{...fresh.settings,...saved.settings}};
+    const merged={...fresh,...saved,profile:{...fresh.profile,...saved.profile},position:{...fresh.position,...saved.position},inventory:{...fresh.inventory,...saved.inventory},affinity:{...fresh.affinity,...saved.affinity},progress:{...fresh.progress,...saved.progress},settings:{...fresh.settings,...saved.settings,keys:{...fresh.settings.keys,...(saved.settings?.keys||{})}}};
     const away=clamp((Date.now()-(saved.lastSave||Date.now()))/1000,0,4*60*60);
     if(merged.started&&away>60){merged.hunger=clamp(merged.hunger-away/180,0,100);merged.mood=clamp(merged.mood-away/420,0,100);}
     merged.lastSave=Date.now();
@@ -206,8 +208,21 @@ let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down'
 let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
 let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
-let lastFrame=0,uiTimer=0,gameStarted=state.started;
+let lastFrame=0,lastRenderAt=0,uiTimer=0,gameStarted=state.started;
+let waitingForKey=null,musicTimer=null,musicChordIndex=0,audioContext=null,musicGains=[];
 let worldView={w:640,h:360,scale:1};
+const DEFAULT_KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'};
+const KEY_NAMES={up:'Subir',down:'Bajar',left:'Izquierda',right:'Derecha',interact:'Interactuar',inventory:'Mochila',quests:'Misiones',map:'Mapa',menu:'Menú'};
+const GRAPHICS={low:{scale:.62,maxDpr:1},medium:{scale:.82,maxDpr:1.25},high:{scale:1,maxDpr:1.5}};
+function keyName(code){
+  if(!code)return '—';
+  const names={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc',Space:'Espacio',Enter:'Intro',Tab:'Tab'};
+  if(names[code])return names[code];
+  if(code.startsWith('Key'))return code.slice(3);
+  if(code.startsWith('Digit'))return code.slice(5);
+  if(code.startsWith('Numpad'))return 'Num '+code.slice(6);
+  return code;
+}
 const residents=document.getElementById('resident-list');
 const panelOverlay=document.getElementById('panel-overlay');
 const panelContent=document.getElementById('panel-content');
@@ -219,6 +234,57 @@ function save(){
   state.position={x:player.x,y:player.y,dir:player.dir};
   state.lastSave=Date.now();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){showToast('No se pudo guardar en este navegador.');}
+}
+function getAudioContext(){
+  if(audioContext)return audioContext;
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor)return null;
+  try{audioContext=new AudioCtor();return audioContext;}catch(e){return null;}
+}
+function soundEffect(kind){
+  if(!state.settings.effects||state.settings.volume<=0)return;
+  const ac=getAudioContext();if(!ac)return;
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const patterns={tap:[[520,.045],[660,.055]],open:[[392,.07],[523,.09]],talk:[[440,.1],[494,.12]],collect:[[660,.07],[880,.1],[1046,.13]],reward:[[523,.08],[659,.1],[784,.14],[1046,.2]],correct:[[587,.08],[784,.11]],error:[[220,.12],[165,.16]],buy:[[494,.07],[659,.1]],welcome:[[392,.11],[523,.12],[659,.17]]};
+  const notes=patterns[kind]||patterns.tap,now=ac.currentTime;
+  notes.forEach((note,i)=>{
+    const osc=ac.createOscillator(),gain=ac.createGain(),start=now+i*.085,peak=Math.max(.0001,state.settings.volume/100*.075);
+    osc.type='triangle';osc.frequency.setValueAtTime(note[0],start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(peak,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+note[1]);
+    osc.connect(gain);gain.connect(ac.destination);osc.start(start);osc.stop(start+note[1]+.02);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+  });
+}
+function playAmbientChord(){
+  if(!state.settings.music||state.settings.volume<=0)return;
+  const ac=getAudioContext();if(!ac)return;
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const chords=[[196,246.94,293.66],[174.61,220,261.63],[164.81,207.65,246.94],[146.83,196,233.08]];
+  const notes=chords[musicChordIndex%chords.length];musicChordIndex++;const start=ac.currentTime;
+  notes.forEach((frequency,index)=>{
+    const osc=ac.createOscillator(),gain=ac.createGain(),peak=state.settings.volume/100*.012/(index+1);
+    osc.type='sine';osc.frequency.setValueAtTime(frequency,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(Math.max(.0001,peak),start+1.1);gain.gain.setValueAtTime(Math.max(.0001,peak),start+3);gain.gain.linearRampToValueAtTime(.0001,start+4.1);
+    osc.connect(gain);gain.connect(ac.destination);osc.start(start);osc.stop(start+4.2);musicGains.push({node:gain,index});
+    osc.onended=()=>{osc.disconnect();gain.disconnect();musicGains=musicGains.filter(entry=>entry.node!==gain);};
+  });
+}
+function syncMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  if(state.settings.music){playAmbientChord();musicTimer=setInterval(playAmbientChord,4100);}
+}
+function applySetting(name,value,shouldSave=true){
+  if(name==='quality'){state.settings.quality=['low','medium','high'].includes(value)?value:'medium';resizeCanvas();}
+  else if(name==='fps'){state.settings.fps=[30,45,60].includes(Number(value))?Number(value):45;}
+  else if(name==='effects'||name==='music'){
+    state.settings[name]=!!value;
+    if(name==='music')syncMusic();
+    if(name==='effects'&&state.settings.effects)soundEffect('tap');
+  }else if(name==='volume'){
+    state.settings.volume=clamp(Number(value)||0,0,100);
+    if(audioContext)musicGains.forEach(entry=>entry.node.gain.setTargetAtTime(Math.max(.0001,state.settings.volume/100*.012/(entry.index+1)),audioContext.currentTime,.06));
+  }
+  if(shouldSave)save();
 }
 function showToast(message){
   const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');
@@ -280,7 +346,7 @@ function acceptQuest(id){
 function claimQuest(id){
   const q=questDefs.find(q=>q.id===id);if(!q||!state.readyQuests.includes(id))return;
   state.readyQuests=state.readyQuests.filter(x=>x!==id);state.activeQuests=state.activeQuests.filter(x=>x!==id);state.completedQuests.push(id);
-  state.coins+=q.reward;addXP(q.xp);showToast('Recompensa: '+q.reward+' monedas y '+q.xp+' XP.');logActivity('Has completado «'+q.title+'».');save();openPanel('quests');
+  state.coins+=q.reward;addXP(q.xp);soundEffect('reward');showToast('Recompensa: '+q.reward+' monedas y '+q.xp+' XP.');logActivity('Has completado «'+q.title+'».');save();openPanel('quests');
 }
 function nearbyTarget(){
   let best=null,bestD=48;
@@ -318,7 +384,7 @@ function talkToNpc(id){
   const n=getNpc(id);if(!n)return;
   if(state.talkedToday[id]!==state.day){state.talkedToday[id]=state.day;state.affinity[id]=clamp((state.affinity[id]||0)+4,0,100);state.mood=clamp(state.mood+4,0,100);advanceMinutes(10);}
   if(id==='mia'&&state.progress.talk<1)state.progress.talk=1;
-  checkQuests();showToast(n.name+' agradece la charla.');logActivity('Has pasado un rato hablando con '+n.name+'.');save();openConversation(id);
+  checkQuests();soundEffect('talk');showToast(n.name+' agradece la charla.');logActivity('Has pasado un rato hablando con '+n.name+'.');save();openConversation(id);
 }
 function giftNpc(id,item){
   const n=getNpc(id);if(!n||!removeItem(item,1))return;
@@ -332,7 +398,7 @@ function gatherNode(id){
   if(state.energy<4){showToast('Estás sin energía. Descansa un poco.');return;}
   state.energy=clamp(state.energy-4,0,100);advanceMinutes(8);state.nodeReady[id]=worldMinute()+n.cooldown;addItem(n.type,1);addXP(5);
   if(n.type==='berry')state.progress.berry++;if(n.type==='stone')state.progress.stone++;if(n.type==='fish')state.progress.fish++;
-  checkQuests();showToast('Has conseguido: '+itemDefs[n.type].name+'.');logActivity('Has recogido '+itemDefs[n.type].name.toLowerCase()+'.');save();
+  checkQuests();soundEffect('collect');showToast('Has conseguido: '+itemDefs[n.type].name+'.');logActivity('Has recogido '+itemDefs[n.type].name.toLowerCase()+'.');save();
 }
 function useBuilding(id){
   const b=buildings.find(x=>x.id===id);if(!b)return;
@@ -362,19 +428,19 @@ function renderWorkPanel(){
 }
 function workChoice(choice){
   if(!currentJob)return;const job=jobs.find(j=>j.id===currentJob);
-  if(Number(choice)===workSequence[workRound]){workHits++;workRound++;advanceMinutes(15);showToast('¡Bien hecho! Comanda servida.');}
-  else{workWrong++;state.energy=clamp(state.energy-1,0,100);showToast('Ese pedido no corresponde. Prueba otra vez.');}
+  if(Number(choice)===workSequence[workRound]){workHits++;workRound++;advanceMinutes(15);soundEffect('correct');showToast('¡Bien hecho! Comanda servida.');}
+  else{workWrong++;state.energy=clamp(state.energy-1,0,100);soundEffect('error');showToast('Ese pedido no corresponde. Prueba otra vez.');}
   if(workRound>=4){finishShift(job);return;}save();renderWorkPanel();
 }
 function finishShift(job){
   const bonus=workHits*5-workWrong*2,payout=Math.max(12,job.pay+bonus);
   state.coins+=payout;state.energy=clamp(state.energy-17,0,100);state.mood=clamp(state.mood+3,0,100);
-  state.lastShiftMinute=worldMinute();state.progress.work++;addXP(24+workHits*3);checkQuests();currentJob=null;
+  state.lastShiftMinute=worldMinute();state.progress.work++;addXP(24+workHits*3);checkQuests();currentJob=null;soundEffect('reward');
   showToast('Turno terminado: +'+payout+' monedas.');logActivity('Has terminado un turno en '+job.place+'.');save();openPanel('jobs');
 }
 function buyItem(id){
   const item=itemDefs[id];if(!item)return;if(state.coins<item.price){showToast('No tienes suficientes monedas.');return;}
-  state.coins-=item.price;addItem(id,1);showToast('Has comprado '+item.name+'.');save();openPanel('shop');
+  state.coins-=item.price;addItem(id,1);soundEffect('buy');showToast('Has comprado '+item.name+'.');save();openPanel('shop');
 }
 function useItem(id){
   const it=itemDefs[id];if(!it||!removeItem(id,1))return;
@@ -446,7 +512,18 @@ function panelHTML(type){
     return '<p>Teo puede enseñarte recetas sencillas. Reúne materiales por el bosque y vuelve al taller.</p><div class="panel-grid">'+recipes.map(r=>'<article class="item-card"><strong>'+r.name+'</strong><p>'+r.desc+'</p><button class="primary-btn small-btn" data-action="craft" data-recipe="'+r.id+'">Fabricar</button></article>').join('')+'</div>';
   }
   if(type==='settings'){
-    return '<h3>Partida local</h3><p>Tu progreso se guarda automáticamente en este navegador. No hay cuenta, pagos ni llamadas a servicios externos.</p><div class="item-card"><div class="row-between"><strong>Guardado</strong><span class="tag">Activo</span></div><p>Último guardado: al cerrar los menús, completar acciones y salir del juego.</p><button class="primary-btn" data-action="save">Guardar ahora</button></div><div class="divider"></div><p class="muted">Esta versión es una demo de mundo compartido simulado: los habitantes son NPCs. Para convertirlo en un MMO con jugadores reales hace falta desplegar un servidor de mundo y cuentas.</p>';
+    const keys=state.settings.keys||DEFAULT_KEYS;
+    const keyRows=Object.keys(KEY_NAMES).map(action=>'<div class="key-row"><span>'+KEY_NAMES[action]+'</span><button class="key-button" data-action="bind-key" data-bind="'+action+'">'+keyName(keys[action]||DEFAULT_KEYS[action])+'</button></div>').join('');
+    return '<section class="settings-group"><div class="row-between"><h3>Gráficos</h3><span class="tag">Pixel art</span></div>'+
+      '<label class="setting-row"><span><strong>Calidad gráfica</strong><small>Controla la resolución interna y los detalles.</small></span><select data-setting="quality"><option value="low" '+(state.settings.quality==='low'?'selected':'')+'>Baja · más rendimiento</option><option value="medium" '+(state.settings.quality==='medium'?'selected':'')+'>Media · equilibrada</option><option value="high" '+(state.settings.quality==='high'?'selected':'')+'>Alta · más nitidez</option></select></label>'+
+      '<label class="setting-row"><span><strong>Límite de FPS</strong><small>Reduce el trabajo de la CPU al limitar los fotogramas.</small></span><select data-setting="fps"><option value="30" '+(state.settings.fps===30?'selected':'')+'>30 FPS</option><option value="45" '+(state.settings.fps===45?'selected':'')+'>45 FPS</option><option value="60" '+(state.settings.fps===60?'selected':'')+'>60 FPS</option></select></label></section>'+
+      '<section class="settings-group"><h3>Sonido</h3>'+
+      '<label class="setting-row"><span><strong>Efectos de sonido</strong><small>Recoger objetos, hablar, comprar y completar tareas.</small></span><input class="setting-check" type="checkbox" data-setting="effects" '+(state.settings.effects?'checked':'')+'></label>'+
+      '<label class="setting-row"><span><strong>Música ambiental</strong><small>Melodías suaves generadas en el navegador.</small></span><input class="setting-check" type="checkbox" data-setting="music" '+(state.settings.music?'checked':'')+'></label>'+
+      '<label class="setting-row"><span><strong>Volumen general</strong><small>Controla la música y los efectos.</small><b id="volume-value">'+Math.round(state.settings.volume)+'%</b></span><input class="setting-range" type="range" min="0" max="100" step="1" value="'+state.settings.volume+'" data-setting="volume"></label></section>'+
+      '<section class="settings-group"><div class="row-between"><h3>Teclas</h3><button class="soft-btn small-btn" data-action="reset-keys">Restaurar</button></div><p class="muted">Pulsa un botón y después la tecla que quieras asignar. Si ya está usada, las dos acciones intercambiarán sus teclas.</p><div class="keybind-grid">'+keyRows+'</div><p class="muted" id="key-capture-note">'+(waitingForKey?'Esperando una tecla para: '+KEY_NAMES[waitingForKey]+'.':'Los cambios se guardan automáticamente.')+'</p></section>'+
+      '<section class="settings-group"><h3>Partida</h3><div class="row-between"><span><strong>Guardado automático</strong><small>Se guarda en este navegador.</small></span><span class="tag">Activo</span></div><div class="row-between" style="margin-top:9px"><span><strong>Pantalla completa</strong><small>Amplía el área de juego.</small></span><button class="soft-btn small-btn" data-action="fullscreen">Activar</button></div><button class="primary-btn" style="margin-top:10px" data-action="save">Guardar ahora</button></section>'+
+      '<p class="muted">Lunaria funciona localmente. Para conectar jugadores reales al mismo mundo hace falta un servidor de juego y un sistema de cuentas.</p>';
   }
   return '<p>Explora Lunaria para descubrir más.</p>';
 }
@@ -480,6 +557,15 @@ function handleAction(action,el){
     advanceMinutes(15);addXP(8);save();showToast('Has fabricado algo en el taller.');openPanel('craft');
   }
   else if(action==='save'){save();showToast('Partida guardada.');}
+  else if(action==='bind-key'){
+    waitingForKey=el.dataset.bind;el.textContent='Pulsa una tecla…';el.classList.add('listening');
+    const note=document.getElementById('key-capture-note');if(note)note.textContent='Pulsa una tecla para asignarla a '+KEY_NAMES[waitingForKey]+'. Esc cancela.';
+  }
+  else if(action==='reset-keys'){state.settings.keys={...DEFAULT_KEYS};waitingForKey=null;save();openPanel('settings');showToast('Controles predeterminados restaurados.');}
+  else if(action==='fullscreen'){
+    if(!document.fullscreenElement){const result=document.documentElement.requestFullscreen?.();if(result)result.catch(()=>showToast('El navegador no permite pantalla completa.'));}
+    else document.exitFullscreen?.();
+  }
   else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};closePanel();document.getElementById('start-screen').classList.add('open');document.getElementById('nickname').value='Aventurero';}}
   else if(action==='waypoint'){
     const b=buildings.find(x=>x.id===el.dataset.building);
@@ -493,13 +579,14 @@ document.addEventListener('click',e=>{
 document.getElementById('start-form').addEventListener('submit',e=>{
   e.preventDefault();state.profile.name=(document.getElementById('nickname').value.trim()||'Aventurero').slice(0,16);
   state.profile.skin=Number(document.getElementById('skin-choice').value)||0;state.profile.hair=Number(document.getElementById('hair-choice').value)||0;
-  state.started=true;gameStarted=true;document.getElementById('start-screen').classList.remove('open');showToast('¡Bienvenido a Lunaria, '+state.profile.name+'!');save();renderUI();
+  state.started=true;gameStarted=true;document.getElementById('start-screen').classList.remove('open');soundEffect('welcome');if(state.settings.music)syncMusic();showToast('¡Bienvenido a Lunaria, '+state.profile.name+'!');save();renderUI();
 });
 if(state.started){document.getElementById('start-screen').classList.remove('open');document.getElementById('nickname').value=state.profile.name;document.getElementById('skin-choice').value=String(state.profile.skin);document.getElementById('hair-choice').value=String(state.profile.hair);}
 function resizeCanvas(){
-  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
-  canvas.width=Math.max(320,Math.floor(rect.width*dpr));canvas.height=Math.max(220,Math.floor(rect.height*dpr));
-  worldView.w=Math.max(320,Math.floor(rect.width));worldView.h=Math.max(220,Math.floor(rect.height));worldView.scale=dpr;
+  const rect=canvas.getBoundingClientRect(),quality=GRAPHICS[state.settings.quality]||GRAPHICS.medium;
+  const dpr=Math.max(.5,Math.min(window.devicePixelRatio||1,quality.maxDpr)*quality.scale);
+  canvas.width=Math.max(240,Math.floor(rect.width*dpr));canvas.height=Math.max(160,Math.floor(rect.height*dpr));
+  worldView.w=Math.max(240,Math.floor(rect.width));worldView.h=Math.max(160,Math.floor(rect.height));worldView.scale=dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
 }
 window.addEventListener('resize',resizeCanvas);resizeCanvas();
@@ -584,7 +671,7 @@ function drawWorld(){
   const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(49,Math.ceil((camera.y+vh)/TILE)+1);
   for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
   drawPond();drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
-  trees.forEach(t=>drawTree(t[0],t[1],t[2]));drawFlowers();
+  trees.forEach(t=>drawTree(t[0],t[1],t[2]));if(state.settings.quality!=='low')drawFlowers();
   drawBush(18*TILE+15,22*TILE+8);drawBush(21*TILE+20,28*TILE+20);drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
   buildings.forEach(drawBuilding);
   nodes.forEach(n=>{
@@ -625,10 +712,11 @@ function renderUI(){
   if(residents)residents.innerHTML=npcDefs.map(n=>'<div class="resident"><span class="resident-dot">'+n.name.slice(0,1)+'</span><span>'+n.name+'<br><small class="muted">'+n.role+'</small></span><span>♥ '+(state.affinity[n.id]||0)+'</span></div>').join('');
 }
 function updatePlayer(dt){
-  let dx=0,dy=0;if(keys.has('KeyA')||keys.has('ArrowLeft')||touchDirections.has('left'))dx--;
-  if(keys.has('KeyD')||keys.has('ArrowRight')||touchDirections.has('right'))dx++;
-  if(keys.has('KeyW')||keys.has('ArrowUp')||touchDirections.has('up'))dy--;
-  if(keys.has('KeyS')||keys.has('ArrowDown')||touchDirections.has('down'))dy++;
+  let dx=0,dy=0;const binds=state.settings.keys||DEFAULT_KEYS;
+  if(keys.has(binds.left)||touchDirections.has('left'))dx--;
+  if(keys.has(binds.right)||touchDirections.has('right'))dx++;
+  if(keys.has(binds.up)||touchDirections.has('up'))dy--;
+  if(keys.has(binds.down)||touchDirections.has('down'))dy++;
   if(dx&&dy){dx*=.7071;dy*=.7071;}player.moving=!!(dx||dy);
   if(player.moving){
     player.walk+=dt;const nextX=clamp(player.x+dx*78*dt,12,WORLD_W-12),nextY=clamp(player.y+dy*78*dt,12,WORLD_H-12);
@@ -643,21 +731,49 @@ function updatePlayer(dt){
   }
 }
 function loop(ts){
-  const dt=Math.min(.05,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;
+  const frameLimit=1000/(state.settings.fps||45);
+  if(ts-lastRenderAt<frameLimit-.5){requestAnimationFrame(loop);return;}
+  const dt=Math.min(.05,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;lastRenderAt=ts;
   if(gameStarted){updatePlayer(dt);advanceMinutes(dt*1.35);updateHint();uiTimer+=dt;if(uiTimer>.35){renderUI();uiTimer=0;}if(Math.floor(ts/1000)%20===0&&Math.floor(ts/1000)!==Math.floor((ts-dt*1000)/1000))save();}
   drawWorld();requestAnimationFrame(loop);
 }
-document.addEventListener('keydown',e=>{
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
-  if(e.code==='KeyE'&&!e.repeat){interact();return;}if(e.code==='Escape'){closePanel();return;}
-  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!panelType)keys.add(e.code);
-});
-document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchDirections.clear();});
+function isTypingTarget(target){return !!(target&&target.closest&&target.closest('input,select,textarea,[contenteditable="true"]'));}
+function handleGameKeyDown(e){
+  if(waitingForKey){
+    if(e.code==='Escape'){waitingForKey=null;openPanel('settings');showToast('Asignación cancelada.');e.preventDefault();return;}
+    if(e.ctrlKey||e.altKey||e.metaKey||e.code.startsWith('Shift')||e.code.startsWith('Control')||e.code.startsWith('Alt')||e.code.startsWith('Meta')||e.code==='Tab'||e.code==='Backspace'||/^F([1-9]|1[0-2])$/.test(e.code))return;
+    const action=waitingForKey,keysMap=state.settings.keys||{...DEFAULT_KEYS},previous=keysMap[action];
+    const displaced=Object.keys(KEY_NAMES).find(name=>name!==action&&keysMap[name]===e.code);
+    keysMap[action]=e.code;if(displaced)keysMap[displaced]=previous||DEFAULT_KEYS[action];
+    state.settings.keys=keysMap;waitingForKey=null;save();soundEffect('tap');showToast('Tecla asignada: '+KEY_NAMES[action]+' → '+keyName(e.code)+'.');openPanel('settings');e.preventDefault();return;
+  }
+  if(isTypingTarget(e.target))return;
+  const binds=state.settings.keys||DEFAULT_KEYS;
+  if(e.code===binds.menu){e.preventDefault();if(panelType)closePanel();else openPanel('settings');return;}
+  if(e.code===binds.inventory){e.preventDefault();openPanel('inventory');return;}
+  if(e.code===binds.quests){e.preventDefault();openPanel('quests');return;}
+  if(e.code===binds.map){e.preventDefault();openPanel('map');return;}
+  if(e.code===binds.interact&&!e.repeat){e.preventDefault();if(!panelType)interact();return;}
+  if(!panelType&&[binds.up,binds.down,binds.left,binds.right].includes(e.code)){e.preventDefault();keys.add(e.code);}
+}
+document.addEventListener('keydown',handleGameKeyDown);
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchDirections.clear();waitingForKey=null;});
 document.querySelectorAll('[data-dir]').forEach(button=>{
   const direction=button.dataset.dir;button.addEventListener('pointerdown',e=>{e.preventDefault();touchDirections.add(direction);button.setPointerCapture(e.pointerId);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(name=>button.addEventListener(name,()=>touchDirections.delete(direction)));
 });
 if(state.started){gameStarted=true;document.getElementById('start-screen').classList.remove('open');}
+if(state.settings.music&&state.started)syncMusic();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(audioContext&&audioContext.state==='running')audioContext.suspend().catch(()=>{});}else if(state.settings.music){if(audioContext)audioContext.resume().catch(()=>{});syncMusic();}});
+document.addEventListener('change',e=>{
+  const control=e.target.closest('[data-setting]');if(!control)return;
+  applySetting(control.dataset.setting,control.type==='checkbox'?control.checked:control.value,true);
+});
+document.addEventListener('input',e=>{
+  const control=e.target.closest('[data-setting="volume"]');if(!control)return;
+  applySetting('volume',control.value,false);
+  const value=document.getElementById('volume-value');if(value)value.textContent=control.value+'%';
+});
 renderUI();requestAnimationFrame(loop);window.addEventListener('beforeunload',save);
 </script>
 </body>
