@@ -392,6 +392,86 @@ function notify(text){
   const t=el("toast");t.textContent=text;t.classList.remove("hidden");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
 }
+function updateTutorialProgress(){
+  if(!state||!state.tutorial||state.tutorial.done)return;
+  const t=state.tutorial;
+  let changed=false;
+  while(true){
+    if(t.step===1&&t.moved){t.step=2;changed=true;continue;}
+    if(t.step===2&&t.earned){t.step=3;changed=true;continue;}
+    if(t.step===3&&t.ate){t.step=4;changed=true;continue;}
+    if(t.step===4&&t.gotJob){t.step=5;changed=true;continue;}
+    if(t.step===5&&t.worked){t.step=6;changed=true;continue;}
+    break;
+  }
+  if(changed){save();renderTutorial();}
+}
+function renderTutorial(){
+  const root=el("tutorial-layer");
+  if(!root)return;
+  if(!state||!state.tutorial||state.tutorial.done||panel){root.classList.add("hidden");return;}
+  const t=state.tutorial,step=Math.max(0,Math.min(6,t.step||0));
+  const data=[
+    ["¡Bienvenido a Idle Guy Life!","Soy Mía y te acompañaré en tus primeros pasos. Aquí construirás tu vida tomando decisiones, trabajando, cuidando de ti y conociendo gente.","No hay un único camino: tú decides cómo será tu vida.","Comenzar ▶"],
+    ["Aprende a moverte","Muévete por el escenario para explorar los lugares. Puedes usar W, A, S, D o las flechas del teclado. En móvil tienes el pad direccional.","Camina un poco por la escena. Tu posición se guardará automáticamente.","¡Ya me he movido!"],
+    ["Consigue tus primeros 18 $","Necesitarás dinero para solicitar tu primer empleo. Busca latas y chatarra: es una forma sencilla de empezar desde cero.","La acción de recoger chatarra te dará 18 $.","Buscar chatarra"],
+    ["No te olvides de comer","El hambre aumenta con el tiempo. Antes de ponerte a trabajar, pásate por el comedor comunitario para conseguir una comida gratuita.","El comedor ofrece una comida gratis cada día de juego.","Comer gratis"],
+    ["Encuentra tu primer empleo","Abre Trabajo y solicita el puesto de Limpiador. Es un empleo inicial, no exige experiencia y te dará un salario diario.","Solicitar un empleo cuesta 5 $. Ya puedes pagarlo con lo que has recogido.","Buscar trabajo"],
+    ["Haz tu primer turno","Ve a la zona comercial y completa un turno. Trabajar consume energía y aumenta tu habilidad, pero también te permite ganar dinero.","Recuerda comer y descansar para mantenerte en forma.","Ir a trabajar"],
+    ["¡Ya estás preparado!","Has aprendido a moverte, conseguir dinero, comer y empezar a trabajar. A partir de aquí puedes estudiar, entrenar, hacer amistades, comprar cosas y construir tu futuro.","Puedes volver a abrir este tutorial desde el botón ? cuando lo necesites.","Terminar tutorial ✓"]
+  ];
+  const item=data[step];
+  el("tutorial-count").textContent=(step+1)+" / 7";
+  el("tutorial-progress-fill").style.width=(step/6*100)+"%";
+  el("tutorial-title").textContent=item[0];
+  el("tutorial-text").textContent=item[1];
+  el("tutorial-tip").textContent=item[2];
+  const btn=el("tutorial-next");
+  btn.textContent=item[3];
+  btn.disabled=step===1&&!t.moved;
+  btn.removeAttribute("data-tutorial-action");
+  btn.removeAttribute("data-tutorial-next");
+  if(step===0||step===1||step===6)btn.setAttribute("data-tutorial-next","");
+  else{
+    let action="scrap";
+    if(step===2)action=scene==="street"?"scrap":"street";
+    if(step===3)action=scene==="street"?"soup":"street";
+    if(step===4)action="jobs";
+    if(step===5)action=scene==="work"?"workshift":"work";
+    btn.dataset.tutorialAction=action;
+    if(step===2&&scene!=="street")btn.textContent="Ir a la calle";
+    if(step===3&&scene!=="street")btn.textContent="Ir al comedor";
+    if(step===5&&scene!=="work")btn.textContent="Ir a la zona comercial";
+  }
+  root.classList.remove("hidden");
+}
+function nextTutorialStep(){
+  if(!state||!state.tutorial)return;
+  const t=state.tutorial;
+  if(t.step===1&&!t.moved){notify("Muévete un poco con WASD o las flechas.");return;}
+  if(t.step===0){t.step=1;save();renderTutorial();return;}
+  if(t.step===6){finishTutorial();return;}
+  updateTutorialProgress();
+}
+function finishTutorial(){
+  if(!state||!state.tutorial)return;
+  state.tutorial.done=true;state.tutorial.step=7;
+  addLog("Has completado el tutorial de Mía. ¡Tu vida está en tus manos!","system");
+  save();renderTutorial();notify("Tutorial completado. ¡A disfrutar de tu nueva vida!");
+}
+function openTutorial(){
+  if(!state)return;
+  if(panel)closePanel();
+  if(!state.tutorial)state.tutorial={step:0,done:false,moved:false,earned:false,ate:false,gotJob:false,worked:false};
+  state.tutorial.done=false;state.tutorial.step=0;
+  save();renderTutorial();
+}
+function runTutorialAction(action){
+  if(action==="street"){travel("street");return;}
+  if(action==="work"){travel("work");return;}
+  if(action==="jobs"){openPanel("work");return;}
+  if(action==="scrap"||action==="soup"||action==="workshift"){actionClick(action);return;}
+}
 function updateMeter(id,value,reverse=false){
   const root=el(id),fill=root.querySelector("span");
   const shown=reverse?100-value:value;
@@ -451,11 +531,12 @@ function openPanel(id){
   el("panel-content").innerHTML=panelContent(id);
   el("panel-backdrop").classList.remove("hidden");
   document.querySelectorAll(".dock-btn").forEach(b=>b.classList.toggle("active",b.dataset.open===id));
+  renderTutorial();
 }
 function closePanel(){
   panel=null;el("panel-backdrop").classList.add("hidden");
   document.querySelectorAll(".dock-btn").forEach(b=>b.classList.remove("active"));
-  save();
+  save();renderTutorial();
 }
 function panelContent(id){
   if(id==="city"){
@@ -485,7 +566,7 @@ function panelContent(id){
     return '<div class="panel-intro">La vida no es solo trabajar. Divertirte mantiene alto tu estado de ánimo y te ayuda a conocer gente.</div><div class="cards">'+card("🎳","Partida de bolos","Dos horas de diversión. +18 ánimo.","14 $","Jugar","bowling",false,"yellow")+card("🎵","Concierto","Una noche especial. +27 ánimo.","32 $","Comprar entrada","concert",false,"blue")+card("🌳","Pasear por el parque","Sal a caminar y despeja la cabeza.","Gratis","Pasear","walk",false,"green")+'</div>';
   }
   if(id==="profile"){
-    return '<div class="panel-intro">'+state.name+' · '+state.age+' años · Nivel '+state.level+' · '+(jobNow()?jobNow().name:"Sin empleo")+'</div>'+statMarkup()+'<div class="panel-intro" style="margin-top:12px">Dinero ganado en total: '+cash(state.totalEarned)+'<br>Personalidad: '+(state.partner?"En una relación":state.friend>=70?"Con buenas amistades":"Construyendo relaciones")+'<br>Vivienda: '+(state.home==="street"?"Sin hogar":state.home==="parents"?"Con tus padres":"Habitación alquilada")+'</div><div class="cards">'+card("📖","Diario de vida","Consulta los últimos acontecimientos.","Gratis","Abrir diario","open:diary")+card("🔄","Nueva partida","Borra esta vida y empieza desde el principio.","","Reiniciar","reset",false,"red")+'</div>';
+    return '<div class="panel-intro">'+state.name+' · '+state.age+' años · Nivel '+state.level+' · '+(jobNow()?jobNow().name:"Sin empleo")+'</div>'+statMarkup()+'<div class="panel-intro" style="margin-top:12px">Dinero ganado en total: '+cash(state.totalEarned)+'<br>Personalidad: '+(state.partner?"En una relación":state.friend>=70?"Con buenas amistades":"Construyendo relaciones")+'<br>Vivienda: '+(state.home==="street"?"Sin hogar":state.home==="parents"?"Con tus padres":"Habitación alquilada")+'</div><div class="cards">'+card("🧭","Tutorial de Mía","Repite la guía inicial y sus primeros objetivos.","Gratis","Abrir tutorial","tutorial",false,"blue")+card("📖","Diario de vida","Consulta los últimos acontecimientos.","Gratis","Abrir diario","open:diary")+card("🔄","Nueva partida","Borra esta vida y empieza desde el principio.","","Reiniciar","reset",false,"red")+'</div>';
   }
   if(id==="diary"){
     return '<div class="log-list">'+(state.log.length?state.log.map(x=>'<div class="log-entry">'+safe(x.text)+'<small>Día '+x.day+'</small></div>').join(""):'<div class="empty">Todavía no hay acontecimientos.</div>')+'</div>';
@@ -502,6 +583,7 @@ function renderAll(){
   syncHud();renderLocation();drawWorld();renderTutorial();
 }
 function actionClick(id){
+  if(id==="tutorial"){openTutorial();return;}
   if(id.startsWith("open:")){openPanel(id.slice(5));return;}
   if(id.startsWith("job:")){applyJob(id.slice(4));openPanel("work");return;}
   if(id==="reset"){if(confirm("¿Seguro que quieres borrar esta partida y empezar de nuevo?")){localStorage.removeItem(SAVE_KEY);state=null;closePanel();el("start-screen").classList.remove("hidden");}return;}
@@ -828,21 +910,20 @@ function drawSprite(index,x,y,width,height){
   ctx.drawImage(spriteSheet,sx,sy,128,128,x-width/2,y-height,width,height);
   ctx.restore();return true;
 }
-function drawPlayer(x,y,bob=0){
-  const walking=Math.floor(frame/30)%2;
-  const pose=poseUntil>Date.now()?playerPose:walking;
-  if(drawSprite(pose,x,y+bob,112,148))return;
-  const outfit=state&&state.clothes?"#e05f73":"#4d84b7";
-  ctx.save();ctx.translate(x,y+bob);
-  ctx.fillStyle="#304b5a55";ctx.beginPath();ctx.ellipse(0,4,27,7,0,0,Math.PI*2);ctx.fill();
-  rr(-17,-37,13,42,4,"#4c5c70","#273d54",3);rr(4,-37,13,42,4,"#4c5c70","#273d54",3);
-  rr(-21,-2,19,8,4,"#e4e4dc","#273d54",3);rr(2,-2,19,8,4,"#e4e4dc","#273d54",3);
-  rr(-24,-92,48,58,12,outfit,"#273d54",4);
-  rr(-34,-88,12,42,6,"#dba57d","#273d54",3);rr(22,-88,12,42,6,"#dba57d","#273d54",3);
-  rr(-8,-105,16,18,4,"#c98f67","#273d54",2);circle(0,-125,24,"#e5b18a","#273d54",4);
-  ctx.fillStyle="#2c2734";ctx.strokeStyle="#273d54";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-23,-130);ctx.quadraticCurveTo(-24,-157,1,-153);ctx.quadraticCurveTo(27,-155,24,-127);ctx.lineTo(14,-134);ctx.lineTo(5,-142);ctx.lineTo(-2,-133);ctx.lineTo(-13,-139);ctx.lineTo(-18,-128);ctx.closePath();ctx.fill();ctx.stroke();
-  circle(-8,-124,2,"#293d50",null);circle(8,-124,2,"#293d50",null);
-  ctx.strokeStyle="#8e5544";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-117,6,.2,Math.PI-.2);ctx.stroke();ctx.restore();
+function drawPlayer(x,y){
+  if(!characterReady){
+    ctx.save();ctx.fillStyle="rgba(33,52,70,.2)";ctx.beginPath();ctx.ellipse(x,y-2,21,5,0,0,Math.PI*2);ctx.fill();
+    rr(x-12,y-45,24,28,6,"#355e91","#222b3c",2);circle(x,y-59,12,"#efbd91","#222b3c",2);rr(x-12,y-67,24,8,4,"#282536","#222b3c",2);ctx.restore();return;
+  }
+  const pose=poseUntil>Date.now()?playerPose:(player.moving?1+(Math.floor(player.walkClock*8)%2):0);
+  const sx=(pose%4)*64,sy=Math.floor(pose/4)*96,scale=Math.min(1.4,Math.max(1.05,canvas.clientHeight/450));
+  const dw=64*scale,dh=96*scale;
+  ctx.save();
+  ctx.fillStyle="rgba(31,45,60,.2)";ctx.beginPath();ctx.ellipse(x,y-2,17*scale,4*scale,0,0,Math.PI*2);ctx.fill();
+  if(player.dir==="left"){ctx.translate(x*2,0);ctx.scale(-1,1);}
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(characterSheet,sx,sy,64,96,x-dw/2,y-dh,dw,dh);
+  ctx.restore();
 }
 function drawRoom(w,h){
   ctx.fillStyle="#edcf9c";ctx.fillRect(0,0,w,h*.72);ctx.fillStyle="#bb986c";ctx.fillRect(0,h*.72,w,h*.28);
@@ -956,20 +1037,44 @@ function drawWorld(){
   }
   if(scene!=="home")drawNpc(w*.78,h*.78,.9,scene==="park"?"#d57d64":"#e4aa56");
   drawAtmosphere(w,h);
-  const bob=Math.sin(frame*.055)*2.5;
-  drawPlayer(w*.52,h*(scene==="home"?.82:.79),bob);
-  ctx.fillStyle="#263e57";ctx.font="900 13px Nunito";ctx.textAlign="center";ctx.fillText(state?state.name:"Tu personaje",w*.52,h*(scene==="home"?.82:.79)-164+bob);
+  const px=player.x*w,py=player.y*h;
+  drawPlayer(px,py);
+  ctx.fillStyle="#263e57";ctx.font="900 12px Nunito";ctx.textAlign="center";ctx.fillText(state?state.name:"Tu personaje",px,py-Math.min(1.4,Math.max(1.05,h/450))*101);
   // subtle foreground accents
   for(let i=0;i<8;i++){const x=((i*137+35)%w),y=h*.91+(i%2)*9;circle(x,y,2.2,"#fff1c3",null);}
   frame++;
 }
+function updatePlayerMovement(delta){
+  if(!state||panel||el("start-screen").classList.contains("hidden")===false){player.moving=false;return;}
+  const left=heldDirections.has("left"),right=heldDirections.has("right"),up=heldDirections.has("up"),down=heldDirections.has("down");
+  let dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0);
+  if(!dx&&!dy){player.moving=false;return;}
+  const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;
+  const previousX=player.x,previousY=player.y;
+  player.x=clampPosition(player.x+dx*.34*delta,.06,.94);
+  player.y=clampPosition(player.y+dy*.3*delta,scene==="home"?.58:.61,.91);
+  if(Math.abs(dx)>.01)player.dir=dx<0?"left":"right";
+  else player.dir=dy<0?"up":"down";
+  const moved=Math.hypot(player.x-previousX,player.y-previousY);
+  player.moving=moved>.0001;
+  if(player.moving){
+    player.walkClock+=delta;
+    if(state.tutorial&&!state.tutorial.moved){
+      state.tutorial.walked=(state.tutorial.walked||0)+moved;
+      if(state.tutorial.walked>.075){state.tutorial.moved=true;updateTutorialProgress();}
+    }
+  }
+}
+function clampPosition(n,min,max){return Math.max(min,Math.min(max,n));}
 function gameLoop(){
+  const now=Date.now(),elapsed=Math.max(0,(now-lastTick)/1000),moveDelta=Math.min(.05,elapsed);
   if(state){
-    const now=Date.now(),delta=Math.min(5,(now-lastTick)/1000);lastTick=now;
-    fraction+=delta*SPEED;
+    lastTick=now;
+    updatePlayerMovement(moveDelta);
+    fraction+=Math.min(5,elapsed)*SPEED;
     if(fraction>=1){const min=Math.floor(fraction);fraction-=min;advance(min,false);syncHud();}
     if(now-(state.savedAt||0)>12000)save();
-  }else lastTick=Date.now();
+  }else lastTick=now;
   drawWorld();
   requestAnimationFrame(gameLoop);
 }
