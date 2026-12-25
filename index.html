@@ -1211,7 +1211,17 @@ function drawCharacter(c){
   else if(hairIndex===5){ctx.fillRect(x-6,y-22+bob,12,4);ctx.fillRect(x-6,y-18+bob,3,4);}
   else if(hairIndex===6){ctx.fillRect(x-7,y-20+bob,4,4);ctx.fillRect(x-4,y-22+bob,5,4);ctx.fillRect(x+1,y-21+bob,5,4);ctx.fillRect(x+4,y-17+bob,3,4);}
   else{ctx.fillRect(x-6,y-22+bob,12,4);ctx.fillRect(x-2,y-18+bob,7,3);}
-  if(c.dir!=='up'||!c.player){ctx.fillStyle='#302b27';ctx.fillRect(x-3,y-13+bob,2,2);ctx.fillRect(x+2,y-13+bob,2,2);}
+  if(!c.player||!c.dir||c.dir==='down'){
+    ctx.fillStyle='#302b27';ctx.fillRect(x-3,y-13+bob,2,2);ctx.fillRect(x+2,y-13+bob,2,2);
+  }else if(c.dir==='left'){
+    ctx.fillStyle='#302b27';ctx.fillRect(x-4,y-13+bob,2,2);
+    ctx.fillStyle=skin;ctx.fillRect(x-5,y-11+bob,2,2);
+  }else if(c.dir==='right'){
+    ctx.fillStyle='#302b27';ctx.fillRect(x+3,y-13+bob,2,2);
+    ctx.fillStyle=skin;ctx.fillRect(x+3,y-11+bob,2,2);
+  }else if(c.dir==='up'){
+    ctx.fillStyle=hair;ctx.fillRect(x-4,y-16+bob,8,3);
+  }
   if(c.player&&accessory.type!=='none'){
     if(accessory.type==='cap'){ctx.fillStyle='#a95e4e';ctx.fillRect(x-7,y-23+bob,14,4);ctx.fillRect(x-5,y-25+bob,10,3);}
     else if(accessory.type==='flower'){ctx.fillStyle='#e6a9bb';ctx.fillRect(x+5,y-22+bob,3,3);ctx.fillStyle='#f1d78c';ctx.fillRect(x+6,y-21+bob,1,1);}
