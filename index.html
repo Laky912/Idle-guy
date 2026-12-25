@@ -300,8 +300,10 @@ function completeAction(minutes,text,type="life"){
 }
 function action(id){
   if(!state||state.gameOver)return;
-  if(id==="scrap"){playerPose=2;poseUntil=Date.now()+2400;}
-  else if(id==="study"){playerPose=3;poseUntil=Date.now()+3000;}
+  if(id==="scrap"){playerPose=4;poseUntil=Date.now()+2400;}
+  else if(id==="study"){playerPose=5;poseUntil=Date.now()+3000;}
+  else if(id==="soup"||id==="food"){playerPose=6;poseUntil=Date.now()+1800;}
+  else if(id==="sleep"||id==="rest"){playerPose=7;poseUntil=Date.now()+2200;}
   else{playerPose=0;poseUntil=0;}
   const s=state.stats;
   switch(id){
