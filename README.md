@@ -16,7 +16,10 @@ https://laky912.github.io/Idle-guy/
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre y el aspecto inicial del personaje.
-- Guardar el progreso automáticamente en el navegador.\n- Ajustar calidad gráfica (baja, media y alta) y límite de 30/45/60 FPS.\n- Activar efectos de sonido y música ambiental, y controlar el volumen general.\n- Reasignar las teclas de movimiento, interacción, mochila, misiones, mapa y menú.
+- Guardar el progreso automáticamente en el navegador.
+- Ajustar calidad gráfica (baja, media y alta) y límite de 30/45/60 FPS.
+- Activar efectos de sonido y música ambiental, y controlar el volumen general.
+- Reasignar las teclas de movimiento, interacción, mochila, misiones, mapa y menú.
 
 ## Controles
 
@@ -29,7 +32,7 @@ https://laky912.github.io/Idle-guy/
 
 ## Tecnología y recursos
 
-El juego usa Canvas 2D, JavaScript y 396 sprites PNG de 16×16 de los packs Kenney Tiny Town, Tiny Farm y Tiny Dungeon (CC0), incluidos localmente en assets/mmo. Los tres packs permiten uso y modificación sin coste; la atribución es opcional. Páginas oficiales: https://kenney.nl/assets/tiny-town, https://kenney.nl/assets/tiny-farm y https://kenney.nl/assets/tiny-dungeon. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
+El juego usa Canvas 2D, JavaScript y 396 sprites PNG de 16×16 de los packs Kenney Tiny Town, Tiny Farm y Tiny Dungeon (CC0), incluidos localmente en assets/mmo. Los tres packs permiten uso y modificación sin coste; la atribución es opcional. Páginas oficiales: https://kenney.nl/assets/tiny-town, https://kenney.nl/assets/tiny-farm y https://kenney.nl/assets/tiny-dungeon. La cripta es una escena independiente: guarda la posición del jugador, permite abrir un cofre, extraer cristales y combatir criaturas antes de volver al pueblo. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
 
 ## Estado multijugador
 
