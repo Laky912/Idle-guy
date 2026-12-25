@@ -50,6 +50,14 @@ assert(js.includes("addItem('moonstone',1)") && js.includes("addItem('relic',1)"
 assert(js.includes("id:'crypt',title:'Ecos bajo la piedra'") && js.includes("goal:'moonstone'"), "Leo offers a repeatable crypt discovery quest");
 assert(js.includes("function updateDungeonPlayer(") && js.includes("dungeonMode){updateDungeonPlayer(dt);return;}"), "the crypt uses room-specific movement and collisions");
 
+assert(js.includes("type:'altar'") && js.includes("requiresSeal:true"), "a rune seal gates a hidden bonus chamber");
+assert(js.includes("state.inventory.moonstone||0)<3") && js.includes("removeItem('moonstone',3)"), "three moonstones are required to activate the chamber seal");
+assert(js.includes("state.progress.guardian=(state.progress.guardian||0)+1"), "defeating the guardian advances Leo's quest");
+assert(js.includes("id:'crypt-wisp'") && js.includes("id:'crypt-sentinel'"), "the crypt has additional enemy encounters");
+assert(js.includes("if(type==='map'&&dungeonMode)"), "the dungeon map shows its own objectives and progress");
+assert(js.includes("state.energy=clamp(state.energy-6,0,100)"), "entering the crypt consumes energy");
+
+
 
 assert(html.includes('assets/mmo/kenney-farm-data.js') && html.includes("window.LUNARIA_FARM"), "Tiny Farm CC0 assets are loaded locally");
 assert(js.includes("function drawFarmYard(") && js.includes("function drawFarmCrop("), "farm plots and growing crop stages are rendered");
