@@ -39,6 +39,13 @@ assert(js.includes("function gatherNode("), "world resources can be collected");
 assert(js.includes("function startShift(") && js.includes("function workChoice(") && js.includes("function finishShift("), "jobs require completing tasks before payment");
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
+
+assert(html.includes('assets/mmo/kenney-data.js'), "Kenney CC0 tile data is loaded locally");
+assert(html.includes("window.LUNARIA_KENNEY") && html.includes("function drawKenney("), "the Kenney sprite atlas is decoded into runtime images");
+assert(js.includes("drawKenney(pathTile") && js.includes("function drawTree("), "grass and road tiles use real pixel-art sprites");
+assert(js.includes("function drawTownDecor(") && js.includes("function drawFence("), "town props, flowers, trees and fences use reusable sprites");
+assert(js.includes("const roofBase=") && js.includes("drawKenney(doorId"), "building roofs and door details use pixel-art sprites");
+
 assert(js.includes("function soundEffect(") && js.includes("function syncMusic("), "sound effects and optional ambient music are implemented");
 assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
 assert(js.includes("quality.scale") && js.includes("canvas.width=Math.max(240"), "graphics quality changes internal render resolution");
