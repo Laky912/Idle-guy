@@ -996,8 +996,9 @@ function updateDungeonPlayer(dt){
   player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
 }
 function drawDungeonWorld(){
-  const vw=worldView.w,vh=worldView.h,ox=Math.floor((vw-DUNGEON_W)/2),oy=Math.floor((vh-DUNGEON_H)/2);
-  ctx.fillStyle='#11151a';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(ox,oy);
+  const vw=worldView.w,vh=worldView.h,scale=Math.min(1,vw/DUNGEON_W,vh/DUNGEON_H);
+  const ox=Math.floor((vw-DUNGEON_W*scale)/2),oy=Math.floor((vh-DUNGEON_H*scale)/2);
+  ctx.fillStyle='#11151a';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
   for(let ty=0;ty<18;ty++)for(let tx=0;tx<24;tx++){
     const edge=tx===0||ty===0||tx===23||ty===17;
     if(edge){
@@ -1014,12 +1015,6 @@ function drawDungeonWorld(){
   });
   drawDungeonKenney(7,3*TILE,3*TILE,16,16);drawDungeonKenney(8,20*TILE,3*TILE,16,16);
   if(!state.dungeonOpened['crypt-chest'])drawDungeonKenney(31,6*TILE,5*TILE,16,16);
-  const sealActive=!!state.dungeonOpened['crypt-seal'];
-  drawDungeonKenney(sealActive?64:63,12*TILE,9*TILE,16,16);
-  const vault= dungeonTargets.find(t=>t.id==='crypt-hidden-chest');
-  if(vault&&!state.dungeonOpened[vault.id]){
-    drawDungeonKenney(sealActive?31:45,21*TILE,12*TILE,16,16);
-  }
   const torchPulse=.72+Math.sin(state.minutes/5)*.12;
   [[2,7],[21,7],[3,14],[20,14]].forEach(([tx,ty],i)=>{
     drawDungeonKenney(90,tx*TILE,ty*TILE,16,16);
