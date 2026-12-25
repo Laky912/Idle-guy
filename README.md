@@ -24,4 +24,4 @@ GitHub Actions valida la sintaxis del JavaScript, ejecuta comprobaciones de regr
 
 ## Tecnología
 
-Todo el juego está en un único `index.html`, con dibujo procedural en Canvas 2D. No utiliza motor externo, servidor, base de datos ni APIs de pago. Esto mantiene el tamaño y el consumo de recursos bajos.
+El juego usa `index.html` con Canvas 2D y un atlas SVG propio en `assets/sprites.svg`. Incluye cuatro poses del personaje, edificios, mobiliario urbano y objetos para los escenarios. Los sprites se dibujan directamente en el mundo y el personaje cambia de pose al caminar, recoger chatarra o estudiar. El suelo y las superficies tienen detalles de textura dibujados en Canvas.\n\nNo necesita motor externo, servidor, base de datos ni APIs de pago. Los recursos son vectoriales y ligeros para que el juego siga funcionando en equipos modestos.
