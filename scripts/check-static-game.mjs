@@ -53,6 +53,12 @@ assert(js.includes('function drawPavementTexture(') && js.includes('function dra
 assert(js.includes('function drawWallTexture(') && js.includes('function drawTileTexture('), "walls and tiled locations receive material patterns");
 assert(js.includes('function drawBrickTexture(') && js.includes('function drawWindowDetails('), "buildings receive brick masonry and detailed windows");
 assert(js.includes('function drawMaterialOverlay()'), "location-specific ground materials are rendered");
+assert(js.includes('function drawRoofTexture(') && js.includes('function drawConcreteTexture('), "roof tiles and weathered concrete textures are rendered");
+assert(js.includes('function drawMetalTexture(') && js.includes('function drawFabricTexture('), "metal and fabric receive material details");
+assert(js.includes('function drawGlow(') && js.includes('function drawAtmosphere('), "window lighting and time-of-day atmosphere are rendered");
+assert(js.includes('drawRoofTexture(x,y-12,w,10') && js.includes('drawConcreteTexture(x,y+h-8,w,8'), "buildings have textured roofs and foundations");
+assert(js.includes('Study desk, drawers, monitor') && js.includes('Wooden floor and woven rug'), "the bedroom includes a detailed desk and textile surfaces");
+
 assert(js.includes('drawWallTexture(0,0,w,h*.72') && js.includes('drawWoodTexture(0,h*.72,w,h*.28'), "the bedroom has textured walls and wooden flooring");
 assert(js.includes('playerPose=2') && js.includes('playerPose=3'), "actions switch the character to activity poses");
 assert(js.includes('drawSprite(15'), "the room uses the bed sprite");
