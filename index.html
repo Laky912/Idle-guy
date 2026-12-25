@@ -157,6 +157,7 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
 }
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=72*TILE,WORLD_H=50*TILE;
+const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=(n)=>Math.round(n).toLocaleString('es-ES');
@@ -422,6 +423,14 @@ function claimQuest(id){
   state.coins+=q.reward;addXP(q.xp);soundEffect('reward');showToast('Recompensa: '+q.reward+' monedas y '+q.xp+' XP.');logActivity('Has completado «'+q.title+'».');save();openPanel('quests');
 }
 function nearbyTarget(){
+  if(dungeonMode){
+    let best=null,bestD=48;
+    dungeonTargets.forEach(t=>{
+      const d=dist(player,t);
+      if(d<bestD){bestD=d;best={type:'dungeon',id:t.id,name:t.name,distance:d};}
+    });
+    return best;
+  }
   let best=null,bestD=48;
   npcDefs.forEach(n=>{const p=npcAt(n);const d=dist(player,p);if(d<bestD){bestD=d;best={type:'npc',id:n.id,name:n.name,distance:d};}});
   nodes.forEach(n=>{const d=dist(player,n);if(d<bestD){bestD=d;best={type:'node',id:n.id,name:n.label,distance:d};}});
@@ -430,7 +439,7 @@ function nearbyTarget(){
 }
 function updateHint(){
   nearest=nearbyTarget();
-  if(nearest){hint.classList.add('visible');hintText.textContent=nearest.type==='npc'?'Hablar con '+nearest.name:nearest.type==='node'?'Recoger: '+nearest.name:'Entrar: '+nearest.name;}
+  if(nearest){hint.classList.add('visible');hintText.textContent=nearest.type==='npc'?'Hablar con '+nearest.name:nearest.type==='node'?'Recoger: '+nearest.name:nearest.type==='dungeon'?(nearest.id==='crypt-exit'?'Salir: '+nearest.name:'Interactuar: '+nearest.name):'Entrar: '+nearest.name;}
   else hint.classList.remove('visible');
 }
 function interact(){
@@ -438,6 +447,7 @@ function interact(){
   if(!target){showToast('No hay nada cerca. Explora un poco.');return;}
   if(target.type==='npc'){openConversation(target.id);return;}
   if(target.type==='node'){gatherNode(target.id);return;}
+  if(target.type==='dungeon'){dungeonInteract(target.id);return;}
   if(target.type==='building'){useBuilding(target.id);return;}
 }
 function openConversation(id){
@@ -475,7 +485,7 @@ function gatherNode(id){
 }
 function useBuilding(id){
   const b=buildings.find(x=>x.id===id);if(!b)return;
-  if(id==='home'){openPanel('home');return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
+  if(id==='home'){openPanel('home');return;}if(id==='ruins'){enterDungeon();return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
   if(id==='market'){openPanel('shop');return;}if(id==='farm'){openPanel('farm');return;}if(id==='clinic'){openPanel('clinic');return;}
   if(id==='library'){openPanel('library');return;}if(id==='workshop'){openPanel('craft');return;}
   if(id==='farm'){openPanel('farm');return;}
@@ -856,6 +866,124 @@ function drawClockShade(vw,vh){
   if(alpha){ctx.fillStyle='rgba(12,25,39,'+alpha+')';ctx.fillRect(camera.x,camera.y,vw,vh);}
 }
 function drawMapBorder(vw,vh){ctx.strokeStyle='#adc18d';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);}
+const dungeonTargets=[
+  {id:'crypt-chest',type:'chest',name:'Cofre antiguo',x:6*TILE+8,y:5*TILE+8,sprite:31},
+  {id:'crypt-crystal-a',type:'crystal',name:'Veta de piedra lunar',x:17*TILE+8,y:6*TILE+8,sprite:56},
+  {id:'crypt-crystal-b',type:'crystal',name:'Veta de piedra lunar',x:6*TILE+8,y:12*TILE+8,sprite:56},
+  {id:'crypt-slime-a',type:'enemy',name:'Sombra errante',x:13*TILE+8,y:7*TILE+8,sprite:108,hp:3,drop:'slime'},
+  {id:'crypt-guardian',type:'enemy',name:'Guardián de la cripta',x:18*TILE+8,y:12*TILE+8,sprite:110,hp:5,drop:'relic'},
+  {id:'crypt-exit',type:'exit',name:'Salida a Lunaria',x:12*TILE+8,y:16*TILE+4,sprite:45}
+];
+const dungeonWalls=[
+  {x:0,y:0,w:DUNGEON_W,h:TILE},{x:0,y:DUNGEON_H-TILE,w:DUNGEON_W,h:TILE},
+  {x:0,y:0,w:TILE,h:DUNGEON_H},{x:DUNGEON_W-TILE,y:0,w:TILE,h:DUNGEON_H},
+  {x:5*TILE,y:8*TILE,w:2*TILE,h:TILE},{x:9*TILE,y:5*TILE,w:TILE,h:2*TILE},
+  {x:16*TILE,y:8*TILE,w:2*TILE,h:TILE},{x:10*TILE,y:11*TILE,w:TILE,h:2*TILE}
+];
+function enterDungeon(){
+  if(dungeonMode)return;
+  if(state.energy<12){showToast('Necesitas algo de energía para bajar a la cripta.');return;}
+  state.returnPosition={x:player.x,y:player.y,dir:player.dir};
+  dungeonMode=true;state.location='dungeon';
+  player={x:12*TILE,y:13*TILE,dir:'up',moving:false,walk:0};
+  closePanel();soundEffect('open');showToast('Has entrado en la Cripta olvidada.');save();
+}
+function leaveDungeon(){
+  if(!dungeonMode)return;
+  dungeonMode=false;state.location='town';
+  const p=state.returnPosition||{x:40*TILE,y:26*TILE,dir:'down'};
+  player={x:p.x,y:p.y,dir:p.dir||'down',moving:false,walk:0};
+  soundEffect('open');showToast('Has vuelto a Lunaria.');save();
+}
+function dungeonInteract(id){
+  const target=dungeonTargets.find(x=>x.id===id);if(!target)return;
+  if(target.type==='exit'){leaveDungeon();return;}
+  if(target.type==='chest'){
+    if(state.dungeonOpened[id]){showToast('El cofre ya está vacío.');return;}
+    state.dungeonOpened[id]=true;state.coins+=35;addItem('relic',1);addXP(24);
+    soundEffect('reward');showToast('¡Has encontrado una reliquia y 35 monedas!');logActivity('Has abierto un cofre en la Cripta olvidada.');save();return;
+  }
+  if(target.type==='crystal'){
+    const ready=state.dungeonReady[id]||0;
+    if(worldMinute()<ready){showToast('La veta necesita tiempo para volver a brillar.');return;}
+    if(state.energy<5){showToast('Estás demasiado cansado para extraer la piedra lunar.');return;}
+    state.energy-=5;advanceMinutes(12);state.dungeonReady[id]=worldMinute()+180;
+    addItem('moonstone',1);state.progress.moonstone=(state.progress.moonstone||0)+1;addXP(12);
+    checkQuests();soundEffect('collect');showToast('Has extraído una piedra lunar.');save();return;
+  }
+  if(target.type==='enemy'){
+    const ready=state.dungeonReady[id]||0;
+    if(worldMinute()<ready){showToast('La criatura se está recomponiendo en la oscuridad.');return;}
+    if(state.energy<3){showToast('No tienes energía suficiente para luchar.');return;}
+    state.energy-=3;advanceMinutes(4);
+    const hits=(state.dungeonEnemyHits[id]||0)+1;state.dungeonEnemyHits[id]=hits;
+    const hp=target.hp||3;
+    if(hits>=hp){
+      state.dungeonEnemyHits[id]=0;state.dungeonReady[id]=worldMinute()+240;
+      addItem(target.drop||'slime',1);state.coins+=target.id==='crypt-guardian'?24:8;
+      addXP(target.id==='crypt-guardian'?32:14);soundEffect('reward');
+      showToast('Has derrotado a '+target.name+'. Has conseguido '+itemDefs[target.drop||'slime'].name+'.');
+      logActivity('Has vencido a '+target.name+' en la cripta.');
+    }else{
+      soundEffect('correct');showToast('Golpe acertado: '+(hp-hits)+' de vida restante para '+target.name+'.');
+    }
+    save();return;
+  }
+}
+function updateDungeonPlayer(dt){
+  let dx=0,dy=0;const binds=state.settings.keys||DEFAULT_KEYS;
+  if(keys.has(binds.left)||touchDirections.has('left'))dx--;
+  if(keys.has(binds.right)||touchDirections.has('right'))dx++;
+  if(keys.has(binds.up)||touchDirections.has('up'))dy--;
+  if(keys.has(binds.down)||touchDirections.has('down'))dy++;
+  if(dx&&dy){dx*=.7071;dy*=.7071;}
+  player.moving=!!(dx||dy);
+  if(!player.moving)return;
+  player.walk+=dt;
+  const nextX=clamp(player.x+dx*78*dt,2*TILE,DUNGEON_W-2*TILE);
+  const nextY=clamp(player.y+dy*78*dt,2*TILE,DUNGEON_H-2*TILE);
+  const blocked=(x,y)=>dungeonWalls.some(o=>x-5<o.x+o.w&&x+5>o.x&&y-6<o.y+o.h&&y+7>o.y);
+  if(!blocked(nextX,nextY)){player.x=nextX;player.y=nextY;}
+  else{
+    if(!blocked(nextX,player.y))player.x=nextX;
+    if(!blocked(player.x,nextY))player.y=nextY;
+  }
+  player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+}
+function drawDungeonWorld(){
+  const vw=worldView.w,vh=worldView.h,ox=Math.floor((vw-DUNGEON_W)/2),oy=Math.floor((vh-DUNGEON_H)/2);
+  ctx.fillStyle='#11151a';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(ox,oy);
+  for(let ty=0;ty<18;ty++)for(let tx=0;tx<24;tx++){
+    const edge=tx===0||ty===0||tx===23||ty===17;
+    if(edge){
+      const id=ty===0||ty===17?(tx%4===0?25:14):(ty%3===0?40:28);
+      drawDungeonKenney(id,tx*TILE,ty*TILE,TILE,TILE);
+    }else{
+      drawDungeonKenney([48,49,50,51,52,53][(tx*7+ty*3)%6],tx*TILE,ty*TILE,TILE,TILE);
+      if((tx*11+ty*5)%17===0)drawDungeonKenney(12,tx*TILE,ty*TILE,TILE,TILE);
+    }
+  }
+  [[4,4],[9,9],[15,4],[19,9]].forEach(([x,y],i)=>{
+    drawDungeonKenney(14,x*TILE,y*TILE,16,16);
+    drawDungeonKenney(40,x*TILE,(y+1)*TILE,16,16);
+  });
+  drawDungeonKenney(7,3*TILE,3*TILE,16,16);drawDungeonKenney(8,20*TILE,3*TILE,16,16);
+  if(!state.dungeonOpened['crypt-chest'])drawDungeonKenney(31,6*TILE,5*TILE,16,16);
+  dungeonTargets.forEach(t=>{
+    if(t.type==='exit')drawDungeonKenney(45,12*TILE,16*TILE-4,16,20);
+    else if(t.type==='crystal'&&worldMinute()>=(state.dungeonReady[t.id]||0))drawDungeonKenney(t.sprite,t.x-8,t.y-8,16,16);
+    else if(t.type==='enemy'&&worldMinute()>=(state.dungeonReady[t.id]||0)){
+      const bob=Math.sin(state.minutes/8+(t.id==='crypt-guardian'?1:0))*2;
+      drawDungeonKenney(t.sprite,t.x-8,t.y-11+bob,16,20);
+    }
+  });
+  const sorted={...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,shirt:'#89aa70',player:true};
+  drawCharacter(sorted);
+  ctx.fillStyle='rgba(10,13,18,.76)';ctx.fillRect(6*TILE,14,12*TILE,18);
+  ctx.fillStyle='#d9d7c9';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA OLVIDADA',12*TILE,26);
+  ctx.restore();
+  ctx.strokeStyle='#6c7782';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);
+}
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
@@ -920,6 +1048,7 @@ function renderUI(){
   if(residents)residents.innerHTML=npcDefs.map(n=>'<div class="resident"><span class="resident-dot">'+n.name.slice(0,1)+'</span><span>'+n.name+'<br><small class="muted">'+n.role+'</small></span><span>♥ '+(state.affinity[n.id]||0)+'</span></div>').join('');
 }
 function updatePlayer(dt){
+  if(dungeonMode){updateDungeonPlayer(dt);return;}
   let dx=0,dy=0;const binds=state.settings.keys||DEFAULT_KEYS;
   if(keys.has(binds.left)||touchDirections.has('left'))dx--;
   if(keys.has(binds.right)||touchDirections.has('right'))dx++;
