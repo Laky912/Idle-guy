@@ -40,12 +40,15 @@ jobs:
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
       - name: Upload static website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: index.html
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
