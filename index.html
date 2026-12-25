@@ -939,11 +939,12 @@ function drawPlayer(x,y){
     ctx.save();ctx.fillStyle="rgba(33,52,70,.2)";ctx.beginPath();ctx.ellipse(x,y-2,21,5,0,0,Math.PI*2);ctx.fill();
     rr(x-12,y-45,24,28,6,"#355e91","#222b3c",2);circle(x,y-59,12,"#efbd91","#222b3c",2);rr(x-12,y-67,24,8,4,"#282536","#222b3c",2);ctx.restore();return;
   }
-  const pose=poseUntil>Date.now()?playerPose:(player.moving?1+(Math.floor(player.walkClock*8)%2):0);
-  const sx=(pose%4)*64,sy=Math.floor(pose/4)*96,scale=Math.min(1.4,Math.max(1.05,canvas.clientHeight/450));
+  const pose=poseUntil>Date.now()?playerPose:(player.moving?1+(Math.floor(player.walkClock*6)%2):0);
+  const sx=(pose%4)*64,sy=Math.floor(pose/4)*96;
+  const baseScale=Math.min(1.35,Math.max(1.05,canvas.clientHeight/450));
+  const scale=baseScale*(.9+Math.max(0,player.y-.65)*.38);
   const dw=64*scale,dh=96*scale;
   ctx.save();
-  ctx.fillStyle="rgba(31,45,60,.2)";ctx.beginPath();ctx.ellipse(x,y-2,17*scale,4*scale,0,0,Math.PI*2);ctx.fill();
   if(player.dir==="left"){ctx.translate(x*2,0);ctx.scale(-1,1);}
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(characterSheet,sx,sy,64,96,x-dw/2,y-dh,dw,dh);
@@ -1075,8 +1076,8 @@ function updatePlayerMovement(delta){
   if(!dx&&!dy){player.moving=false;return;}
   const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;
   const previousX=player.x,previousY=player.y;
-  player.x=clampPosition(player.x+dx*.34*delta,.06,.94);
-  player.y=clampPosition(player.y+dy*.3*delta,scene==="home"?.58:.61,.91);
+  player.x=clampPosition(player.x+dx*.24*delta,.07,.93);
+  player.y=clampPosition(player.y+dy*.21*delta,scene==="home"?.73:.7,.9);
   if(Math.abs(dx)>.01)player.dir=dx<0?"left":"right";
   else player.dir=dy<0?"up":"down";
   const moved=Math.hypot(player.x-previousX,player.y-previousY);
