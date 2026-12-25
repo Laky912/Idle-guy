@@ -45,6 +45,9 @@
 @media(max-width:720px){.topbar{height:58px;flex-basis:58px;padding:6px 8px;gap:7px}.brand{min-width:auto}.brand-mark{width:32px;height:32px;font-size:15px}.brand-name{font-size:13px}.brand-sub{font-size:8px}.top-stats{gap:4px}.stat-chip{height:35px;min-width:56px;padding:4px 6px}.stat-chip span{font-size:7px}.stat-chip strong{font-size:10px}.profile-mini{display:none}.game-main{display:block;padding:6px}.side.left{display:none}.world-panel{height:100%;min-height:0}.bottom-nav{height:58px;flex-basis:58px;gap:4px;padding:5px 4px}.nav-btn{min-width:0;flex:1;flex-direction:column;gap:2px;padding:4px;font-size:9px}.nav-glyph{font-size:11px}.mobile-pad{display:grid}.interaction-hint{bottom:10px;left:auto;right:10px;transform:none;max-width:58%;font-size:10px}.toast{bottom:72px}.panel{max-height:88%}}
 @media(max-width:420px){.brand-name{font-size:11px;letter-spacing:1px}.brand-sub{display:none}.stat-chip:nth-child(3){display:none}.start-form{grid-template-columns:1fr}.start-form .wide,.start-form button{grid-column:auto}.panel-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.appearance-section{margin:12px 0;padding:11px;border:1px solid #3c5844;border-radius:8px;background:#1a2b20}.appearance-section h3{margin:0 0 9px;font-size:11px;font-family:var(--pixel)}.appearance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.appearance-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:7px 4px;border:1px solid #526951;border-radius:7px;background:#263c2b;color:#e9e5ce;font-size:9px;text-align:center;cursor:pointer}.appearance-chip i{display:block;width:22px;height:22px;border:2px solid rgba(255,255,255,.35);border-radius:4px;box-shadow:inset 0 -4px rgba(0,0,0,.18)}.appearance-chip.active{border-color:#e5ce8c;background:#465b37;box-shadow:0 0 0 1px #e5ce8c}.world-map{position:relative;width:100%;aspect-ratio:440/320;overflow:hidden;border:2px solid #536c4a;border-radius:10px;background:#6b8d59;box-shadow:inset 0 0 0 3px rgba(17,30,20,.25)}.world-map-art{position:absolute;inset:0;width:100%;height:100%}.world-map-pins{position:absolute;inset:0}.map-pin{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;padding:0;border:2px solid #f0e2b5;border-radius:50%;background:#456d4d;color:#fff;font-size:8px;line-height:12px;cursor:pointer;box-shadow:0 1px 3px #18251a}.map-pin:hover{z-index:2;transform:translate(-50%,-50%) scale(1.35)}.map-player{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:18px;height:18px;border:2px solid #fff3cc;border-radius:50%;background:#d36f52;color:white;font-size:11px;box-shadow:0 0 0 4px rgba(220,113,80,.25);pointer-events:none}.map-legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 2px;color:var(--muted);font-size:10px}.map-legend span{display:flex;align-items:center;gap:5px}.map-legend i{width:9px;height:9px;display:inline-block;border-radius:50%;background:#496d4d}.map-legend .legend-player{background:#d36f52}.map-legend .legend-water{background:#397a86}.map-place{padding:7px 0;border-bottom:1px solid #344b3a;font-size:11px}
+@media(max-width:520px){.appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map{aspect-ratio:1.22}}
 </style>
 </head>
 <body>
@@ -104,8 +107,10 @@
     <p>Un pueblo pequeño, muchas historias y ninguna prisa. Conoce a sus habitantes, consigue tu propio dinero, reúne objetos y haz que Lunaria se sienta como casa.</p>
     <form class="start-form" id="start-form">
       <label class="wide">¿Cómo te llamas?<input id="nickname" maxlength="16" value="Aventurero" autocomplete="off"></label>
-      <label>Aspecto<select id="skin-choice"><option value="0">Cálido</option><option value="1">Oliva</option><option value="2">Canela</option><option value="3">Oscuro</option></select></label>
-      <label>Cabello<select id="hair-choice"><option value="0">Castaño</option><option value="1">Negro</option><option value="2">Rubio</option><option value="3">Rojizo</option></select></label>
+      <label>Piel<select id="skin-choice"><option value="0">Marfil</option><option value="1">Melocotón</option><option value="2">Miel</option><option value="3">Oliva</option><option value="4">Cobre</option><option value="5">Canela</option><option value="6">Ébano</option><option value="7">Caoba</option></select></label>
+      <label>Cabello<select id="hair-choice"><option value="0">Castaño corto</option><option value="1">Negro</option><option value="2">Rubio largo</option><option value="3">Pelirrojo</option><option value="4">Plateado</option><option value="5">Azul noche</option><option value="6">Rosa</option><option value="7">Verde bosque</option></select></label>
+      <label>Ropa<select id="outfit-choice"><option value="0">Aventurero</option><option value="1">Carmesí</option><option value="2">Explorador</option><option value="3">Hechicero</option><option value="4">Marinero</option><option value="5">Campesino</option><option value="6">Noche</option><option value="7">Primavera</option><option value="8">Rosa viejo</option><option value="9">Viajero</option></select></label>
+      <label>Accesorio<select id="accessory-choice"><option value="0">Sin accesorio</option><option value="1">Gorro</option><option value="2">Flor</option><option value="3">Corona</option><option value="4">Capucha</option><option value="5">Diadema</option></select></label>
       <button class="primary-btn" type="submit" id="start-button">Entrar en Lunaria</button>
     </form>
     <div class="start-note">Partida guardada en este navegador · Sin compras ni APIs externas</div>
@@ -156,7 +161,7 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
   ctx.drawImage(sprite,Math.round(x),Math.round(y),width,height);return true;
 }
 const SAVE_KEY='lunaria-save-v1';
-const TILE=16,WORLD_W=72*TILE,WORLD_H=50*TILE;
+const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -215,7 +220,9 @@ const buildings=[
   {id:'farm',name:'Huerta de Lunaria',x:59*TILE,y:30*TILE,w:6*TILE,h:5*TILE,kind:'farm',roof:'#82904e'},
   {id:'ruins',name:'Cripta olvidada',x:39*TILE,y:27*TILE,w:5*TILE,h:4*TILE,kind:'ruins',roof:'#59616d'},
   {id:'library',name:'Biblioteca',x:24*TILE,y:33*TILE,w:7*TILE,h:5*TILE,kind:'library',roof:'#726e91'},
-  {id:'workshop',name:'Taller de Teo',x:43*TILE,y:38*TILE,w:7*TILE,h:5*TILE,kind:'workshop',roof:'#8d6948'}
+  {id:'workshop',name:'Taller de Teo',x:43*TILE,y:38*TILE,w:7*TILE,h:5*TILE,kind:'workshop',roof:'#8d6948'},
+  {id:'observatory',name:'Observatorio del Alba',x:79*TILE,y:6*TILE,w:6*TILE,h:5*TILE,kind:'observatory',roof:'#7889a8'},
+  {id:'pier',name:'Muelle de la Bruma',x:79*TILE,y:35*TILE,w:6*TILE,h:4*TILE,kind:'pier',roof:'#668b8d'}
 ];
 const trees=[
   [3,5,0],[16,4,1],[20,6,2],[34,5,0],[37,7,1],[53,5,2],[60,8,0],[66,6,1],
@@ -225,7 +232,10 @@ const trees=[
   [1,2,3],[8,3,4],[14,2,5],[22,3,3],[29,2,4],[40,2,5],[50,3,3],[57,2,4],[64,3,5],[70,5,3],
   [1,9,4],[2,20,5],[4,27,3],[2,32,4],[5,35,5],[1,43,3],
   [70,19,4],[70,27,5],[68,31,3],[70,38,4],
-  [22,47,3],[26,46,4],[29,48,5],[41,46,3],[45,48,4],[49,46,5],[53,48,3]
+  [22,47,3],[26,46,4],[29,48,5],[41,46,3],[45,48,4],[49,46,5],[53,48,3],
+  [73,4,0],[85,3,1],[87,8,2],[86,16,3],[84,23,4],[87,27,5],[86,33,0],
+  [72,30,1],[73,35,2],[87,41,3],[86,57,4],[81,60,5],[74,59,0],[70,53,1],
+  [78,25,2],[81,25,3],[84,27,4],[79,29,5]
 ];
 const nodes=[
   {id:'berry-a',x:18*TILE+15,y:22*TILE+8,type:'berry',label:'Matorral de bayas',cooldown:160},
@@ -252,7 +262,7 @@ const nodes=[
 const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
 trees.forEach(t=>obstacles.push({x:t[0]*TILE+6,y:t[1]*TILE+14,w:24,h:18}));
 const defaultState=()=>({
-  version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0},coins:80,level:1,xp:0,
+  version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0,accessory:0},coins:80,level:1,xp:0,
   energy:100,hunger:88,mood:75,health:100,day:1,minutes:8*60,
   position:{x:34*TILE,y:22*TILE,dir:'down'},returnPosition:{x:34*TILE,y:22*TILE,dir:'down'},
   location:'town',dungeonOpened:{},dungeonEnemyHits:{},dungeonReady:{},
@@ -384,6 +394,9 @@ function advanceMinutes(amount){
 function timeLabel(){const h=Math.floor(state.minutes/60)%24,m=Math.floor(state.minutes%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function zoneName(x=player.x,y=player.y){
   if(dungeonMode)return 'Cripta olvidada';
+  if(x>=72*TILE&&y<22*TILE)return 'Mirador del Alba';
+  if(x>=72*TILE&&y<42*TILE)return 'Bosque Oriental';
+  if(x>=72*TILE&&y>=42*TILE)return 'Costa de la Bruma';
   if(x<17*TILE&&y>24*TILE)return 'Lago del Sauce';
   if(x<17*TILE&&y<21*TILE)return 'Barrio del Roble';
   if(x>50*TILE&&y>23*TILE)return 'Mercado';
@@ -490,6 +503,7 @@ function useBuilding(id){
   if(id==='home'){openPanel('home');return;}if(id==='ruins'){enterDungeon();return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
   if(id==='market'){openPanel('shop');return;}if(id==='farm'){openPanel('farm');return;}if(id==='clinic'){openPanel('clinic');return;}
   if(id==='library'){openPanel('library');return;}if(id==='workshop'){openPanel('craft');return;}
+  if(id==='observatory'){openPanel('observatory');return;}if(id==='pier'){openPanel('pier');return;}
   if(id==='farm'){openPanel('farm');return;}
 }
 const jobs=[
@@ -560,7 +574,12 @@ function closePanel(){panelOverlay.classList.remove('open');panelType=null;curre
 function panelHTML(type){
   if(type==='character'){
     const affinities=npcDefs.map(n=>'<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(n.name)+' <small class="muted">· '+escapeHTML(n.role)+'</small></span><strong style="color:var(--gold)">♥ '+(state.affinity[n.id]||0)+'</strong></div>').join('');
-    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p></div><span class="tag">Habitante de Lunaria</span></div><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
+    const makeChoices=(slot,items,selected)=>items.map((item,i)=>{
+      const color=typeof item==='string'?item:item.color;
+      const name=typeof item==='string'?item:item.name;
+      return '<button class="appearance-chip '+(i===selected?'active':'')+'" data-action="appearance" data-slot="'+slot+'" data-value="'+i+'"><i style="background:'+color+'"></i>'+escapeHTML(name)+'</button>';
+    }).join('');
+    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p></div><span class="tag">Habitante de Lunaria</span></div><p class="muted">Cambia tu apariencia en cualquier momento. Verás los cambios directamente en el personaje del mapa.</p><section class="appearance-section"><h3>Tono de piel</h3><div class="appearance-grid">'+makeChoices('skin',skinTones.map((color,i)=>({name:skinNames[i],color})),state.profile.skin||0)+'</div></section><section class="appearance-section"><h3>Peinado y color</h3><div class="appearance-grid">'+makeChoices('hair',hairTones.map((color,i)=>({name:hairNames[i],color})),state.profile.hair||0)+'</div></section><section class="appearance-section"><h3>Ropa</h3><div class="appearance-grid">'+makeChoices('outfit',outfitStyles,state.profile.outfit||0)+'</div></section><section class="appearance-section"><h3>Accesorios</h3><div class="appearance-grid">'+makeChoices('accessory',accessoryStyles.map((item,i)=>({name:item.name,color:['#60796a','#a95e4e','#e6a9bb','#e3c06e','#4d5669','#eee0ac'][i]})),state.profile.accessory||0)+'</div></section><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
   }
   if(type==='inventory'){
     const keys=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);
@@ -586,8 +605,14 @@ function panelHTML(type){
     return '<p>Explora todas las salas, recoge tres piedras lunares y activa el sello para abrir la cámara secreta.</p><div class="item-card"><strong>Progreso del sello</strong><p>Piedras lunares: '+(state.inventory.moonstone||0)+' / 3</p><p>Guardián: '+(state.dungeonOpened['crypt-guardian']?'Derrotado':'Aún está en la cripta')+'</p><p>Cámara: '+(state.dungeonOpened['crypt-hidden-chest']?'Abierta':'Sellada')+'</p></div><div class="divider"></div><h3>Objetivos</h3>'+counts;
   }
   if(type==='map'){
-    const places=buildings.map(b=>'<div class="row-between" style="padding:7px 0;border-bottom:1px solid #344b3a"><span>'+escapeHTML(b.name)+'</span><button class="soft-btn small-btn" data-action="waypoint" data-building="'+b.id+'">Marcar</button></div>').join('');
-    return '<p>Lunaria es pequeña, pero guarda más rincones de los que parece. Muévete por el mapa; los puntos cercanos se pueden usar con <strong>E</strong>.</p><div class="item-card"><strong>Tu posición</strong><p>'+escapeHTML(zoneName())+' · Coordenadas '+Math.round(player.x/TILE)+', '+Math.round(player.y/TILE)+'</p></div><div class="divider"></div><h3>Lugares conocidos</h3>'+places;
+    const mapX=player.x/WORLD_W*100,mapY=player.y/WORLD_H*100;
+    const pins=buildings.map(b=>{
+      const x=(b.x+b.w/2)/WORLD_W*100,y=(b.y+b.h/2)/WORLD_H*100;
+      return '<button class="map-pin" title="'+escapeHTML(b.name)+'" aria-label="'+escapeHTML(b.name)+'" style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" data-action="waypoint" data-building="'+b.id+'">●</button>';
+    }).join('');
+    const places=buildings.map(b=>'<div class="row-between map-place"><span>'+escapeHTML(b.name)+'</span><button class="soft-btn small-btn" data-action="waypoint" data-building="'+b.id+'">Ir</button></div>').join('');
+    const mapSvg='<svg class="world-map-art" viewBox="0 0 440 320" role="img" aria-label="Plano de Lunaria"><rect width="440" height="320" rx="12" fill="#6b8d59"/><path d="M0 48 Q85 32 165 48 T330 43 T440 56 M0 274 Q100 256 180 270 T360 265 T440 276" fill="none" stroke="#789b64" stroke-width="22"/><path d="M0 112 H440 M170 0 V320 M375 16 V222 M375 74 H440 M375 188 H440" fill="none" stroke="#b69a70" stroke-width="12" stroke-linecap="round"/><path d="M48 160 Q52 138 92 144 L112 180 L94 218 L55 209 Z M386 222 Q402 211 426 226 L438 277 L408 295 L380 274 Z" fill="#397a86" stroke="#bca477" stroke-width="5"/><path d="M400 220 L400 300 M392 236 L408 236 M392 252 L408 252 M392 268 L408 268" stroke="#8d6642" stroke-width="5"/><path d="M375 74 L412 74" stroke="#d8bd89" stroke-width="4"/><g fill="#355d3e"><circle cx="364" cy="30" r="13"/><circle cx="388" cy="42" r="12"/><circle cx="352" cy="60" r="10"/><circle cx="420" cy="48" r="11"/><circle cx="350" cy="150" r="12"/><circle cx="418" cy="160" r="12"/><circle cx="345" cy="190" r="11"/></g><g font-size="10" font-family="monospace" font-weight="bold" fill="#f4e9cb"><text x="12" y="22">BARRIO DEL ROBLE</text><text x="195" y="22">CENTRO</text><text x="330" y="12">MIRADOR</text><text x="300" y="308">COSTA DE LA BRUMA</text><text x="205" y="304">CAMINO DEL BOSQUE</text></g></svg>';
+    return '<p>Mapa ampliado de Lunaria · 88 × 64 casillas. Pulsa un marcador o «Ir» para desplazarte a un lugar.</p><div class="item-card"><div class="row-between"><strong>'+escapeHTML(zoneName())+'</strong><span class="tag">'+Math.round(mapX)+'%, '+Math.round(mapY)+'%</span></div><p>Coordenadas '+Math.round(player.x/TILE)+', '+Math.round(player.y/TILE)+' · Las zonas nuevas están al este.</p></div><div class="world-map">'+mapSvg+'<div class="world-map-pins">'+pins+'<span class="map-player" title="Tu posición" style="left:'+mapX.toFixed(2)+'%;top:'+mapY.toFixed(2)+'%">◆</span></div></div><div class="map-legend"><span><i class="legend-player"></i> Tú</span><span><i class="legend-place"></i> Lugar</span><span><i class="legend-water"></i> Agua</span></div><div class="divider"></div><h3>Lugares conocidos</h3>'+places;
   }
   if(type==='jobs'){
     return '<p>Los turnos requieren atención y energía. Para cobrar tendrás que completar cuatro pedidos: equivocarte no te penaliza demasiado, pero sí reduce la paga.</p><div class="panel-grid">'+jobs.map(j=>'<article class="item-card"><span class="tag">'+escapeHTML(j.place)+'</span><strong style="margin-top:7px">'+escapeHTML(j.name)+'</strong><p>'+escapeHTML(j.desc)+'</p><div class="row-between"><span class="price">'+j.pay+' ¢ base</span><button class="primary-btn small-btn" data-action="start-shift" data-job="'+j.id+'">Empezar turno</button></div></article>').join('')+'</div><div class="divider"></div><p class="muted">Energía actual: '+Math.round(state.energy)+'%. Entre turnos hay un pequeño descanso obligatorio.</p>';
@@ -604,6 +629,12 @@ function panelHTML(type){
   }
   if(type==='library'){
     return '<h3>Un rato de lectura</h3><p>La biblioteca es un lugar tranquilo. Leer te ayuda a ordenar las ideas y recuperar el ánimo.</p><div class="item-card"><strong>Leer durante una hora</strong><p>Cuesta un poco de energía, pero conseguirás experiencia y mejorarás el ánimo.</p><button class="primary-btn" data-action="read">Leer un libro</button></div>';
+  }
+  if(type==='observatory'){
+    return '<h3>Observatorio del Alba</h3><p>Desde esta colina se ve todo Lunaria: el tejado de la cafetería, los caminos del bosque y el reflejo de la costa.</p><p class="muted">El sendero oriental continúa hacia la Costa de la Bruma.</p><button class="primary-btn small-btn" data-action="panel" data-panel="map">Consultar mapa</button>';
+  }
+  if(type==='pier'){
+    return '<h3>Muelle de la Bruma</h3><p>La madera cruje sobre el agua. Al amanecer, la costa se llena de pequeñas luces y el bosque queda a tu espalda.</p><p class="muted">Has llegado al extremo oriental del mapa.</p><button class="primary-btn small-btn" data-action="panel" data-panel="map">Consultar mapa</button>';
   }
   if(type==='craft'){
     const recipes=[
@@ -638,6 +669,13 @@ function cancelWork(){currentJob=null;workRound=0;openPanel('jobs');showToast('H
 function handleAction(action,el){
   const item=el.dataset.item,npc=el.dataset.npc,quest=el.dataset.quest,job=el.dataset.job;
   if(action==='panel')openPanel(el.dataset.panel);
+  else if(action==='appearance'){
+    const slot=el.dataset.slot,value=Number(el.dataset.value);
+    const limits={skin:skinTones.length,hair:hairTones.length,outfit:outfitStyles.length,accessory:accessoryStyles.length};
+    if(Object.prototype.hasOwnProperty.call(limits,slot)&&Number.isInteger(value)&&value>=0&&value<limits[slot]){
+      state.profile[slot]=value;save();soundEffect('tap');openPanel('character');
+    }
+  }
   else if(action==='close')closePanel();
   else if(action==='talk')talkToNpc(npc);
   else if(action==='gift')giftNpc(npc,item);
@@ -680,7 +718,7 @@ function handleAction(action,el){
   else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};closePanel();document.getElementById('start-screen').classList.add('open');document.getElementById('nickname').value='Aventurero';}}
   else if(action==='waypoint'){
     const b=buildings.find(x=>x.id===el.dataset.building);
-    if(b){player.x=b.x+b.w/2;player.y=b.y+b.h+30;player.dir='up';showToast('Te has desplazado cerca de '+b.name+'.');closePanel();save();}
+    if(b){player.x=clamp(b.x+b.w/2,12,WORLD_W-12);player.y=clamp(b.y+b.h+30,12,WORLD_H-12);player.dir='up';showToast('Te has desplazado cerca de '+b.name+'.');closePanel();save();}
   }
 }
 document.addEventListener('click',e=>{
@@ -690,9 +728,10 @@ document.addEventListener('click',e=>{
 document.getElementById('start-form').addEventListener('submit',e=>{
   e.preventDefault();state.profile.name=(document.getElementById('nickname').value.trim()||'Aventurero').slice(0,16);
   state.profile.skin=Number(document.getElementById('skin-choice').value)||0;state.profile.hair=Number(document.getElementById('hair-choice').value)||0;
+  state.profile.outfit=Number(document.getElementById('outfit-choice').value)||0;state.profile.accessory=Number(document.getElementById('accessory-choice').value)||0;
   state.started=true;gameStarted=true;document.getElementById('start-screen').classList.remove('open');soundEffect('welcome');if(state.settings.music)syncMusic();showToast('¡Bienvenido a Lunaria, '+state.profile.name+'!');save();renderUI();
 });
-if(state.started){document.getElementById('start-screen').classList.remove('open');document.getElementById('nickname').value=state.profile.name;document.getElementById('skin-choice').value=String(state.profile.skin);document.getElementById('hair-choice').value=String(state.profile.hair);}
+if(state.started){document.getElementById('start-screen').classList.remove('open');document.getElementById('nickname').value=state.profile.name;document.getElementById('skin-choice').value=String(state.profile.skin);document.getElementById('hair-choice').value=String(state.profile.hair);document.getElementById('outfit-choice').value=String(state.profile.outfit||0);document.getElementById('accessory-choice').value=String(state.profile.accessory||0);}
 function resizeCanvas(){
   const rect=canvas.getBoundingClientRect(),quality=GRAPHICS[state.settings.quality]||GRAPHICS.medium;
   const dpr=Math.max(.5,Math.min(window.devicePixelRatio||1,quality.maxDpr)*quality.scale);
@@ -703,11 +742,15 @@ function resizeCanvas(){
 window.addEventListener('resize',resizeCanvas);resizeCanvas();
 function hash(x,y){let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177;return(n^(n>>>16))>>>0;}
 function isRoad(tx,ty){
-  return (ty>=22&&ty<=24&&tx>=1&&tx<=70)||(tx>=34&&tx<=36&&ty>=2&&ty<=47)||
+  return (ty>=22&&ty<=24&&tx>=1&&tx<=86)||(tx>=34&&tx<=36&&ty>=2&&ty<=59)||
     (ty>=14&&ty<=16&&tx>=12&&tx<=25)||(ty>=33&&ty<=35&&tx>=12&&tx<=26)||
-    (ty>=17&&ty<=23&&tx>=45&&tx<=56)||(ty>=28&&ty<=34&&tx>=48&&tx<=55);
+    (ty>=17&&ty<=23&&tx>=45&&tx<=56)||(ty>=28&&ty<=34&&tx>=48&&tx<=55)||
+    (tx>=74&&tx<=76&&ty>=4&&ty<=42)||(ty>=14&&ty<=16&&tx>=74&&tx<=86)||
+    (ty>=36&&ty<=38&&tx>=74&&tx<=86);
 }
-function isWater(tx,ty){return tx>=10&&tx<=15&&ty>=31&&ty<=36;}
+function isWater(tx,ty){
+  return (tx>=10&&tx<=15&&ty>=31&&ty<=36)||(tx>=78&&tx<=85&&ty>=45&&ty<=54);
+}
 function drawGround(tx,ty,x,y){
   const h=hash(tx,ty),road=isRoad(tx,ty),water=isWater(tx,ty);
   if(water){
@@ -1040,7 +1083,7 @@ function drawDungeonWorld(){
       ctx.fillStyle='#bb675e';ctx.fillRect(barX+1,barY+1,18*Math.max(0,hp/t.hp),2);
     }
   });
-  const sorted={...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,shirt:'#89aa70',player:true};
+  const sorted={...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory,player:true};
   drawCharacter(sorted);
   ctx.fillStyle='rgba(10,13,18,.82)';ctx.fillRect(6*TILE,14,12*TILE,18);
   ctx.fillStyle='#d9d7c9';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA OLVIDADA',12*TILE,26);
@@ -1051,17 +1094,41 @@ function drawDungeonWorld(){
   ctx.restore();
   ctx.strokeStyle='#6c7782';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);
 }
+function drawEasternLandmarks(){
+  ctx.fillStyle='#bca477';ctx.fillRect(75*TILE,42*TILE,12*TILE,4*TILE);
+  ctx.fillStyle='#d3bf8d';
+  for(let i=0;i<18;i++){
+    const x=(75+(i*7)%12)*TILE+((i*13)%9),y=(42+(i*5)%4)*TILE+((i*11)%9);
+    ctx.fillRect(x,y,2,2);
+  }
+  ctx.fillStyle='#75543a';ctx.fillRect(80*TILE,41*TILE,3*TILE,8*TILE);
+  ctx.fillStyle='#b18454';ctx.fillRect(80*TILE+2,41*TILE,3*TILE,8*TILE);
+  for(let y=41*TILE;y<49*TILE;y+=8){
+    ctx.fillStyle='#4b382a';ctx.fillRect(80*TILE,y,3*TILE,2);
+  }
+  for(let x=80*TILE;x<83*TILE;x+=TILE){
+    ctx.fillStyle='#523d2d';ctx.fillRect(x,41*TILE,3,8*TILE);
+    ctx.fillRect(x,48*TILE,3,8);
+  }
+  drawFence(77*TILE,25*TILE,8*TILE);drawFence(77*TILE,30*TILE,8*TILE);
+  [[78,27,0],[80,28,1],[82,27,2],[84,28,3]].forEach(t=>drawTree(t[0],t[1],t[2]));
+  drawKenney(83,76*TILE,24*TILE,16,16);
+  drawKenney(95,85*TILE,23*TILE,16,16);
+  drawKenney(15,75*TILE,9*TILE,24,32);
+  drawKenney(83,84*TILE,39*TILE,16,16);
+}
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
   camera.x=clamp(player.x-vw/2,0,WORLD_W-vw);camera.y=clamp(player.y-vh/2,0,WORLD_H-vh);
   ctx.fillStyle='#6d8d56';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-Math.floor(camera.x),-Math.floor(camera.y));
-  const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(71,Math.ceil((camera.x+vw)/TILE)+1);
-  const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(49,Math.ceil((camera.y+vh)/TILE)+1);
+  const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(87,Math.ceil((camera.x+vw)/TILE)+1);
+  const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(63,Math.ceil((camera.y+vh)/TILE)+1);
   for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
   drawPond();
   drawCommunityGarden();
   drawFarmYard();
+  drawEasternLandmarks();
   drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
   drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
   drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
@@ -1078,27 +1145,81 @@ function drawWorld(){
     else if(['carrot','tomato','corn','pumpkin'].includes(n.type))drawFarmCrop(n);
     else if(n.type==='egg')drawFarmKenney(125,n.x-8,n.y-8,16,16);
   });
-  const sorted=[...npcDefs.map(n=>({...n,...npcAt(n),player:false})),{...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,shirt:'#89aa70',player:true}].sort((a,b)=>a.y-b.y);
+  const sorted=[...npcDefs.map(n=>({...n,...npcAt(n),player:false})),{...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory,player:true}].sort((a,b)=>a.y-b.y);
   sorted.forEach(c=>drawCharacter(c));drawClockShade(vw,vh);ctx.restore();drawMapBorder(vw,vh);
 }
-const skinTones=['#f2c99d','#d5a477','#b87853','#80513d'];
-const hairTones=['#68442f','#282b2b','#d3ae65','#9b553f'];
+const skinTones=[
+  '#f5d8b5','#edc39b','#dda77d','#c88e69',
+  '#a96f4d','#875738','#65402f','#49302a'
+];
+const skinNames=['Marfil','Melocotón','Miel','Oliva','Cobre','Canela','Ébano','Caoba'];
+const hairTones=['#68442f','#282b2b','#d3ae65','#9b553f','#c8c3b5','#527d8b','#bd6c83','#6b8050'];
+const hairNames=['Castaño corto','Negro','Rubio largo','Pelirrojo','Plateado','Azul noche','Rosa','Verde bosque'];
+const outfitStyles=[
+  {name:'Aventurero',color:'#89aa70',trim:'#d6c28a'},
+  {name:'Carmesí',color:'#9d4e50',trim:'#e2b18e'},
+  {name:'Explorador',color:'#486e8b',trim:'#d1bd82'},
+  {name:'Hechicero',color:'#76639a',trim:'#d8c4ee'},
+  {name:'Marinero',color:'#4b8790',trim:'#e6d5a6'},
+  {name:'Campesino',color:'#b47b45',trim:'#eed1a0'},
+  {name:'Noche',color:'#343d55',trim:'#91a6c2'},
+  {name:'Primavera',color:'#a5a85b',trim:'#e8dfa0'},
+  {name:'Rosa viejo',color:'#b87591',trim:'#f0cfda'},
+  {name:'Viajero',color:'#7d6952',trim:'#d5c4a0'}
+];
+const accessoryStyles=[
+  {name:'Sin accesorio',type:'none'},
+  {name:'Gorro',type:'cap'},
+  {name:'Flor',type:'flower'},
+  {name:'Corona',type:'crown'},
+  {name:'Capucha',type:'hood'},
+  {name:'Diadema',type:'band'}
+];
 function drawCharacter(c){
-  const x=Math.round(c.x),y=Math.round(c.y),skin=skinTones[c.skin||0],hair=hairTones[c.hair||0],shirt=c.shirt||'#89aa70';
+  const x=Math.round(c.x),y=Math.round(c.y),skin=skinTones[clamp(Number(c.skin)||0,0,skinTones.length-1)];
+  const hairIndex=clamp(Number(c.hair)||0,0,hairTones.length-1),hair=hairTones[hairIndex];
+  const outfit=outfitStyles[clamp(Number(c.outfit??(c.player?state.profile.outfit:0))||0,0,outfitStyles.length-1)];
+  const shirt=c.player?outfit.color:(c.shirt||'#89aa70');
+  const trim=c.player?outfit.trim:'#e1d1ad';
+  const accessory=accessoryStyles[clamp(Number(c.accessory??(c.player?state.profile.accessory:0))||0,0,accessoryStyles.length-1)];
   const step=c.player&&c.moving?Math.floor(c.walk*9)%2:0,bob=c.player&&c.moving?step:0;
   if(c.id==='vera'&&!c.player&&drawFarmKenney(108,x-8,y-19,16,24)){
-    ctx.font='bold 8px monospace';ctx.textAlign='center';const name=c.name;
+    ctx.font='bold 8px monospace';ctx.textAlign='center';
     ctx.fillStyle='rgba(15,27,19,.88)';ctx.fillRect(x-22,y-34,44,11);
-    ctx.fillStyle='#f0e6c9';ctx.fillText(name,x,y-26);return;
+    ctx.fillStyle='#f0e6c9';ctx.fillText(c.name,x,y-26);return;
   }
-  ctx.fillStyle='rgba(23,37,25,.42)';ctx.fillRect(x-7,y+8,15,5);
-  ctx.fillStyle='#30382e';ctx.fillRect(x-5,y-1+bob,10,10);ctx.fillStyle=shirt;ctx.fillRect(x-6,y-7+bob,12,9);
-  ctx.fillStyle='#26322a';ctx.fillRect(x-5+(step?2:0),y+5,4,6);ctx.fillRect(x+1-(step?2:0),y+5,4,6);
-  ctx.fillStyle='#e1d1ad';ctx.fillRect(x-5+(step?2:0),y+10,5,2);ctx.fillRect(x+1-(step?2:0),y+10,5,2);
-  ctx.fillStyle=skin;ctx.fillRect(x-5,y-18+bob,10,11);ctx.fillStyle=hair;ctx.fillRect(x-6,y-20+bob,12,5);ctx.fillRect(x-6,y-16+bob,3,5);
+  ctx.fillStyle='rgba(23,37,25,.42)';ctx.fillRect(x-8,y+8,16,5);
+  ctx.fillStyle='#354032';ctx.fillRect(x-6+(step?2:0),y+4,5,7);ctx.fillRect(x+1-(step?2:0),y+4,5,7);
+  ctx.fillStyle='#d9c7a3';ctx.fillRect(x-6+(step?2:0),y+10,5,2);ctx.fillRect(x+1-(step?2:0),y+10,5,2);
+  ctx.fillStyle='#e4cfaa';ctx.fillRect(x-6,y-8+bob,12,13);
+  ctx.fillStyle=shirt;ctx.fillRect(x-7,y-8+bob,14,11);
+  ctx.fillStyle=trim;ctx.fillRect(x-6,y-5+bob,12,2);ctx.fillRect(x-2,y-8+bob,4,3);
+  ctx.fillStyle='#46382e';ctx.fillRect(x-6,y+1+bob,12,2);ctx.fillStyle='#d0ae70';ctx.fillRect(x-1,y+1+bob,2,2);
+  if([2,3,4,5].includes(hairIndex)){
+    ctx.fillStyle=hair;
+    if(hairIndex===2||hairIndex===4){ctx.fillRect(x-7,y-19+bob,3,14);ctx.fillRect(x+4,y-17+bob,3,12);}
+    if(hairIndex===3){ctx.fillRect(x+5,y-17+bob,4,9);ctx.fillRect(x+6,y-11+bob,3,5);}
+    if(hairIndex===5){ctx.fillRect(x-7,y-15+bob,3,15);ctx.fillRect(x-8,y-2+bob,4,5);}
+  }
+  ctx.fillStyle=skin;ctx.fillRect(x-5,y-18+bob,10,11);ctx.fillRect(x-3,y-9+bob,6,3);
+  ctx.fillStyle=hair;
+  if(hairIndex===0){ctx.fillRect(x-6,y-21+bob,12,5);ctx.fillRect(x-6,y-17+bob,3,5);}
+  else if(hairIndex===1){ctx.fillRect(x-6,y-21+bob,12,6);ctx.fillRect(x-6,y-16+bob,2,3);ctx.fillRect(x+4,y-16+bob,2,3);}
+  else if(hairIndex===2){ctx.fillRect(x-6,y-21+bob,12,4);ctx.fillRect(x-5,y-18+bob,8,3);}
+  else if(hairIndex===3){ctx.fillRect(x-6,y-21+bob,12,4);ctx.fillRect(x-6,y-18+bob,5,3);}
+  else if(hairIndex===4){ctx.fillRect(x-7,y-21+bob,14,5);ctx.fillRect(x-7,y-16+bob,3,5);ctx.fillRect(x+4,y-16+bob,3,5);}
+  else if(hairIndex===5){ctx.fillRect(x-6,y-22+bob,12,4);ctx.fillRect(x-6,y-18+bob,3,4);}
+  else if(hairIndex===6){ctx.fillRect(x-7,y-20+bob,4,4);ctx.fillRect(x-4,y-22+bob,5,4);ctx.fillRect(x+1,y-21+bob,5,4);ctx.fillRect(x+4,y-17+bob,3,4);}
+  else{ctx.fillRect(x-6,y-22+bob,12,4);ctx.fillRect(x-2,y-18+bob,7,3);}
   if(c.dir!=='up'||!c.player){ctx.fillStyle='#302b27';ctx.fillRect(x-3,y-13+bob,2,2);ctx.fillRect(x+2,y-13+bob,2,2);}
-  if(c.player){ctx.fillStyle='#e8d59f';ctx.fillRect(x-6,y-22+bob,12,2);}
-  if(c.name){const label=c.name.length>12?c.name.slice(0,11)+'…':c.name;ctx.font='bold 8px monospace';ctx.textAlign='center';const w=ctx.measureText(label).width+8;ctx.fillStyle='rgba(15,27,19,.88)';ctx.fillRect(x-w/2,y-34,w,11);ctx.fillStyle=c.player?'#d8ebbd':'#f0e6c9';ctx.fillText(label,x,y-26);}
+  if(c.player&&accessory.type!=='none'){
+    if(accessory.type==='cap'){ctx.fillStyle='#a95e4e';ctx.fillRect(x-7,y-23+bob,14,4);ctx.fillRect(x-5,y-25+bob,10,3);}
+    else if(accessory.type==='flower'){ctx.fillStyle='#e6a9bb';ctx.fillRect(x+5,y-22+bob,3,3);ctx.fillStyle='#f1d78c';ctx.fillRect(x+6,y-21+bob,1,1);}
+    else if(accessory.type==='crown'){ctx.fillStyle='#e3c06e';ctx.fillRect(x-5,y-24+bob,10,3);ctx.fillRect(x-5,y-26+bob,2,3);ctx.fillRect(x-1,y-27+bob,2,4);ctx.fillRect(x+3,y-26+bob,2,3);}
+    else if(accessory.type==='hood'){ctx.fillStyle='#4d5669';ctx.fillRect(x-7,y-23+bob,14,5);ctx.fillRect(x-7,y-18+bob,3,5);ctx.fillRect(x+4,y-18+bob,3,5);}
+    else if(accessory.type==='band'){ctx.fillStyle='#eee0ac';ctx.fillRect(x-6,y-18+bob,12,2);}
+  }else if(c.player&&c.name){ctx.fillStyle='#e8d59f';ctx.fillRect(x-6,y-23+bob,12,2);}
+  if(c.name){const label=c.name.length>12?c.name.slice(0,11)+'…':c.name;ctx.font='bold 8px monospace';ctx.textAlign='center';const w=ctx.measureText(label).width+8;ctx.fillStyle='rgba(15,27,19,.88)';ctx.fillRect(x-w/2,y-36,w,11);ctx.fillStyle=c.player?'#d8ebbd':'#f0e6c9';ctx.fillText(label,x,y-28);}
 }
 function renderUI(){
   document.getElementById('hud-coins').textContent=fmt(state.coins);document.getElementById('hud-level').textContent=state.level+' · '+fmt(state.xp)+' XP';
