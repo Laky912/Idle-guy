@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const scriptStart = html.indexOf("<script>");
 const scriptEnd = html.indexOf("</script>", scriptStart);
+const js = scriptStart >= 0 && scriptEnd > scriptStart
+  ? html.slice(scriptStart + "<script>".length, scriptEnd)
+  : "";
 
 function assert(condition, message) {
   if (!condition) {
@@ -13,27 +16,36 @@ function assert(condition, message) {
   }
 }
 
-assert(html.startsWith("<!doctype html>"), "index.html is a standalone HTML document");
-assert(html.includes('<html lang="es">'), "the page declares Spanish language");
-assert(html.includes('name="viewport"'), "the page has a responsive viewport");
-assert(html.includes('id="setup-modal"'), "new-player setup is present");
-assert(html.includes('id="page-content"'), "the game interface root is present");
+assert(html.startsWith("<!doctype html>"), "the game is a standalone HTML document");
+assert(html.includes('<html lang="es">'), "the game declares Spanish");
+assert(html.includes('name="viewport"'), "the game has a responsive viewport");
+assert(html.includes('id="scene"'), "the main game world is a canvas");
+assert(html.includes('class="bottom"'), "the game has an in-game bottom navigation dock");
+assert(html.includes('id="panel-backdrop"'), "game menus open as in-game panels");
+assert(html.includes('id="start-screen"'), "a new-game start screen is present");
+assert(html.includes('data-start="street"') && html.includes('data-start="parents"'), "the player can choose a starting situation");
 assert(scriptStart >= 0 && scriptEnd > scriptStart, "the game has an inline JavaScript entry point");
 
-const js = scriptStart >= 0 && scriptEnd > scriptStart
-  ? html.slice(scriptStart + "<script>".length, scriptEnd)
-  : "";
-
-assert(js.includes('localStorage.setItem(SAVE_KEY'), "save data is persisted locally");
+assert(js.includes('localStorage.setItem(SAVE_KEY'), "game saves persist locally");
 assert(js.includes('localStorage.getItem(SAVE_KEY)'), "saved games are restored");
-assert(js.includes('OFFLINE_CAP_SECONDS = 12 * 60 * 60'), "offline progression is capped at 12 hours");
-assert(js.includes('game.stats.hunger=clamp(game.stats.hunger+1.08*hours)'), "hunger increases as game time passes");
-assert(js.includes('s.hunger=clamp(s.hunger-43)'), "eating reduces hunger");
-assert(js.includes('s.hunger=clamp(s.hunger+11)'), "a side job increases hunger");
-assert(js.includes('s.hunger=clamp(s.hunger+17)'), "a work shift increases hunger");
-assert(js.includes('game.stats.health=clamp(game.stats.health-.58*hours)'), "very high hunger can affect health");
-assert(js.includes('game.appearance==="olive"?"#b87e58"'), "appearance selection changes the room character");
-assert(html.includes('data-tab="career"') && html.includes('data-tab="social"'), "career and social sections are linked");
+assert(js.includes('const OFFLINE_LIMIT=4*60*60'), "offline progress is capped");
+assert(js.includes('function advance(minutes'), "the game has a time simulation");
+assert(js.includes('function nextDay()'), "calendar days and daily income are simulated");
+assert(js.includes('state.stats.hunger=clamp(state.stats.hunger+.045*step)'), "hunger increases over time");
+assert(js.includes('s.hunger=clamp(s.hunger-34)'), "buying food reduces hunger");
+assert(js.includes('case "scrap"'), "the player can earn starter money");
+assert(js.includes('case "workshift"'), "the player can actively work a shift");
+assert(js.includes('function applyJob(id)'), "the player can apply for jobs");
+assert(js.includes('case "enroll"') && js.includes('case "study"'), "university and studying are implemented");
+assert(js.includes('case "dorm"'), "the player can rent a room");
+assert(js.includes('case "friend"') && js.includes('case "date"'), "friendship and dating are implemented");
+assert(js.includes('case "clinic"'), "health treatment is implemented");
+assert(js.includes('case "bowling"') && js.includes('case "concert"'), "leisure activities are implemented");
+assert(js.includes('function drawWorld()') && js.includes('function drawPlayer('), "the cartoon world and player are drawn on canvas");
+assert(js.includes('requestAnimationFrame(gameLoop)'), "the game has a live animation loop");
+assert(js.includes('function travel(where)'), "the player can travel between locations");
+assert(js.includes('function openPanel(id)'), "in-game menus are interactive");
+assert(js.includes('function randomEvent()'), "random life events are implemented");
 
 if (process.exitCode) {
   console.error("Static game checks failed.");
