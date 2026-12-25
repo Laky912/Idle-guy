@@ -47,6 +47,7 @@ assert(js.includes("[72,4,0]") && !js.includes("[73,4,0]") && !js.includes("[84,
 assert(js.includes("id:'observatory'") && js.includes("id:'pier'"), "the expanded map has a new observatory and pier");
 assert(js.includes('class="world-map"') && js.includes('class="map-pin"') && js.includes('class="map-player"'), "the map panel renders the world, destinations and live player marker");
 assert(js.includes("skinTones=[") && js.includes("hairTones=[") && js.includes("outfitStyles=[") && js.includes("accessoryStyles=["), "the character has expanded skin hair outfit and accessory palettes");
+assert(js.includes("c.dir==='left'") && js.includes("c.dir==='right'") && js.includes("c.dir==='up'"), "the avatar face and hair react to facing direction");
 assert(js.includes('data-action="appearance"') && js.includes("state.profile[slot]=value"), "appearance choices apply instantly and persist");
 assert(html.includes('id="outfit-choice"') && html.includes('id="accessory-choice"'), "character creation can select clothes and accessories");
 
