@@ -112,6 +112,7 @@
   </section>
 </div>
 <script src="assets/mmo/kenney-data.js"></script>
+<script src="assets/mmo/kenney-farm-data.js"></script>
 <script>
 'use strict';
 const canvas=document.getElementById('world');
@@ -135,6 +136,15 @@ function drawKenney(id,x,y,width=TILE,height=TILE){
   ctx.drawImage(sprite,Math.round(x),Math.round(y),width,height);
   return true;
 }
+const farmImages=Object.create(null);
+for(const [id,source] of Object.entries(window.LUNARIA_FARM||{})){
+  const sprite=new Image();sprite.src=source;farmImages[id]=sprite;
+}
+function drawFarmKenney(id,x,y,width=TILE,height=TILE){
+  const key=String(id).padStart(4,'0'),sprite=farmImages[key];
+  if(!sprite||!sprite.complete||!sprite.naturalWidth)return false;
+  ctx.drawImage(sprite,Math.round(x),Math.round(y),width,height);return true;
+}
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=72*TILE,WORLD_H=50*TILE;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -153,14 +163,19 @@ const itemDefs={
   cloth:{name:'Tela suave',desc:'Un retal para fabricar accesorios.',price:18,gift:0},
   cookie:{name:'Galleta casera',desc:'Un dulce para compartir.',price:15,food:13,mood:5,gift:9},
   soup:{name:'Sopa caliente',desc:'Recupera hambre y energía.',price:22,food:36,energy:10,gift:3},
-  charm:{name:'Amuleto de Lunaria',desc:'Un pequeño recuerdo del pueblo.',price:30,gift:12}
+  charm:{name:'Amuleto de Lunaria',desc:'Un pequeño recuerdo del pueblo.',price:30,gift:12},
+  carrot:{name:'Zanahoria',desc:'Una zanahoria recién recogida de la huerta.',price:8,food:12,gift:4},
+  tomato:{name:'Tomate',desc:'Un tomate rojo y maduro. Ideal para cocinar.',price:10,food:15,gift:5},
+  corn:{name:'Maíz dulce',desc:'Una mazorca tierna de la granja.',price:12,food:18,gift:5},
+  pumpkin:{name:'Calabaza',desc:'Una calabaza de temporada, perfecta para sopas.',price:16,food:22,gift:7}
 };
 const questDefs=[
   {id:'welcome',title:'Un nuevo comienzo',npc:'mia',desc:'Acércate a la cafetería y conoce a Mía.',goal:'talk',need:1,reward:25,xp:20},
   {id:'berries',title:'Un desayuno silvestre',npc:'mia',desc:'Recoge tres bayas para preparar una tarta.',goal:'berry',need:3,reward:55,xp:35},
   {id:'repairs',title:'Manos a la obra',npc:'teo',desc:'Reúne cuatro piedras para el taller.',goal:'stone',need:4,reward:65,xp:42},
   {id:'river',title:'Del lago a la mesa',npc:'kai',desc:'Consigue dos peces en la orilla.',goal:'fish',need:2,reward:80,xp:50},
-  {id:'firstshift',title:'Un turno honrado',npc:'leo',desc:'Completa un turno de trabajo.',goal:'work',need:1,reward:70,xp:55}
+  {id:'firstshift',title:'Un turno honrado',npc:'leo',desc:'Completa un turno de trabajo.',goal:'work',need:1,reward:70,xp:55},
+  {id:'harvest',title:'La primera cosecha',npc:'vera',desc:'Recoge tres zanahorias para la huerta.',goal:'carrot',need:3,reward:75,xp:60}
 ];
 const npcDefs=[
   {id:'mia',name:'Mía',role:'Barista',x:25*TILE+48,y:13*TILE+8,skin:1,hair:2,shirt:'#d78d72',likes:'flower',line:'¡Hola! La cafetería huele a canela desde primera hora. ¿Te apetece ayudarme con algo?'},
@@ -169,7 +184,8 @@ const npcDefs=[
   {id:'iris',name:'Iris',role:'Librera',x:27*TILE+44,y:38*TILE+28,skin:3,hair:0,shirt:'#9b82bd',likes:'tea',line:'Los libros guardan recuerdos de gente que quizá nunca lleguemos a conocer.'},
   {id:'alba',name:'Alba',role:'Enfermera',x:11*TILE+50,y:29*TILE+8,skin:1,hair:1,shirt:'#8cb9a5',likes:'soup',line:'No olvides descansar y comer. Hasta los aventureros necesitan cuidarse.'},
   {id:'kai',name:'Kai',role:'Pescador',x:14*TILE+25,y:37*TILE+8,skin:2,hair:1,shirt:'#6c9da8',likes:'cookie',line:'El lago está tranquilo. Cuando el agua brilla así, suele haber peces cerca.'},
-  {id:'leo',name:'Leo',role:'Encargado del pueblo',x:43*TILE+30,y:15*TILE+6,skin:0,hair:0,shirt:'#b39a61',likes:'charm',line:'Bienvenido. En Lunaria siempre necesitamos manos dispuestas a echar una mano.'}
+  {id:'leo',name:'Leo',role:'Encargado del pueblo',x:43*TILE+30,y:15*TILE+6,skin:0,hair:0,shirt:'#b39a61',likes:'charm',line:'Bienvenido. En Lunaria siempre necesitamos manos dispuestas a echar una mano.'},
+  {id:'vera',name:'Vera',role:'Agricultora',x:60*TILE+8,y:36*TILE+10,skin:1,hair:3,shirt:'#86a958',likes:'carrot',line:'¡Hola! Soy Vera. Cuido la huerta del pueblo. Las plantas crecen mejor cuando alguien se ocupa de ellas cada día.'}
 ];
 const buildings=[
   {id:'home',name:'Tu casa',x:7*TILE,y:7*TILE,w:6*TILE,h:5*TILE,kind:'home',roof:'#865e46'},
@@ -177,13 +193,14 @@ const buildings=[
   {id:'hall',name:'Ayuntamiento',x:42*TILE,y:7*TILE,w:7*TILE,h:5*TILE,kind:'hall',roof:'#798956'},
   {id:'clinic',name:'Clínica del Roble',x:7*TILE,y:25*TILE,w:7*TILE,h:5*TILE,kind:'clinic',roof:'#8a9e88'},
   {id:'market',name:'Tienda de Iris',x:52*TILE,y:25*TILE,w:6*TILE,h:5*TILE,kind:'market',roof:'#b48551'},
+  {id:'farm',name:'Huerta de Lunaria',x:59*TILE,y:30*TILE,w:6*TILE,h:5*TILE,kind:'farm',roof:'#82904e'},
   {id:'library',name:'Biblioteca',x:24*TILE,y:33*TILE,w:7*TILE,h:5*TILE,kind:'library',roof:'#726e91'},
   {id:'workshop',name:'Taller de Teo',x:43*TILE,y:38*TILE,w:7*TILE,h:5*TILE,kind:'workshop',roof:'#8d6948'}
 ];
 const trees=[
   [3,5,0],[16,4,1],[20,6,2],[34,5,0],[37,7,1],[53,5,2],[60,8,0],[66,6,1],
   [3,15,2],[17,14,0],[21,16,1],[36,15,2],[51,15,0],[58,16,1],[67,17,2],
-  [3,35,0],[5,40,1],[17,30,2],[19,36,0],[33,42,1],[37,38,2],[54,35,0],[60,39,1],[67,34,2],
+  [3,35,0],[5,40,1],[17,30,2],[19,36,0],[33,42,1],[37,38,2],[67,34,2],
   [4,46,1],[10,44,0],[17,45,2],[31,46,1],[37,46,0],[54,46,2],[64,45,1],[69,43,0],
   [1,2,3],[8,3,4],[14,2,5],[22,3,3],[29,2,4],[40,2,5],[50,3,3],[57,2,4],[64,3,5],[70,5,3],
   [1,9,4],[2,20,5],[4,27,3],[2,32,4],[5,35,5],[1,43,3],
@@ -201,6 +218,13 @@ const nodes=[
   {id:'flower-b',x:10*TILE+8,y:17*TILE+8,type:'flower',label:'Flores del jardín',cooldown:120},
   {id:'flower-c',x:13*TILE+8,y:19*TILE+8,type:'flower',label:'Flores del jardín',cooldown:120},
   {id:'flower-d',x:11*TILE+8,y:20*TILE+8,type:'flower',label:'Flores silvestres',cooldown:140},
+  {id:'carrot-1',x:56*TILE+8,y:38*TILE+8,type:'carrot',label:'Zanahorias maduras',cooldown:240},
+  {id:'carrot-2',x:56*TILE+8,y:41*TILE+8,type:'carrot',label:'Zanahorias maduras',cooldown:240},
+  {id:'tomato-1',x:59*TILE+8,y:38*TILE+8,type:'tomato',label:'Tomates maduros',cooldown:260},
+  {id:'tomato-2',x:59*TILE+8,y:41*TILE+8,type:'tomato',label:'Tomates maduros',cooldown:260},
+  {id:'corn-1',x:62*TILE+8,y:38*TILE+8,type:'corn',label:'Maíz dulce',cooldown:300},
+  {id:'corn-2',x:62*TILE+8,y:41*TILE+8,type:'corn',label:'Maíz dulce',cooldown:300},
+  {id:'pumpkin-1',x:65*TILE+8,y:38*TILE+8,type:'pumpkin',label:'Calabazas',cooldown:360},
   {id:'fish-a',x:14*TILE+48,y:34*TILE+15,type:'fish',label:'Zona de pesca',cooldown:120}
 ];
 const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
@@ -209,8 +233,8 @@ const defaultState=()=>({
   version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0},coins:80,level:1,xp:0,
   energy:100,hunger:88,mood:75,health:100,day:1,minutes:8*60,
   position:{x:34*TILE,y:22*TILE,dir:'down'},inventory:{bread:2,berry:1,flower:1},
-  affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0},activeQuests:['welcome'],completedQuests:[],
-  progress:{talk:0,berry:0,stone:0,fish:0,work:0},readyQuests:[],nodeReady:{},talkedToday:{},
+  affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0,vera:0},activeQuests:['welcome'],completedQuests:[],
+  progress:{talk:0,berry:0,stone:0,fish:0,work:0,carrot:0,tomato:0,corn:0,pumpkin:0},readyQuests:[],nodeReady:{},talkedToday:{},
   lastShiftMinute:-1000,lastSave:Date.now(),settings:{effects:true,music:false,volume:45,quality:'medium',fps:45,keys:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'}}
 });
 function loadState(){
