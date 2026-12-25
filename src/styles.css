@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f4e2b8;
+  --color-sky: #7eb4dc;
+  --color-rust: #c45b32;
+  --color-gold: #e3985f;
+  --color-brown: #6b4423;
+  --font-display: "Lilita One", "Arial Black", system-ui, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-sky);
+  }
+}
+
+.game-frame {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--color-sky);
+}

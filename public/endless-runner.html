@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Endless Runner</title>
+  <link rel="preload" href="/fonts/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <style>
+    @font-face {
+      font-family: "Lilita One";
+      src: url("/fonts/LilitaOne-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    :root {
+      --cream: #f4e2b8;
+      --ivory: #f3ead8;
+      --sky: #7eb4dc;
+      --rust: #c45b32;
+      --gold: #e3985f;
+      --brown: #6b4423;
+      --ink: #3a2414;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--sky);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      container-type: size;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      background: var(--sky);
+    }
+
+    #view {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #logo {
+      position: absolute;
+      top: 1.4%;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      margin: 0;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 280ms ease;
+    }
+
+    #logo.off {
+      opacity: 0;
+      transform: translateY(-10%);
+    }
+
+    #logo span {
+      display: block;
+      font-family: "Lilita One", "Arial Black", sans-serif;
+      font-weight: 400;
+      font-size: min(26.4cqh, 15.8cqw);
+      line-height: 0.8;
+      letter-spacing: 0.012em;
+      color: #f3e6c4;
+      text-shadow:
+        0 1px 0 #fff4dc,
+        0 2px 0 #ead7ae,
+        0 3px 0 #d7c093,
+        0 4px 0 #c6a772,
+        0 5px 0 #b18d58,
+        0 6px 0 #9c7744,
+        0 7px 0 #866238,
+        0 8px 0 #74522c,
+        0 9px 0 #6b4423,
+        0 10px 0 #5a381c,
+        0 11px 0 #4c2e16,
+        0 13px 0 #3d2410,
+        2px 16px 10px rgba(48, 24, 8, 0.42);
+    }
+
+    #hint, #coach {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      margin: 0;
+      text-align: center;
+      pointer-events: none;
+      font-family: "Lilita One", sans-serif;
+      color: var(--cream);
+      text-shadow: 0 2px 0 #5a381c, 0 4px 8px rgba(40, 18, 6, 0.45);
+    }
+
+    #hint {
+      bottom: 3.6%;
+      font-size: min(3.5cqh, 3.3cqw);
+      letter-spacing: 0.32em;
+      animation: hint-pulse 1.7s ease-in-out infinite;
+    }
+
+    #coach {
+      bottom: 12%;
+      font-size: min(3.2cqh, 3.6cqw);
+      letter-spacing: 0.08em;
+    }
+
+    @keyframes hint-pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #hint { animation: none; opacity: 0.9; }
+      #logo { transition: none; }
+    }
+
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      padding: max(3.2%, env(safe-area-inset-top)) 4.5% 0;
+      pointer-events: none;
+      font-family: "Lilita One", sans-serif;
+      color: var(--cream);
+      text-shadow: 0 2px 0 #5a381c, 0 4px 8px rgba(40, 18, 6, 0.4);
+    }
+
+    .hud-side { display: flex; flex-direction: column; gap: 0.1rem; min-width: 4.5rem; }
+    .hud-side.right { text-align: right; align-items: flex-end; }
+    .hud-side .k {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      opacity: 0.9;
+    }
+    .hud-side b {
+      font-weight: 400;
+      font-size: clamp(1.35rem, 4.6cqh, 2.4rem);
+      line-height: 1;
+    }
+
+    #combo {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 16%;
+      text-align: center;
+      font-size: clamp(1.1rem, 4cqh, 1.8rem);
+      letter-spacing: 0.14em;
+      color: var(--ivory);
+    }
+
+    #over {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 16%;
+      background: rgba(48, 26, 12, 0.34);
+      text-align: center;
+    }
+
+    #over .wipe {
+      margin: 0;
+      font-family: "Lilita One", sans-serif;
+      font-size: min(13cqh, 14cqw);
+      line-height: 0.9;
+      color: var(--cream);
+      text-shadow: 0 4px 0 #5a381c, 0 8px 16px rgba(30, 12, 4, 0.45);
+    }
+
+    #final {
+      margin: 0.35rem 0 0;
+      font-family: "Lilita One", sans-serif;
+      font-size: min(10cqh, 12cqw);
+      color: var(--ivory);
+      text-shadow: 0 3px 0 #5a381c;
+    }
+
+    #final-best {
+      margin: 0.2rem 0 0;
+      font-family: "Lilita One", sans-serif;
+      letter-spacing: 0.16em;
+      font-size: min(3.4cqh, 4cqw);
+      color: var(--gold);
+      text-shadow: 0 2px 0 #5a381c;
+    }
+
+    button {
+      font-family: "Lilita One", sans-serif;
+      cursor: pointer;
+      border: 0;
+    }
+
+    #again {
+      margin-top: 1.1rem;
+      min-height: 3.1rem;
+      padding: 0.55rem 1.7rem;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 #6b4423, 0 10px 18px rgba(40, 18, 6, 0.28);
+    }
+
+    #again:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b4423; }
+
+    #slide-btn {
+      position: absolute;
+      right: max(4%, env(safe-area-inset-right));
+      bottom: max(4.5%, env(safe-area-inset-bottom));
+      z-index: 6;
+      min-width: 5.6rem;
+      min-height: 3.25rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--brown);
+      font-size: 1.2rem;
+      letter-spacing: 0.12em;
+      box-shadow: 0 4px 0 #6b4423, 0 8px 16px rgba(40, 18, 6, 0.32);
+    }
+
+    #slide-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b4423; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <h1 id="logo">
+      <span>ENDLESS</span>
+      <span>RUNNER</span>
+    </h1>
+    <p id="hint">TAP TO RUN</p>
+    <div id="hud" hidden>
+      <div class="hud-side left">
+        <span class="k">SCORE</span>
+        <b id="score">0</b>
+      </div>
+      <div class="hud-side right">
+        <span class="k">BEST</span>
+        <b id="best">0</b>
+      </div>
+      <div id="combo" hidden></div>
+    </div>
+    <p id="coach" hidden>Tap to jump · Slide to duck</p>
+    <div id="over" hidden>
+      <p class="wipe">WIPED OUT</p>
+      <p id="final">0</p>
+      <p id="final-best">BEST 0</p>
+      <button id="again" type="button">Run again</button>
+    </div>
+    <button id="slide-btn" type="button" hidden>SLIDE</button>
+  </div>
+  <script>
+    (() => {
+      const TUNE = {
+        horizon: 0.405,
+        focalK: 0.6,
+        feet: 0.785,
+        playerZ: 4.65,
+        playerH: 1.62,
+        titleY: 0.36,
+        logZ: 3.02,
+        logW: 3.85,
+        jumpV: 9.7,
+        gravity: 31,
+      };
+
+      const SAVE_KEY = "endless-runner-best-v1";
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const el = {
+        logo: document.getElementById("logo"),
+        hint: document.getElementById("hint"),
+        hud: document.getElementById("hud"),
+        coach: document.getElementById("coach"),
+        over: document.getElementById("over"),
+        slide: document.getElementById("slide-btn"),
+        score: document.getElementById("score"),
+        best: document.getElementById("best"),
+        combo: document.getElementById("combo"),
+        final: document.getElementById("final"),
+        finalBest: document.getElementById("final-best"),
+      };
+
+      const sources = {
+        bg: "/game/bg.jpg",
+        hero: "/game/hero.png",
+        run: "/game/run.png",
+        slide: "/game/slide.png",
+        log: "/game/log.png",
+        boulder: "/game/boulder.png",
+        beam: "/game/beam.png",
+        shrub: "/game/shrub.png",
+      };
+      const img = {};
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const S = {
+        phase: "title",
+        w: 1,
+        h: 1,
+        dpr: 1,
+        portrait: false,
+        horizon: 0,
+        focal: 1,
+        camH: 1,
+        cx: 0,
+        y: TUNE.titleY,
+        vy: 0,
+        state: "jump",
+        slideT: 0,
+        slideBuf: 0,
+        buffer: 0,
+        coyote: 0,
+        landT: 0,
+        hitT: 0,
+        speed: 0,
+        dist: 0,
+        score: 0,
+        combo: 0,
+        comboT: 0,
+        best: 0,
+        shake: 0,
+        flash: 0,
+        spawnDist: 99999,
+        coachT: 0,
+        obstacles: [],
+        shrubs: [],
+        coins: [],
+        parts: [],
+        pops: [],
+        suppress: false,
+        hudAcc: 0,
+      };
+
+      let audioCtx = null;
+
+      function loadBest() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          const data = raw ? JSON.parse(raw) : null;
+          S.best = data && data.v === 1 ? Number(data.best) || 0 : 0;
+          S.previousBest = S.best;
+        } catch {
+          S.best = 0;
+        }
+      }
+
+      function persistBest() {
+        const score = Math.floor(S.score);
+        if (score > S.best) {
+          S.best = score;
+          try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, best: S.best }));
+          } catch {
+            /* private mode */
+          }
+        }
+      }
+
+      function fmt(n) {
+        return Math.floor(n).toLocaleString("en-US");
+      }
+
+      function unlockAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function tone(freq, dur, type, gain, slideTo) {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const amp = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+        amp.gain.setValueAtTime(gain, t);
+        amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(amp);
+        amp.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function noise(dur, gain, freq) {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const len = Math.floor(audioCtx.sampleRate * dur);
+        const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = freq;
+        const amp = audioCtx.createGain();
+        amp.gain.setValueAtTime(gain, t);
+        amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(filter);
+        filter.connect(amp);
+        amp.connect(audioCtx.destination);
+        src.start(t);
+      }
+
+      function loadImages() {
+        return Promise.all(
+          Object.entries(sources).map(
+            ([key, src]) =>
+              new Promise((resolve) => {
+                const image = new Image();
+                image.onload = () => {
+                  img[key] = image;
+                  resolve();
+                };
+                image.onerror = () => resolve();
+                image.src = src;
+              }),
+          ),
+        );
+      }
+
+      function seedShrubs() {
+        S.shrubs = [];
+        for (let i = 0; i < 12; i++) {
+          S.shrubs.push({
+            z: 3.2 + i * 2.35,
+            x: (i % 2 === 0 ? -1 : 1) * (2.25 + (i % 3) * 0.28),
+            scale: 0.72 + (i % 4) * 0.12,
+          });
+        }
+      }
+
+      function makeObs(kind, z, scored) {
+        if (kind === "log") {
+          return { kind, z, x: 0, h: 0.78, clearance: 0, w: TUNE.logW, scored: !!scored, dead: false };
+        }
+        if (kind === "boulder") {
+          return { kind, z, x: 0, h: 0.92, clearance: 0, w: 1.62, scored: !!scored, dead: false };
+        }
+        return { kind: "beam", z, x: 0, h: 0, clearance: 1.05, w: 3.35, scored: !!scored, dead: false };
+      }
+
+      function reset(title) {
+        S.y = title ? TUNE.titleY : 0;
+        S.vy = 0;
+        S.state = title ? "jump" : "run";
+        S.slideT = 0;
+        S.slideBuf = 0;
+        S.buffer = 0;
+        S.coyote = 0;
+        S.landT = 0;
+        S.hitT = 0;
+        S.speed = 0;
+        S.dist = 0;
+        S.score = 0;
+        S.combo = 0;
+        S.comboT = 0;
+        S.shake = 0;
+        S.flash = 0;
+        S.coachT = 0;
+        S.parts = [];
+        S.pops = [];
+        S.coins = [];
+        S.spawnDist = title ? 99999 : 11;
+        S.obstacles = title ? [makeObs("log", TUNE.logZ, true)] : [];
+        seedShrubs();
+      }
+
+      function showTitle() {
+        el.logo.classList.remove("off");
+        el.hint.hidden = false;
+        el.hud.hidden = true;
+        el.coach.hidden = true;
+        el.over.hidden = true;
+        el.slide.hidden = true;
+      }
+
+      function showPlay() {
+        el.logo.classList.add("off");
+        el.hint.hidden = true;
+        el.hud.hidden = false;
+        el.over.hidden = true;
+        el.slide.hidden = false;
+        el.coach.hidden = false;
+        S.coachT = 3.1;
+        updateHud(true);
+      }
+
+      function showOver() {
+        el.slide.hidden = true;
+        el.coach.hidden = true;
+        el.hud.hidden = true;
+        el.over.hidden = false;
+        const score = Math.floor(S.score);
+        el.final.textContent = fmt(score);
+        const fresh = score > (S.previousBest ?? S.best);
+        el.finalBest.textContent = fresh ? "NEW BEST" : "BEST " + fmt(S.best);
+      }
+
+      function updateHud(force) {
+        if (!force && S.phase !== "play") return;
+        el.score.textContent = fmt(S.score);
+        el.best.textContent = fmt(Math.max(S.best, Math.floor(S.score)));
+        if (S.combo >= 2 && S.phase === "play") {
+          el.combo.hidden = false;
+          el.combo.textContent = "x" + Math.min(8, S.combo) + " COMBO";
+        } else {
+          el.combo.hidden = true;
+        }
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        S.w = rect.width;
+        S.h = rect.height;
+        S.dpr = dpr;
+        S.portrait = S.h > S.w * 1.05;
+        const feet = S.portrait ? 0.62 : TUNE.feet;
+        const horizonK = S.portrait ? 0.34 : TUNE.horizon;
+        S.horizon = S.h * horizonK;
+        S.focal = (S.portrait ? S.w * 0.95 : S.w * TUNE.focalK);
+        S.camH = ((S.h * feet - S.horizon) * TUNE.playerZ) / S.focal;
+        S.cx = S.w * 0.5;
+        const bw = Math.round(S.w * dpr);
+        const bh = Math.round(S.h * dpr);
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
+        }
+      }
+
+      function project(x, z) {
+        const zz = Math.max(0.42, z);
+        const s = S.focal / zz;
+        return {
+          x: S.cx + x * s,
+          y: S.horizon + (S.camH * S.focal) / zz,
+          s,
+        };
+      }
+
+      function begin() {
+        if (S.phase !== "title") return;
+        unlockAudio();
+        S.phase = "play";
+        S.vy = -1.6;
+        S.speed = 8.6;
+        S.state = "jump";
+        S.spawnDist = 13;
+        showPlay();
+      }
+
+      function restart() {
+        unlockAudio();
+        const best = S.best;
+        reset(false);
+        S.best = best;
+        S.phase = "play";
+        S.speed = 8.6;
+        S.state = "run";
+        S.y = 0;
+        S.spawnDist = 10;
+        showPlay();
+      }
+
+      function requestJump() {
+        if (S.phase !== "play" || S.suppress || S.hitT > 0) return;
+        S.buffer = 0.14;
+      }
+
+      function requestSlide() {
+        if (S.phase !== "play" || S.hitT > 0) return;
+        if (S.y <= 0.04 && S.state !== "jump") startSlide();
+        else S.slideBuf = 0.2;
+      }
+
+      function startSlide() {
+        S.state = "slide";
+        S.slideT = 0.56;
+        S.slideBuf = 0;
+        S.y = 0;
+        S.vy = 0;
+        S.buffer = 0;
+        noise(0.16, 0.08, 420);
+        tone(180, 0.12, "triangle", 0.04, 90);
+        burst(7, true);
+      }
+
+      function doJump() {
+        S.buffer = 0;
+        S.coyote = 0;
+        S.slideT = 0;
+        S.vy = TUNE.jumpV;
+        S.y = Math.max(S.y, 0.02);
+        S.state = "jump";
+        tone(280, 0.12, "sine", 0.06, 620);
+      }
+
+      function headY() {
+        return S.y + (S.state === "slide" ? 0.6 : 1.68);
+      }
+
+      function onClear(o) {
+        const margin = o.kind === "beam" ? o.clearance - headY() : S.y - o.h;
+        const close = margin >= 0 && margin < 0.26;
+        S.combo += 1;
+        S.comboT = 2.55;
+        const mult = Math.min(8, S.combo);
+        const add = 25 * mult + (close ? 20 : 0);
+        S.score += add;
+        S.pops.push({
+          text: (close ? "CLOSE +" : "+") + add,
+          life: 0.85,
+          max: 0.85,
+        });
+        tone(420 + mult * 36, 0.08, "triangle", 0.05, 640 + mult * 20);
+      }
+
+      function kill() {
+        if (S.phase !== "play" || S.hitT > 0) return;
+        S.hitT = 0.72;
+        S.state = "hit";
+        S.vy = 6.4;
+        S.shake = reduce ? 0.1 : 0.48;
+        S.flash = 0.45;
+        noise(0.32, 0.16, 240);
+        tone(240, 0.28, "sawtooth", 0.04, 60);
+        const previous = S.best;
+        persistBest();
+        S.previousBest = previous;
+      }
+
+      function finishDeath() {
+        S.phase = "over";
+        S.speed = 0;
+        showOver();
+      }
+
+      function spawnPattern() {
+        const t = Math.min(1, Math.max(0, (S.speed - 8.6) / 8.6));
+        const react = 1.3 - 0.38 * t;
+        const lead = S.speed * 1.75;
+        const inner = S.speed * 1.08;
+        const roll = Math.random();
+        let kinds;
+        if (roll < 0.3) kinds = ["log"];
+        else if (roll < 0.52) kinds = ["boulder"];
+        else if (roll < 0.74) kinds = ["beam"];
+        else if (roll < 0.88) kinds = ["log", "beam"];
+        else kinds = ["boulder", "log"];
+
+        let z = TUNE.playerZ + lead;
+        const furthest = S.obstacles.reduce((max, o) => Math.max(max, o.z), 0);
+        if (z < furthest + S.speed * 0.9) z = furthest + S.speed * 0.95;
+
+        kinds.forEach((kind, index) => {
+          const obstacle = makeObs(kind, z + index * inner, false);
+          S.obstacles.push(obstacle);
+          if (index === 0 && kind !== "beam" && Math.random() < 0.6) {
+            for (let n = 0; n < 4; n++) {
+              S.coins.push({
+                x: (n - 1.5) * 0.18,
+                y: 1.25 + Math.sin(n * 0.9) * 0.12,
+                z: obstacle.z - 1.6 - n * 0.62,
+                taken: false,
+              });
+            }
+          }
+        });
+        S.spawnDist = S.dist + S.speed * react * Math.max(1, kinds.length * 0.92);
+      }
+
+      function burst(count, tiny) {
+        const feet = project(0, TUNE.playerZ);
+        for (let i = 0; i < count; i++) {
+          S.parts.push({
+            x: feet.x + (Math.random() - 0.5) * (tiny ? 28 : 46),
+            y: feet.y - 4,
+            vx: (Math.random() - 0.5) * 90,
+            vy: -20 - Math.random() * (tiny ? 40 : 90),
+            life: 0.28 + Math.random() * 0.28,
+            max: 0.5,
+            r: tiny ? 1.6 + Math.random() * 1.6 : 2.4 + Math.random() * 2.4,
+          });
+        }
+      }
+
+      function step(dt) {
+        if (S.phase === "title") return;
+        if (S.phase === "over") return;
+
+        if (S.hitT > 0) {
+          S.hitT -= dt;
+          S.vy -= TUNE.gravity * dt;
+          S.y += S.vy * dt;
+          if (S.y < 0) {
+            S.y = 0;
+            S.vy = 0;
+          }
+          S.shake = Math.max(0, S.shake - dt);
+          S.flash = Math.max(0, S.flash - dt);
+          for (const p of S.parts) {
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+          }
+          S.parts = S.parts.filter((p) => p.life > 0);
+          if (S.hitT <= 0) finishDeath();
+          return;
+        }
+
+        S.speed = Math.min(17.4, 8.6 + S.dist * 0.0108);
+        S.dist += S.speed * dt;
+        S.score += S.speed * dt * 7.2;
+
+        if (S.coachT > 0) {
+          S.coachT -= dt;
+          if (S.coachT <= 0) el.coach.hidden = true;
+        }
+
+        if (S.y <= 0 && S.state !== "jump") S.coyote = 0.12;
+        else S.coyote = Math.max(0, S.coyote - dt);
+        if (S.buffer > 0) S.buffer -= dt;
+        if (S.slideBuf > 0) S.slideBuf -= dt;
+
+        if (S.slideBuf > 0 && S.y <= 0.02 && S.state !== "jump") startSlide();
+
+        if (S.buffer > 0 && S.state !== "slide" && (S.y <= 0 || S.coyote > 0)) doJump();
+
+        if (S.state === "jump" || S.y > 0) {
+          S.vy -= TUNE.gravity * dt;
+          if (S.vy < -16) S.vy = -16;
+          S.y += S.vy * dt;
+          if (S.y <= 0) {
+            S.y = 0;
+            S.vy = 0;
+            if (S.state === "jump") {
+              S.state = "run";
+              S.landT = 0.14;
+              S.shake = Math.max(S.shake, reduce ? 0 : 0.1);
+              burst(8, false);
+              noise(0.07, 0.07, 280);
+            }
+          }
+        }
+
+        if (S.slideT > 0) {
+          S.slideT -= dt;
+          S.state = "slide";
+          if (S.slideT <= 0 && S.y <= 0) S.state = "run";
+        }
+        if (S.landT > 0) S.landT -= dt;
+        if (S.comboT > 0) {
+          S.comboT -= dt;
+          if (S.comboT <= 0) S.combo = 0;
+        }
+
+        for (const o of S.obstacles) o.z -= S.speed * dt;
+        for (const c of S.coins) c.z -= S.speed * dt;
+        for (const shrub of S.shrubs) shrub.z -= S.speed * dt;
+
+        for (const o of S.obstacles) {
+          if (o.dead || o.scored) continue;
+          if (o.z <= TUNE.playerZ) {
+            const lateral = Math.abs(o.x) > 1.2;
+            const hit = !lateral && (o.kind === "beam" ? headY() > o.clearance : S.y < o.h);
+            if (hit) kill();
+            else onClear(o);
+            o.scored = true;
+          }
+        }
+
+        for (const c of S.coins) {
+          if (c.taken) continue;
+          if (c.z <= TUNE.playerZ + 0.35 && c.z >= TUNE.playerZ - 0.55) {
+            if (Math.abs(c.y - Math.max(0.35, S.y + 0.45)) < 0.85) {
+              c.taken = true;
+              S.score += 15;
+              S.comboT = Math.max(S.comboT, 2.1);
+              S.pops.push({ text: "+15", life: 0.7, max: 0.7 });
+              tone(760, 0.06, "sine", 0.04, 1040);
+            }
+          }
+        }
+
+        S.obstacles = S.obstacles.filter((o) => o.z > -1.4 && !o.dead);
+        S.coins = S.coins.filter((c) => c.z > -1 && !c.taken);
+        for (const shrub of S.shrubs) {
+          if (shrub.z < -0.4) {
+            shrub.z += 26 + Math.random() * 6;
+            shrub.x = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 0.85);
+            shrub.scale = 0.7 + Math.random() * 0.55;
+          }
+        }
+
+        if (S.dist >= S.spawnDist && S.obstacles.length < 8) spawnPattern();
+
+        for (const p of S.parts) {
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 40 * dt;
+        }
+        S.parts = S.parts.filter((p) => p.life > 0);
+        for (const pop of S.pops) pop.life -= dt;
+        S.pops = S.pops.filter((p) => p.life > 0);
+
+        if (S.state === "run" && S.y <= 0 && Math.random() < dt * 14) burst(1, true);
+
+        S.shake = Math.max(0, S.shake - dt * 1.7);
+        S.flash = Math.max(0, S.flash - dt * 1.4);
+        S.hudAcc += dt;
+        if (S.hudAcc > 0.08) {
+          S.hudAcc = 0;
+          updateHud(false);
+        }
+      }
+
+      function drawCover(image) {
+        const ir = image.width / image.height;
+        const r = S.w / S.h;
+        let sx = 0;
+        let sy = 0;
+        let sw = image.width;
+        let sh = image.height;
+        if (ir > r) {
+          sh = image.height;
+          sw = sh * r;
+          sx = (image.width - sw) * 0.5;
+        } else {
+          sw = image.width;
+          sh = sw / r;
+          sy = (image.height - sh) * 0.42;
+        }
+        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, S.w, S.h);
+      }
+
+      function drawBackdrop() {
+        const sky = ctx.createLinearGradient(0, 0, 0, S.h);
+        sky.addColorStop(0, "#8ec4e4");
+        sky.addColorStop(0.42, "#f2d3a6");
+        sky.addColorStop(1, "#c47b46");
+        ctx.fillStyle = sky;
+        ctx.fillRect(-20, -20, S.w + 40, S.h + 40);
+        if (!img.bg) return;
+        if (S.portrait) {
+          const ir = img.bg.width / img.bg.height;
+          const dh = S.w / ir;
+          const y = Math.min(0, S.horizon - dh * 0.5);
+          ctx.drawImage(img.bg, 0, y, S.w, dh);
+        } else {
+          drawCover(img.bg);
+        }
+      }
+
+      function drawGround() {
+        if (S.phase === "title") return;
+        const y0 = S.horizon + 6;
+        for (let y = y0; y < S.h; y += 3) {
+          const z = (S.camH * S.focal) / Math.max(6, y - S.horizon);
+          const half = 2.45 * (S.focal / z);
+          const band = Math.sin(S.dist * 0.55 + z * 0.42);
+          const fade = Math.min(0.42, ((y - y0) / Math.max(1, S.h - y0)) * 0.55);
+          ctx.fillStyle = band > 0
+            ? "rgba(244, 214, 160, " + fade + ")"
+            : "rgba(176, 96, 52, " + fade * 0.85 + ")";
+          ctx.fillRect(S.cx - half, y, half * 2, 3);
+        }
+      }
+
+      function drawShadow(x, y, rx, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, 0.32);
+        ctx.fillStyle = "rgba(58, 28, 12, " + alpha + ")";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, rx, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBottom(image, x, footY, height) {
+        if (!image || height < 2) return;
+        const aspect = image.width / image.height;
+        const w = height * aspect;
+        ctx.drawImage(image, x - w / 2, footY - height, w, height);
+      }
+
+      function playerSprite() {
+        if (S.phase === "title" || S.state === "jump" || S.state === "hit") return img.hero;
+        if (S.state === "slide") return img.slide;
+        return img.run || img.hero;
+      }
+
+      function render() {
+        resize();
+        const shake = S.shake > 0 && !reduce
+          ? { x: (Math.random() - 0.5) * 14 * S.shake, y: (Math.random() - 0.5) * 10 * S.shake }
+          : { x: 0, y: 0 };
+        ctx.setTransform(S.dpr, 0, 0, S.dpr, shake.x * S.dpr, shake.y * S.dpr);
+        drawBackdrop();
+        drawGround();
+
+        const drawables = [];
+        if (S.phase !== "title") {
+          for (const shrub of S.shrubs) {
+            drawables.push({ z: shrub.z, draw: () => {
+              const p = project(shrub.x, shrub.z);
+              drawShadow(p.x, p.y, 18 * shrub.scale * (p.s / 80), 0.22);
+              drawBottom(img.shrub, p.x, p.y + 4, 1.15 * shrub.scale * p.s);
+            }});
+          }
+        }
+        for (const o of S.obstacles) {
+          drawables.push({ z: o.z, draw: () => {
+            const p = project(o.x, o.z);
+            const sprite = img[o.kind] || img.log;
+            const width = o.w * p.s;
+            const height = sprite ? width / (sprite.width / sprite.height) : width * 0.3;
+            drawShadow(p.x, p.y, width * 0.28, 0.28);
+            if (sprite) ctx.drawImage(sprite, p.x - width / 2, p.y - height, width, height);
+          }});
+        }
+        for (const c of S.coins) {
+          if (c.taken) continue;
+          drawables.push({ z: c.z, draw: () => {
+            const p = project(c.x, c.z);
+            const r = Math.max(5, 0.26 * p.s);
+            const cy = p.y - c.y * p.s;
+            const g = ctx.createRadialGradient(p.x - r * 0.3, cy - r * 0.35, r * 0.15, p.x, cy, r);
+            g.addColorStop(0, "#fff3cc");
+            g.addColorStop(0.55, "#e3985f");
+            g.addColorStop(1, "#8a4e22");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 236, 196, 0.7)";
+            ctx.lineWidth = Math.max(1, r * 0.12);
+            ctx.stroke();
+          }});
+        }
+
+        const feet = project(0, TUNE.playerZ);
+        const heroBias = S.phase === "title" ? S.w * 0.042 : 0;
+        const lift = S.y * (S.focal / TUNE.playerZ);
+        drawables.push({
+          z: TUNE.playerZ,
+          draw: () => {
+            const sprite = playerSprite();
+            let height = TUNE.playerH * (S.focal / TUNE.playerZ);
+            let squash = 1;
+            let stretch = 1;
+            if (S.state === "slide") height *= 0.6;
+            if (S.landT > 0) {
+              const k = S.landT / 0.14;
+              squash = 1 - 0.14 * k;
+              stretch = 1 + 0.12 * k;
+            } else if (S.state === "run") {
+              squash = 1 + Math.sin(S.dist * 1.85) * 0.035;
+            }
+            const footY = feet.y - lift;
+            drawShadow(feet.x + heroBias, feet.y, height * 0.22 * (1 + S.y * 0.15), Math.max(0.16, 0.34 - S.y * 0.12));
+            if (!sprite) return;
+            const aspect = sprite.width / sprite.height;
+            const dh = height * squash;
+            const dw = height * aspect * stretch;
+            ctx.save();
+            ctx.translate(feet.x + heroBias, footY);
+            if (S.state === "hit") ctx.rotate(0.55);
+            ctx.drawImage(sprite, -dw / 2, -dh, dw, dh);
+            ctx.restore();
+          },
+        });
+
+        drawables.sort((a, b) => b.z - a.z);
+        for (const item of drawables) item.draw();
+
+        for (const p of S.parts) {
+          ctx.globalAlpha = Math.max(0, p.life / p.max);
+          ctx.fillStyle = "#e7c48a";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        if (S.pops.length && S.phase === "play") {
+          ctx.save();
+          ctx.font = Math.round(Math.max(20, S.h * 0.048)) + 'px "Lilita One", sans-serif';
+          ctx.textAlign = "center";
+          ctx.lineJoin = "round";
+          S.pops.forEach((pop, i) => {
+            const a = Math.max(0, pop.life / pop.max);
+            ctx.globalAlpha = a;
+            const y = S.horizon * 0.72 - (1 - a) * 28 - i * 8;
+            ctx.fillStyle = "#5a381c";
+            ctx.fillText(pop.text, S.cx + 2, y + 3);
+            ctx.fillStyle = "#f4e2b8";
+            ctx.fillText(pop.text, S.cx, y);
+          });
+          ctx.restore();
+        }
+
+        if (S.flash > 0) {
+          ctx.fillStyle = "rgba(180, 64, 42, " + S.flash * 0.38 + ")";
+          ctx.fillRect(-10, -10, S.w + 20, S.h + 20);
+        }
+      }
+
+      let last = performance.now();
+      let acc = 0;
+      let running = true;
+
+      function frame(now) {
+        if (!running) return;
+        let dt = Math.min(0.05, (now - last) / 1000);
+        if (document.hidden) dt = 0;
+        last = now;
+        acc += dt;
+        let guard = 0;
+        while (acc >= 1 / 60 && guard++ < 5) {
+          step(1 / 60);
+          acc -= 1 / 60;
+        }
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("resize", resize);
+      document.addEventListener("visibilitychange", () => {
+        last = performance.now();
+        acc = 0;
+      });
+
+      window.addEventListener("keydown", (event) => {
+        const jumpKey = event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW";
+        const slideKey = event.code === "ArrowDown" || event.code === "KeyS";
+        if (jumpKey || slideKey || event.code === "Enter") event.preventDefault();
+        if (event.repeat) return;
+        if (jumpKey) {
+          if (S.phase === "title") {
+            S.suppress = true;
+            begin();
+          } else if (S.phase === "over") restart();
+          else requestJump();
+        } else if (slideKey && S.phase === "play") requestSlide();
+        else if (event.code === "Enter" && S.phase === "over") restart();
+      });
+
+      window.addEventListener("keyup", (event) => {
+        if (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") {
+          S.suppress = false;
+        }
+      });
+
+      let ptr = null;
+      const stage = document.getElementById("stage");
+      stage.addEventListener("pointerdown", (event) => {
+        if (event.target.closest("button")) return;
+        ptr = { x: event.clientX, y: event.clientY };
+        if (S.phase === "title") {
+          S.suppress = true;
+          begin();
+        }
+      });
+      stage.addEventListener("pointerup", (event) => {
+        if (!ptr) return;
+        const dy = event.clientY - ptr.y;
+        const dx = event.clientX - ptr.x;
+        const tap = Math.hypot(dx, dy) < 22;
+        if (S.phase === "play" && !S.suppress) {
+          if (dy > 40 && dy > Math.abs(dx)) requestSlide();
+          else if (tap || dy < -30) requestJump();
+        }
+        S.suppress = false;
+        ptr = null;
+      });
+      stage.addEventListener("pointercancel", () => {
+        ptr = null;
+        S.suppress = false;
+      });
+
+      el.slide.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        requestSlide();
+      });
+      document.getElementById("again").addEventListener("click", (event) => {
+        event.stopPropagation();
+        restart();
+      });
+
+      window.__runner = {
+        get phase() { return S.phase; },
+        get score() { return Math.floor(S.score); },
+        get y() { return S.y; },
+        get state() { return S.state; },
+        get speed() { return S.speed; },
+        get combo() { return S.combo; },
+        jump: requestJump,
+        slide: requestSlide,
+      };
+
+      loadBest();
+      reset(true);
+      showTitle();
+      updateHud(true);
+      loadImages().then(() => render());
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
