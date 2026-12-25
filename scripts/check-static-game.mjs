@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const sprites = readFileSync(new URL("../assets/sprites.svg", import.meta.url), "utf8");
+const playerSprites = readFileSync(new URL("../assets/player.svg", import.meta.url), "utf8");
 const scriptStart = html.indexOf("<script>");
 const scriptEnd = html.indexOf("</script>", scriptStart);
 const js = scriptStart >= 0 && scriptEnd > scriptStart
@@ -22,6 +23,10 @@ assert(html.includes('<html lang="es">'), "the game declares Spanish");
 assert(html.includes('name="viewport"'), "the game has a responsive viewport");
 assert(html.includes('id="scene"'), "the main game world is a canvas");
 assert(html.includes('spriteSheet.src="assets/sprites.svg"'), "the game loads its original SVG sprite atlas");
+assert(html.includes('characterSheet.src="assets/player.svg"'), "the game loads its dedicated animated character sheet");
+assert(playerSprites.includes('viewBox="0 0 256 192"'), "the character sheet has eight consistent animation frames");
+assert(playerSprites.includes('<!-- IDLE -->') && playerSprites.includes('<!-- WALK A -->') && playerSprites.includes('<!-- WALK B -->'), "the character sheet has idle and alternating walk frames");
+assert(playerSprites.includes('<!-- SWEEP -->') && playerSprites.includes('<!-- READ -->') && playerSprites.includes('<!-- EAT -->') && playerSprites.includes('<!-- REST -->'), "the character sheet has contextual action poses");
 assert(sprites.includes('viewBox="0 0 512 512"'), "the sprite atlas has a 4-by-4 tile layout");
 assert(sprites.includes('<!-- character: idle -->') && sprites.includes('<!-- character: walking -->'), "the atlas includes character idle and walking poses");
 assert(sprites.includes('<!-- house -->') && sprites.includes('<!-- shop -->') && sprites.includes('<!-- university -->') && sprites.includes('<!-- clinic -->'), "the atlas includes location building sprites");
@@ -47,6 +52,14 @@ assert(js.includes('case "friend"') && js.includes('case "date"'), "friendship a
 assert(js.includes('case "clinic"'), "health treatment is implemented");
 assert(js.includes('case "bowling"') && js.includes('case "concert"'), "leisure activities are implemented");
 assert(js.includes('function drawWorld()') && js.includes('function drawPlayer('), "the cartoon world and player are drawn on canvas");
+assert(html.includes('id="mobile-controls"') && html.includes('data-direction="up"'), "touch directional controls are available");
+assert(js.includes('function updatePlayerMovement(') && js.includes('heldDirections.has("left")'), "WASD, arrow and touch controls move the player");
+assert(js.includes('function drawCharacterFrame(')===false && js.includes('const pose=poseUntil>Date.now()?playerPose:(player.moving?1+'), "walk animation only advances while the player is moving");
+assert(js.includes('state.position={x:player.x,y:player.y,dir:player.dir,scene}'), "player position and current location are saved");
+assert(html.includes('id="tutorial-layer"') && html.includes('MÍA · TU GUÍA'), "the first-time guided tutorial is present");
+assert(js.includes('function updateTutorialProgress(') && js.includes('function runTutorialAction('), "tutorial steps advance from real gameplay actions");
+assert(js.includes('t.earned=true') && js.includes('t.ate=true') && js.includes('t.gotJob=true') && js.includes('t.worked=true'), "the tutorial teaches money, food, work and first shift");
+assert(js.includes('function finishTutorial(') && js.includes('function openTutorial('), "the tutorial can be skipped, completed and reopened");
 assert(js.includes('function drawSprite(') && js.includes('ctx.drawImage(spriteSheet'), "the game renders atlas sprites on the canvas");
 assert(js.includes('function drawGrassTexture(') && js.includes('function drawAsphaltTexture('), "grass and asphalt receive deterministic surface textures");
 assert(js.includes('function drawPavementTexture(') && js.includes('function drawWoodTexture('), "pavement and wood floor receive material patterns");
