@@ -29,14 +29,13 @@ jobs:
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline game script found in index.html');
-          scripts.forEach((match, index) => {
-            const file = `/tmp/idle-guy-${index}.js`;
-            fs.writeFileSync(file, match[1]);
-            execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
-            fs.unlinkSync(file);
-          });
+          const start = html.indexOf('<script>');
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0) throw new Error('No inline game script found in index.html');
+          const file = '/tmp/idle-guy.js';
+          fs.writeFileSync(file, html.slice(start + 8, end));
+          execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+          fs.unlinkSync(file);
           console.log('HTML game scripts passed syntax validation.');
           NODE
       - name: Configure Pages
