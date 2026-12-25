@@ -393,7 +393,7 @@ function notify(text){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
 }
 function updateTutorialProgress(){
-  if(!state||!state.tutorial||state.tutorial.done)return;
+  if(!state||!state.tutorial||state.tutorial.done||state.tutorial.review)return;
   const t=state.tutorial;
   let changed=false;
   while(true){
@@ -435,7 +435,7 @@ function renderTutorial(){
   btn.disabled=step===1&&!t.moved&&!t.review;
   btn.removeAttribute("data-tutorial-action");
   btn.removeAttribute("data-tutorial-next");
-  if(step===0||step===1||step===9)btn.setAttribute("data-tutorial-next","");
+  if((t.review&&step>0&&step<9)||step===0||step===1||step===9)btn.setAttribute("data-tutorial-next","");
   else{
     let action="scrap";
     if(step===2)action=scene==="street"?"scrap":"street";
@@ -546,7 +546,7 @@ function card(icon,title,desc,price,button,id,disabled=false,color=""){
   return '<article class="game-card"><div class="card-art">'+icon+'</div><div class="card-body"><strong>'+title+'</strong><p>'+desc+'</p><div class="card-foot"><span class="price '+(price==="Gratis"?"muted-price":"")+'">'+price+'</span><button class="game-btn '+color+'" data-action="'+id+'" '+(disabled?"disabled":"")+'>'+button+'</button></div></div></article>';
 }
 function openPanel(id){
-  panel=id;
+  panel=id;heldDirections.clear();player.moving=false;
   const titles={city:["MAPA DE LA CIUDAD","Elige tu próximo destino"],work:["TRABAJO","Encuentra un empleo y gana dinero"],study:["ESTUDIOS","Invierte en tu futuro"],shop:["TIENDA","Comida, ropa y vivienda"],social:["RELACIONES","Las personas también importan"],health:["SALUD","Cuida tu cuerpo y descansa"],leisure:["TIEMPO LIBRE","Disfruta de tu vida"],profile:["PERSONAJE","Tus atributos y progresos"],diary:["DIARIO","Los últimos acontecimientos"]};
   const t=titles[id]||["MENÚ",""];
   el("panel-title").textContent=t[0];el("panel-subtitle").textContent=t[1];
@@ -556,7 +556,7 @@ function openPanel(id){
   renderTutorial();
 }
 function closePanel(){
-  panel=null;el("panel-backdrop").classList.add("hidden");
+  panel=null;heldDirections.clear();player.moving=false;el("panel-backdrop").classList.add("hidden");
   document.querySelectorAll(".dock-btn").forEach(b=>b.classList.remove("active"));
   save();renderTutorial();
 }
