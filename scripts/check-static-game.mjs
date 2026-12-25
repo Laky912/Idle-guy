@@ -43,6 +43,7 @@ assert(js.includes("function restAtHome("), "resting advances time and restores 
 assert(js.includes("WORLD_W=88*TILE,WORLD_H=64*TILE"), "the overworld is expanded to 88 by 64 tiles");
 assert(js.includes("Math.min(87,Math.ceil") && js.includes("Math.min(63,Math.ceil"), "the expanded map render bounds cover the new land");
 assert(js.includes("function drawEasternLandmarks(") && js.includes("function isWater(tx,ty)") && js.includes("Costa de la Bruma"), "the eastern forest and coast have distinct terrain and region names");
+assert(js.includes("[72,4,0]") && !js.includes("[73,4,0]") && !js.includes("[84,23,4]"), "trees no longer obstruct the main eastern travel routes");
 assert(js.includes("id:'observatory'") && js.includes("id:'pier'"), "the expanded map has a new observatory and pier");
 assert(js.includes('class="world-map"') && js.includes('class="map-pin"') && js.includes('class="map-player"'), "the map panel renders the world, destinations and live player marker");
 assert(js.includes("skinTones=[") && js.includes("hairTones=[") && js.includes("outfitStyles=[") && js.includes("accessoryStyles=["), "the character has expanded skin hair outfit and accessory palettes");
