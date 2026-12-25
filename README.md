@@ -28,7 +28,7 @@ https://laky912.github.io/Idle-guy/
 
 ## Tecnología y recursos
 
-El juego usa Canvas 2D, JavaScript y el atlas de pixel art del directorio assets/mmo. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
+El juego usa Canvas 2D, JavaScript y 132 sprites PNG de 16×16 del pack Kenney Tiny Town (CC0), incluidos en assets/mmo/kenney-data.js. La licencia CC0 permite uso y modificación; la atribución es opcional. Página oficial: https://kenney.nl/assets/tiny-town. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
 
 ## Estado multijugador
 
