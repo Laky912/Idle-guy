@@ -33,7 +33,7 @@ assert(js.includes('s.hunger=clamp(s.hunger+11)'), "a side job increases hunger"
 assert(js.includes('s.hunger=clamp(s.hunger+17)'), "a work shift increases hunger");
 assert(js.includes('game.stats.health=clamp(game.stats.health-.58*hours)'), "very high hunger can affect health");
 assert(js.includes('game.appearance==="olive"?"#b87e58"'), "appearance selection changes the room character");
-assert(js.includes('data-tab="career"') && js.includes('data-tab="social"'), "career and social sections are linked");
+assert(html.includes('data-tab="career"') && html.includes('data-tab="social"'), "career and social sections are linked");
 
 if (process.exitCode) {
   console.error("Static game checks failed.");
