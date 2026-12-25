@@ -10,8 +10,8 @@ https://laky912.github.io/Idle-guy/
 
 - Explorar el pueblo y sus alrededores con **WASD** o las flechas; usa **E** para interactuar.
 - Conocer a siete habitantes, hablar con ellos, hacer regalos y mejorar la afinidad.
-- Aceptar encargos, reunir bayas, flores, piedras, madera y peces.
-- Trabajar en la cafetería, el jardín o como repartidor: cada turno tiene cuatro tareas y la paga depende de tus aciertos.
+- Aceptar encargos, reunir bayas, flores, piedras, madera y peces, y cosechar zanahorias, tomates, maíz y calabazas en la huerta.
+- Trabajar en la cafetería, el jardín, la huerta o como repartidor: cada turno tiene cuatro tareas y la paga depende de tus aciertos.
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre y el aspecto inicial del personaje.
@@ -28,7 +28,7 @@ https://laky912.github.io/Idle-guy/
 
 ## Tecnología y recursos
 
-El juego usa Canvas 2D, JavaScript y 132 sprites PNG de 16×16 del pack Kenney Tiny Town (CC0), incluidos en assets/mmo/kenney-data.js. La licencia CC0 permite uso y modificación; la atribución es opcional. Página oficial: https://kenney.nl/assets/tiny-town. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
+El juego usa Canvas 2D, JavaScript y 264 sprites PNG de 16×16 de los packs Kenney Tiny Town y Tiny Farm (CC0), incluidos localmente en assets/mmo. Los dos packs permiten uso y modificación sin coste; la atribución es opcional. Páginas oficiales: https://kenney.nl/assets/tiny-town y https://kenney.nl/assets/tiny-farm. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
 
 ## Estado multijugador
 
