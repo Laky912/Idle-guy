@@ -50,6 +50,12 @@ assert(js.includes("addItem('moonstone',1)") && js.includes("addItem('relic',1)"
 assert(js.includes("id:'crypt',title:'Ecos bajo la piedra'") && js.includes("goal:'moonstone'"), "Leo offers a repeatable crypt discovery quest");
 assert(js.includes("function updateDungeonPlayer(") && js.includes("dungeonMode){updateDungeonPlayer(dt);return;}"), "the crypt uses room-specific movement and collisions");
 
+assert(js.includes("state.dungeonOpened['crypt-guardian']") && js.includes("El guardián mantiene el sello dormido"), "the guardian must be defeated before activating the seal");
+assert(js.includes("removeItem('moonstone',3)") && js.includes("crypt-hidden-chest"), "the secret chamber consumes three moonstones and reveals bonus loot");
+assert(js.includes("t.id==='crypt-guardian'&&state.dungeonOpened[t.id]"), "the main guardian does not respawn after defeat");
+assert(js.includes("scale=Math.min(1,vw/DUNGEON_W,vh/DUNGEON_H)") && js.includes("ctx.scale(scale,scale)"), "the crypt scales to fit narrow mobile screens");
+
+
 assert(js.includes("type:'altar'") && js.includes("requiresSeal:true"), "a rune seal gates a hidden bonus chamber");
 assert(js.includes("state.inventory.moonstone||0)<3") && js.includes("removeItem('moonstone',3)"), "three moonstones are required to activate the chamber seal");
 assert(js.includes("state.progress.guardian=(state.progress.guardian||0)+1"), "defeating the guardian advances Leo's quest");
