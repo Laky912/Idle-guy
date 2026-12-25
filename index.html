@@ -565,7 +565,7 @@ function restAtHome(){
 }
 function openPanel(type,customHTML=null,title=null){
   panelType=type;
-  const titles={character:'Tu personaje',inventory:'Mochila',quests:'Tus misiones',map:'Mapa de Lunaria',jobs:'Trabajos y turnos',shop:'Tienda de Iris',settings:'Ajustes',conversation:'Conversación',work:'Turno de trabajo',home:'Tu casa',clinic:'Clínica del Roble',library:'Biblioteca',craft:'Taller de Teo',farm:'Huerta de Lunaria'};
+  const titles={character:'Tu personaje',inventory:'Mochila',quests:'Tus misiones',map:'Mapa de Lunaria',jobs:'Trabajos y turnos',shop:'Tienda de Iris',settings:'Ajustes',conversation:'Conversación',work:'Turno de trabajo',home:'Tu casa',clinic:'Clínica del Roble',library:'Biblioteca',craft:'Taller de Teo',farm:'Huerta de Lunaria',observatory:'Observatorio del Alba',pier:'Muelle de la Bruma'};
   panelTitle.textContent=title||titles[type]||'Lunaria';panelContent.innerHTML=customHTML===null?panelHTML(type):customHTML;
   panelFoot.innerHTML=type==='settings'?'<button class="danger-btn small-btn" data-action="reset">Borrar partida</button><button class="soft-btn" data-action="close">Cerrar</button>':type==='work'?'<button class="soft-btn" data-action="cancel-work">Abandonar turno</button>':'<button class="soft-btn" data-action="close">Volver</button>';
   panelOverlay.classList.add('open');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===type));
