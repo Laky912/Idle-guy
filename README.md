@@ -20,8 +20,10 @@ La partida se guarda en el navegador con `localStorage` y calcula el tiempo offl
 
 ## Publicación
 
-GitHub Actions valida la sintaxis del JavaScript, ejecuta comprobaciones de regresión y publica el archivo `index.html` en GitHub Pages al actualizar `main`.
+GitHub Actions valida la sintaxis del JavaScript, ejecuta comprobaciones de regresión y publica el juego en GitHub Pages al actualizar `main`.
 
-## Tecnología
+## Tecnología y gráficos
 
-El juego usa `index.html` con Canvas 2D y un atlas SVG propio en `assets/sprites.svg`. Incluye cuatro poses del personaje, edificios, mobiliario urbano y objetos para los escenarios. Los sprites se dibujan directamente en el mundo y el personaje cambia de pose al caminar, recoger chatarra o estudiar. El suelo y las superficies tienen detalles de textura dibujados en Canvas.\n\nNo necesita motor externo, servidor, base de datos ni APIs de pago. Los recursos son vectoriales y ligeros para que el juego siga funcionando en equipos modestos.
+El juego combina Canvas 2D y un atlas SVG original en `assets/sprites.svg`. Los escenarios usan materiales dibujados en el propio Canvas: ladrillo, tejado, cristal, hormigón, asfalto, césped, madera, tela y baldosa. Hay iluminación ambiental según la hora, ventanas cálidas al anochecer, reflejos y decoración interior (escritorio, monitor, lámpara, estantería, alfombra y cama).
+
+Los recursos se dibujan localmente, sin motor externo, servidor, base de datos ni APIs de pago. El estilo está optimizado para seguir funcionando en equipos modestos.
