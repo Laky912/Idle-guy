@@ -48,6 +48,10 @@ assert(js.includes("state.progress[n.type]=(state.progress[n.type]||0)+1"), "har
 assert(js.includes("id:'harvest'") && js.includes("goal:'carrot'"), "Vera offers a vegetable harvesting quest");
 assert(js.includes("farm-soup") && js.includes("pumpkin-cookie"), "farm produce can be cooked into food");
 assert(js.includes("name:'Ayudante de huerta'") && js.includes("data-job=\"farm\""), "the farm offers a playable paid work shift");
+assert(js.includes("function drawFarmAnimals(") && js.includes("120+frame"), "the chicken pen displays animated farm animals");
+assert(js.includes("id:'egg-a'") && js.includes("id:'egg-b'") && js.includes("type:'egg'"), "eggs can be collected from the farm pen");
+assert(js.includes("id:'eggs'") && js.includes("goal:'egg'"), "Vera has a second egg-collection quest");
+assert(js.includes("egg:{name:'Huevo fresco'"), "eggs can be stored, eaten and sold");
 assert(!js.includes("[64,41,5]"), "forest collision trees stay clear of the crop beds");
 
 
