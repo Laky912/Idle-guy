@@ -1,14 +1,441 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11101b" />
-    <meta name="description" content="Idle Guy Life: construye tu vida, toma decisiones y descubre hasta dónde puedes llegar." />
-    <title>Idle Guy Life</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a18">
+  <meta name="description" content="Idle Guy Life: construye tu vida, toma decisiones y descubre hasta dónde puedes llegar.">
+  <title>Idle Guy Life</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{color-scheme:dark;--bg:#111a18;--surface:#192522;--surface-2:#202f2a;--surface-3:#293b34;--line:#30443b;--text:#f1f4ed;--muted:#9aada2;--green:#9bc6a4;--green-strong:#6eaa7d;--gold:#d9b77b;--red:#d9877c;--blue:#8eafc6;--radius:18px;--shadow:0 18px 48px #08110e55}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% -20%,#294138 0,transparent 48%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}
+    .app{min-height:100vh}.topbar{height:76px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-bottom:1px solid #30443b99;background:#111a18eF;backdrop-filter:blur(18px)}.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}.brand-mark{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;color:#15251c;background:var(--green)}.brand-name{font:800 17px Manrope,sans-serif;letter-spacing:-.6px}.brand-tag{display:block;margin-top:1px;font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:700}.top-right{display:flex;align-items:center;gap:10px}.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1a2823;padding:9px 12px;border-radius:999px;font-size:12px;color:#d9e3d9}.pill strong{font-weight:700;color:var(--text)}.money-pill{color:var(--gold)}.quiet-btn,.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);height:38px;padding:0 13px;border-radius:11px}.quiet-btn:hover,.icon-btn:hover{color:var(--text);border-color:#66816f}.layout{display:grid;grid-template-columns:238px minmax(0,1fr);max-width:1540px;margin:auto;min-height:calc(100vh - 76px)}.sidebar{position:sticky;top:76px;height:calc(100vh - 76px);padding:26px 17px 18px;border-right:1px solid #30443b88;display:flex;flex-direction:column}.profile-box{display:flex;align-items:center;gap:11px;padding:12px 10px 22px;border-bottom:1px solid var(--line);margin-bottom:23px}.avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:15px;background:#b0c8b1;color:#25372b;font:800 19px Manrope}.avatar.olive{background:#d1b58d;color:#493723}.avatar.cool{background:#a8bdcf;color:#253645}.profile-meta strong{display:block;font-size:13px}.profile-meta small{color:var(--muted);font-size:11px}.live-dot{width:7px;height:7px;border-radius:50%;background:#89c99b;margin-left:auto;box-shadow:0 0 0 4px #89c99b20}.nav-label{font-size:9px;font-weight:800;letter-spacing:1.8px;color:#74877b;padding:0 11px 10px}.nav-list{display:grid;gap:5px}.nav-item{height:44px;width:100%;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:12px;border:0;text-align:left;background:transparent;color:#9aada2;font-size:12px;font-weight:600}.nav-item:hover{background:#25352e;color:#edf4eb}.nav-item.active{background:#2c4035;color:#c5e1c8;box-shadow:inset 3px 0 var(--green)}.nav-item .nav-count{margin-left:auto;color:var(--muted);font-size:10px}.sidebar-bottom{margin-top:auto}.quote-card{padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(140deg,#23362c,#1b2924)}.quote-symbol{color:var(--green);font:800 26px Georgia}.quote-card p{font-size:11px;line-height:1.6;color:#b6c6b9;margin:5px 0 0}.save-note{padding:16px 5px 0;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:7px}.save-note i{width:6px;height:6px;border-radius:50%;background:var(--green-strong)}
+    main{width:100%;max-width:1240px;padding:34px 42px 50px;margin:0 auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:27px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:var(--green);font-weight:800;margin:0 0 8px}.page-head h1{font:800 clamp(26px,3vw,34px) Manrope,sans-serif;letter-spacing:-1.4px;margin:0}.page-head p.sub{color:var(--muted);font-size:13px;margin:8px 0 0}.mood-badge{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:#c6d4c9;font-size:11px;white-space:nowrap}.mood-badge i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+    .hero-grid{display:grid;grid-template-columns:1.55fr .9fr;gap:16px}.room-card,.money-card,.info-card,.panel,.stat-card,.activity-card,.job-card,.achievement-card{border:1px solid var(--line);background:#1a2823;border-radius:var(--radius)}.room-card{min-height:286px;overflow:hidden;display:grid;grid-template-columns:1.06fr .94fr}.room-art{position:relative;overflow:hidden;min-height:286px;background:linear-gradient(180deg,#728d81 0%,#9caf94 61%,#667b65 61%,#526b57 100%)}.room-art:before{content:"";position:absolute;left:-15%;right:-10%;bottom:35px;height:9px;background:#405b48;transform:rotate(-2deg);opacity:.7}.wall-frame{position:absolute;top:28px;left:25px;width:105px;height:87px;border:7px solid #ede2bd;border-bottom-width:10px;background:linear-gradient(135deg,#8caab0 0 45%,#e0c89a 46% 53%,#9eae83 54%);box-shadow:0 5px 0 #647b69}.window-cross:before,.window-cross:after{content:"";position:absolute;background:#e9dfc5}.window-cross:before{width:5px;height:100%;left:50%;top:0}.window-cross:after{height:5px;width:100%;left:0;top:49%}.shelf{position:absolute;right:23px;top:60px;width:83px;height:8px;background:#72563b;box-shadow:0 7px #3f4b37}.shelf:before{content:"";position:absolute;left:13px;bottom:6px;width:25px;height:31px;background:#6c9c79;border-radius:13px 13px 3px 3px;box-shadow:34px 6px #b78f63}.room-bed{position:absolute;left:12%;bottom:37px;width:69%;height:79px;border-radius:14px 14px 3px 3px;background:#d5c6a8;box-shadow:0 12px 0 #66543f}.room-bed:before{content:"";position:absolute;left:0;top:0;bottom:0;width:25%;border-radius:12px 0 0 0;background:#8da69a}.pillow{position:absolute;left:8px;top:8px;width:45px;height:20px;border-radius:8px;background:#eee4cb}.blanket{position:absolute;left:30%;right:0;top:0;bottom:0;background:#6f8b78;border-radius:0 13px 0 0}.person{position:absolute;bottom:115px;left:53%;width:47px;height:94px;z-index:2}.person-head{position:absolute;left:9px;top:0;width:30px;height:34px;border-radius:45% 45% 48% 48%;background:#d6a47c;box-shadow:inset 0 -4px #b98062}.person-hair{position:absolute;z-index:2;left:7px;top:-3px;width:33px;height:15px;border-radius:50% 50% 20% 20%;background:#45382e}.person-body{position:absolute;left:1px;top:31px;width:46px;height:55px;border-radius:15px 15px 5px 5px;background:#526e61}.person-legs{position:absolute;left:5px;top:78px;width:15px;height:20px;background:#42463e;box-shadow:21px 0 #42463e}.plant{position:absolute;bottom:47px;right:7%;width:29px;height:42px}.plant:before{content:"";position:absolute;bottom:0;left:3px;width:24px;height:20px;background:#b68c67;border-radius:3px 3px 7px 7px}.plant:after{content:"";position:absolute;bottom:17px;left:11px;width:6px;height:27px;background:#426d4d;transform:rotate(8deg);box-shadow:-10px 7px 0 -1px #4c8057,9px 3px 0 -1px #4c8057}.room-caption{position:absolute;left:13px;bottom:12px;display:flex;align-items:center;gap:6px;color:#f1f5e9;font-size:10px;font-weight:700;text-shadow:0 1px 4px #26372c}.room-copy{padding:28px 25px;display:flex;flex-direction:column;justify-content:center}.kicker{font-size:9px;color:var(--green);letter-spacing:1.5px;font-weight:800}.room-copy h2{font:800 23px/1.2 Manrope;margin:11px 0 9px;letter-spacing:-.8px}.room-copy p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.tag-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}.tag{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:#becdbf;font-size:10px}.side-stack{display:grid;gap:14px;grid-template-rows:1fr auto}.money-card{padding:20px 21px;background:linear-gradient(145deg,#31493a,#20342a);display:flex;flex-direction:column;justify-content:space-between}.card-top{display:flex;align-items:center;justify-content:space-between;color:#b4c8b7;font-weight:800;font-size:9px;letter-spacing:1.3px}.money-icon{display:grid;place-items:center;width:33px;height:33px;border-radius:11px;background:#9bc6a41c;color:var(--green)}.money-value{font:800 clamp(27px,3.2vw,35px) Manrope;letter-spacing:-1px;margin:18px 0 5px;color:#eff4e9}.money-foot{display:flex;justify-content:space-between;align-items:center;color:#b4c8b7;font-size:10px}.money-foot strong{color:#c6e0c7;font-size:10px}.info-card{padding:14px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:11px 7px}.mini-info{display:flex;gap:8px;align-items:center;min-width:0}.mini-icon{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#293b33;color:#acc9ae;display:grid;place-items:center}.mini-info small{display:block;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.8px}.mini-info strong{display:block;margin-top:3px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .section{margin-top:29px}.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}.section-head h2{font:800 18px Manrope;letter-spacing:-.5px;margin:5px 0 0}.link-btn{border:0;background:none;color:var(--green);display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;padding:5px 0}.link-btn:hover{color:#d0ead1}.needs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.need{padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#192621}.need-top{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#c0cec2}.need-top strong{font-size:11px;color:var(--text)}.bar{height:6px;border-radius:999px;background:#304139;margin-top:12px;overflow:hidden}.bar>span{display:block;height:100%;width:0;border-radius:999px;background:var(--green-strong);transition:width .35s ease}.bar.low>span{background:var(--red)}.bar.mid>span{background:var(--gold)}.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick{display:flex;align-items:center;gap:13px;text-align:left;background:#1a2823;border:1px solid var(--line);border-radius:15px;padding:16px;color:var(--text);min-width:0;transition:.18s}.quick:hover,.activity-card:hover,.job-card:hover{transform:translateY(-2px);border-color:#678270}.quick-icon{width:38px;height:38px;border-radius:12px;flex:0 0 38px;display:grid;place-items:center;color:var(--green);background:#31473a}.quick strong{display:block;font-size:11px}.quick small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.quick-arrow{margin-left:auto;color:#718779}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{padding:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.panel-head h3{font:700 14px Manrope;margin:4px 0 0}.friend-row{display:flex;align-items:center;gap:11px}.friend-avatar{width:38px;height:38px;border-radius:13px;background:#aabbb0;color:#26372d;display:grid;place-items:center;font:800 16px Manrope}.friend-meta{flex:1}.friend-meta strong{display:block;font-size:11px}.friend-meta small{display:block;margin-top:4px;color:var(--muted);font-size:10px}.bond-num{font:800 14px Manrope;color:var(--green)}.bond-track{margin-top:13px;height:5px;background:#304139;border-radius:99px;overflow:hidden}.bond-track span{display:block;height:100%;background:var(--green-strong);border-radius:99px}.panel-copy{color:var(--muted);font-size:11px;line-height:1.65;margin:0 0 15px}.outline-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid #5c7964;border-radius:10px;color:#c6e1ca;font-size:10px;font-weight:700;padding:9px 12px}.outline-btn:hover{background:#2b4034}.done-label{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--green)}
+    .log-list{display:grid;gap:0}.log-entry{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #2b3b34}.log-entry:last-child{border:0;padding-bottom:0}.log-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:0 0 8px;background:#92bd9a}.log-dot.money{background:var(--gold)}.log-dot.social{background:var(--blue)}.log-dot.event{background:#d79484}.log-copy{font-size:11px;color:#d1dbd2;line-height:1.55}.log-copy small{display:block;color:#819589;font-size:9px;margin-top:3px}.empty-log{font-size:11px;color:var(--muted);padding:16px 0}
+    .activity-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.activity-card{padding:17px;display:flex;gap:14px;transition:.18s}.activity-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:#2b4035;color:var(--green)}.activity-main{flex:1;min-width:0}.activity-top{display:flex;justify-content:space-between;gap:10px}.activity-top h3{margin:2px 0 0;font:700 13px Manrope}.activity-cost{color:var(--gold);font-size:10px;font-weight:700;white-space:nowrap}.activity-card p{font-size:10px;line-height:1.6;color:var(--muted);margin:8px 0 12px}.activity-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.activity-meta{font-size:9px;color:#8fa295}.action-btn{border:0;background:var(--green);color:#1b2a20;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:800}.action-btn:hover{background:#b4dab9}.action-btn.secondary{background:#30483a;color:#c5dfc8}.action-btn.secondary:hover{background:#3c5a47}
+    .career-intro{padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(130deg,#24392e,#1a2923);margin-bottom:16px}.career-intro h2{font:800 18px Manrope;margin:6px 0}.career-intro p{font-size:11px;color:var(--muted);line-height:1.6;margin:0;max-width:650px}.current-job{display:flex;align-items:center;gap:13px;margin-top:15px;padding-top:15px;border-top:1px solid #526b573e}.job-symbol{width:40px;height:40px;border-radius:13px;background:#385342;color:var(--green);display:grid;place-items:center}.job-list{display:grid;gap:12px}.job-card{padding:17px;display:grid;grid-template-columns:1fr auto;gap:12px;transition:.18s}.job-head{display:flex;align-items:center;gap:11px}.job-head h3{font:700 13px Manrope;margin:0}.job-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.job-card p{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 10px}.requirements{display:flex;flex-wrap:wrap;gap:6px}.requirement{font-size:9px;border-radius:6px;padding:5px 7px;background:#26372f;color:#9fb1a3}.requirement.met{color:#a9d5b1;background:#2b4935}.job-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.salary{font:800 17px Manrope;color:var(--gold)}.salary small{font:500 9px 'DM Sans';color:var(--muted)}.locked{color:#d5a08d;font-size:9px}
+    .social-hero{display:grid;grid-template-columns:1fr .8fr;gap:14px}.social-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:#1b2a24}.social-main{display:flex;align-items:center;gap:14px}.social-avatar{width:58px;height:58px;border-radius:18px;background:#adbdad;color:#283d2f;display:grid;place-items:center;font:800 24px Manrope}.social-main h2{font:800 17px Manrope;margin:0}.social-main p{font-size:10px;color:var(--muted);margin:5px 0 0}.social-card .bond-track{height:7px;margin:18px 0 8px}.social-card .panel-copy{margin:9px 0 0}.locked-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:21px;border:1px dashed #52675a;border-radius:17px;background:#1b2923}.locked-card .big-lock{width:38px;height:38px;border-radius:12px;background:#304337;display:grid;place-items:center;color:var(--gold);margin-bottom:14px}.locked-card h3{font:700 14px Manrope;margin:0 0 7px}.locked-card p{font-size:10px;color:var(--muted);line-height:1.6;margin:0}
+    .progress-top{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px}.progress-stat{padding:18px;border:1px solid var(--line);border-radius:15px;background:#1b2923}.progress-stat small{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px}.progress-stat strong{display:block;font:800 25px Manrope;margin-top:8px}.progress-stat span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.achievement-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.achievement-card{padding:15px;display:flex;align-items:center;gap:12px}.achievement-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#2b3c32;color:#788d7c}.achievement-card.done .achievement-icon{background:#304d39;color:#b3dbb8}.achievement-card strong{display:block;font-size:11px}.achievement-card small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.achievement-check{margin-left:auto;color:var(--green)}
+    .footer{display:flex;justify-content:space-between;gap:12px;padding-top:25px;margin-top:28px;border-top:1px solid #30443b88;color:#73877b;font-size:9px}.mobile-nav{display:none}
+    .modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#09120edb;backdrop-filter:blur(10px)}.modal{width:min(500px,100%);padding:27px;border:1px solid #455e4e;border-radius:23px;background:#1a2923;box-shadow:var(--shadow)}.modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.modal h2{font:800 24px Manrope;letter-spacing:-.8px;margin:7px 0}.modal .modal-intro{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 19px}.close-modal{border:1px solid var(--line);background:#23352b;color:var(--muted);width:32px;height:32px;border-radius:10px}.form-label{display:block;margin:15px 0 7px;font-size:10px;font-weight:700;color:#c9d4ca}.text-input{width:100%;height:43px;background:#111d18;border:1px solid #3b5143;color:var(--text);border-radius:11px;padding:0 12px;font-size:12px}.choice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{padding:11px 9px;text-align:left;border:1px solid var(--line);border-radius:11px;background:#1e3027;color:#aabaae}.choice strong{display:block;font-size:10px;color:var(--text)}.choice small{display:block;margin-top:5px;font-size:9px;line-height:1.4}.choice.selected{border-color:var(--green);background:#2b4334;box-shadow:inset 0 0 0 1px var(--green)}.submit-btn{width:100%;height:46px;margin-top:21px;border:0;border-radius:12px;background:var(--green);color:#17271d;font-weight:800;font-size:12px}.submit-btn:hover{background:#b7dcb9}.toast{position:fixed;z-index:60;bottom:24px;left:50%;transform:translateX(-50%);max-width:min(500px,calc(100vw - 30px));background:#e1f0df;color:#1a3021;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:11px;font-weight:700;display:flex;align-items:center;gap:9px}.hidden{display:none!important}
+    @media(max-width:1050px){main{padding:29px 25px 45px}.layout{grid-template-columns:210px minmax(0,1fr)}.hero-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.money-card{min-height:150px}.info-card{align-content:center}.room-card{min-height:245px}.room-art{min-height:245px}}
+    @media(max-width:760px){.topbar{height:65px;padding:0 16px}.date-pill{display:none}.layout{display:block;min-height:calc(100vh - 65px)}.sidebar{display:none}main{padding:26px 16px 105px}.page-head{align-items:flex-start}.page-head h1{font-size:28px}.page-head p.sub{max-width:420px;font-size:11px;line-height:1.5}.mood-badge{font-size:0;padding:10px}.mood-badge i{width:8px;height:8px}.hero-grid{grid-template-columns:1fr}.room-card{grid-template-columns:1fr;min-height:unset}.room-art{min-height:210px}.room-copy{padding:20px}.room-copy h2{font-size:20px}.side-stack{grid-template-columns:1fr 1fr;gap:9px}.money-card{padding:14px;min-height:145px}.money-value{font-size:25px}.money-foot{font-size:9px;gap:5px}.info-card{padding:12px 10px;grid-template-columns:1fr}.mini-icon{width:26px;height:26px;flex-basis:26px}.mini-info small{font-size:7px}.mini-info strong{font-size:9px}.needs-grid{grid-template-columns:repeat(2,1fr);gap:8px}.need{padding:12px}.quick-grid{grid-template-columns:1fr;gap:8px}.quick{padding:12px}.two-col,.social-hero,.progress-top{grid-template-columns:1fr}.activity-grid{grid-template-columns:1fr}.achievement-grid{grid-template-columns:1fr}.job-card{grid-template-columns:1fr auto}.job-right{min-width:85px}.section{margin-top:24px}.section-head h2{font-size:16px}.footer{padding-bottom:10px}.footer span:last-child{display:none}.mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#111b17f5;border-top:1px solid var(--line);backdrop-filter:blur(16px)}.mobile-nav button{border:0;background:transparent;color:#819488;display:grid;justify-items:center;gap:4px;padding:6px 0;font-size:8px}.mobile-nav button.active{color:var(--green)}.modal{padding:21px}.choice-row{gap:6px}.choice{padding:9px 7px}.top-right{gap:6px}.pill{padding:8px 10px;font-size:10px}.quiet-btn{width:36px;padding:0;font-size:0}.quiet-btn:after{content:"+";font-size:19px}.brand-name{font-size:15px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Idle Guy Life">
+      <span class="brand-mark">✦</span>
+      <span><span class="brand-name">idle guy life</span><span class="brand-tag">UNA VIDA, MIL CAMINOS</span></span>
+    </a>
+    <div class="top-right">
+      <div class="pill" id="date-pill">◷ <span class="live-date">1 de Enero de 2026</span></div>
+      <div class="pill">◷ <strong class="live-time">08:00</strong></div>
+      <div class="pill money-pill">◈ <strong class="live-money">0 $</strong></div>
+      <button class="quiet-btn" data-action="new-life" title="Nueva partida">Nueva vida</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="profile-box">
+        <div class="avatar" id="side-avatar">A</div>
+        <div class="profile-meta"><strong id="side-name">Alex</strong><small><span id="side-age">18</span> años · <span id="side-personality">Tranquilo</span></small></div>
+        <span class="live-dot"></span>
+      </div>
+      <div class="nav-label">TU VIDA</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="overview"><span>⌂</span> Resumen</button>
+        <button class="nav-item" data-tab="activities"><span>✳</span> Actividades</button>
+        <button class="nav-item" data-tab="career"><span>▣</span> Trabajo</button>
+        <button class="nav-item" data-tab="social"><span>♡</span> Relaciones</button>
+        <button class="nav-item" data-tab="progress"><span>☆</span> Progreso</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="quote-card"><div class="quote-symbol">“</div><p>Las pequeñas decisiones de hoy construyen la vida de mañana.</p></div>
+        <div class="save-note"><i></i> Partida guardada en este dispositivo</div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <div class="page-head">
+        <div><div class="eyebrow">TU HISTORIA · <span class="live-date">1 DE ENERO DE 2026</span></div><h1 id="page-title">Hola, Alex.</h1><p class="sub" id="page-subtitle">No tienes que tenerlo todo claro. Solo dar el siguiente paso.</p></div>
+        <div class="mood-badge"><i></i><span class="live-mood">De buen ánimo</span></div>
+      </div>
+      <div id="page-content"></div>
+      <footer class="footer"><span>Idle Guy Life · Versión 0.1</span><span>Tu partida se guarda automáticamente</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="active" data-tab="overview"><span>⌂</span><span>Resumen</span></button>
+    <button data-tab="activities"><span>✳</span><span>Actividades</span></button>
+    <button data-tab="career"><span>▣</span><span>Trabajo</span></button>
+    <button data-tab="social"><span>♡</span><span>Relaciones</span></button>
+    <button data-tab="progress"><span>☆</span><span>Progreso</span></button>
+  </nav>
+</div>
+
+<div class="modal-backdrop hidden" id="setup-modal">
+  <form class="modal" id="setup-form">
+    <div class="modal-top"><div><div class="eyebrow">TU HISTORIA EMPIEZA AQUÍ</div><h2>Crea tu personaje</h2></div><button class="close-modal hidden" type="button" id="close-setup">×</button></div>
+    <p class="modal-intro">Empiezas con 18 años, sin dinero y sin trabajo. Tu personalidad y tus decisiones marcarán el camino.</p>
+    <label class="form-label" for="player-name">¿Cómo te llamas?</label>
+    <input class="text-input" id="player-name" maxlength="22" placeholder="Tu nombre" value="Alex" required>
+    <div class="form-label">Elige tu personalidad</div>
+    <div class="choice-row">
+      <button class="choice selected" type="button" data-choice="personality" data-value="balanced"><strong>Tranquilo</strong><small>Más energía y salud inicial.</small></button>
+      <button class="choice" type="button" data-choice="personality" data-value="ambitious"><strong>Ambicioso</strong><small>Aprendes y progresas rápido.</small></button>
+      <button class="choice" type="button" data-choice="personality" data-value="social"><strong>Sociable</strong><small>Mejor carisma y amistades.</small></button>
+    </div>
+    <div class="form-label">Tono de piel</div>
+    <div class="choice-row">
+      <button class="choice selected" type="button" data-choice="appearance" data-value="warm"><strong>Cálido</strong><small>Un tono natural.</small></button>
+      <button class="choice" type="button" data-choice="appearance" data-value="olive"><strong>Oliva</strong><small>Un tono medio.</small></button>
+      <button class="choice" type="button" data-choice="appearance" data-value="cool"><strong>Frío</strong><small>Un tono claro.</small></button>
+    </div>
+    <button class="submit-btn" type="submit">Comenzar mi vida →</button>
+  </form>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SAVE_KEY = "idle-guy-life-static-v1";
+  const GAME_MINUTES_PER_SECOND = 1;
+  const OFFLINE_CAP_SECONDS = 12 * 60 * 60;
+  const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+  const jobs = [
+    {id:"courier",title:"Repartidor",company:"Mensajería local",salary:48,description:"Un comienzo sencillo para ganar experiencia y estabilidad.",requirements:{skill:4,strength:10},badge:"Primer empleo"},
+    {id:"shop",title:"Dependiente",company:"Tienda de barrio",salary:68,description:"Trata con clientes, aprende y mejora tu carisma.",requirements:{skill:14,charisma:18},badge:"Atención al cliente"},
+    {id:"office",title:"Auxiliar de oficina",company:"Norte & Asociados",salary:96,description:"Organiza tareas y empieza a construir una carrera.",requirements:{skill:28,intelligence:30},badge:"Oficina"},
+    {id:"developer",title:"Desarrollador junior",company:"Pixel North",salary:152,description:"Convierte tus conocimientos en una profesión con futuro.",requirements:{skill:48,intelligence:48},badge:"Tecnología"},
+    {id:"manager",title:"Jefe de equipo",company:"Pixel North",salary:235,description:"Lidera un equipo y hazte un nombre en tu sector.",requirements:{skill:68,intelligence:58,charisma:45,reputation:20},badge:"Ascenso"}
+  ];
+
+  const activities = [
+    {id:"gig",title:"Hacer una chapuza",desc:"Busca un trabajo puntual y gana algo de dinero. No necesitas experiencia.",time:"4 horas",reward:"+26 $",icon:"◈",category:"Dinero"},
+    {id:"work",title:"Completar un turno",desc:"Ve a trabajar, gana un extra y mejora tu reputación profesional.",time:"6 horas",reward:"Dinero + experiencia",icon:"▣",category:"Trabajo"},
+    {id:"sleep",title:"Dormir",desc:"Recupera energía y cuida tu salud. A veces lo mejor es parar.",time:"8 horas",reward:"Mucha energía",icon:"☾",category:"Descanso"},
+    {id:"rest",title:"Tomarte un descanso",desc:"Desconecta un rato y recupera parte de tus fuerzas.",time:"3 horas",reward:"Energía y ánimo",icon:"☕",category:"Descanso"},
+    {id:"eat",title:"Comer algo",desc:"Compra una comida sencilla para recuperar hambre y energía.",time:"30 minutos",reward:"−7 $ · +43 hambre",icon:"⌁",category:"Necesidades"},
+    {id:"train",title:"Entrenar",desc:"Mejora tu fuerza y tu salud con una sesión corta.",time:"1 h 30 min",reward:"+5 fuerza",icon:"✳",category:"Salud"},
+    {id:"study",title:"Estudiar",desc:"Aprende algo útil y mejora tu inteligencia y habilidad laboral.",time:"2 h 30 min",reward:"+4 inteligencia",icon:"▤",category:"Aprendizaje"},
+    {id:"socialize",title:"Quedar con Lucas",desc:"Pasa tiempo con tu amigo, mejora el vínculo y despeja la cabeza.",time:"1 h 30 min",reward:"+amistad · +carisma",icon:"♡",category:"Social"},
+    {id:"shower",title:"Ducharte",desc:"Una ducha rápida para despejarte y sentirte mejor.",time:"30 minutos",reward:"+ánimo",icon:"✧",category:"Rutina"},
+    {id:"date",title:"Tener una cita",desc:"Da un paso más en tu relación cuando exista confianza suficiente.",time:"2 horas",reward:"+felicidad",icon:"♥",category:"Relaciones"}
+  ];
+
+  const achievements = [
+    {id:"cash",title:"Primeros ingresos",desc:"Gana tu primer dinero.",test:s=>s.totalEarned>0},
+    {id:"job",title:"Vida laboral",desc:"Consigue tu primer empleo.",test:s=>!!s.jobId},
+    {id:"friend",title:"Una buena amistad",desc:"Llega a 50 puntos de amistad.",test:s=>s.friendBond>=50},
+    {id:"skill",title:"Aprendiz constante",desc:"Alcanza 25 puntos de habilidad laboral.",test:s=>s.stats.skill>=25},
+    {id:"savings",title:"Ahorrador",desc:"Guarda 500 $ al mismo tiempo.",test:s=>s.money>=500},
+    {id:"home",title:"Independencia",desc:"Compra tu propia vivienda.",test:s=>s.homeLevel===2}
+  ];
+
+  const labels = {energy:"Energía",hunger:"Hambre",health:"Salud",happiness:"Felicidad",intelligence:"Inteligencia",strength:"Fuerza",charisma:"Carisma",skill:"Habilidad laboral",reputation:"Reputación"};
+  const stateNames = {balanced:"Tranquilo",ambitious:"Ambicioso",social:"Sociable"};
+  let game = null;
+  let tab = "overview";
+  let toastTimer = 0;
+  let lastTick = Date.now();
+
+  const clamp = n => Math.max(0,Math.min(100,n));
+  const money = n => Math.round(n).toLocaleString("es-ES")+" $";
+  const pad = n => String(n).padStart(2,"0");
+  const safe = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const dateText = () => game.day+" de "+MONTHS[game.month]+" de "+game.year;
+  const timeText = () => pad(game.hour)+":"+pad(game.minute);
+  const currentJob = () => jobs.find(j=>j.id===game.jobId);
+  const mood = () => game.stats.happiness>=82?"Radiante":game.stats.happiness>=62?"De buen ánimo":game.stats.happiness>=42?"Normal":game.stats.happiness>=22?"Desanimado":"Muy bajo de ánimo";
+  const homeName = () => game.homeLevel===2?"Piso propio":game.homeLevel===1?"Estudio alquilado":"Habitación en casa de tus padres";
+
+  function log(text,kind="life"){
+    game.log.unshift({text,kind,day:game.totalDays+1});
+    game.log=game.log.slice(0,36);
+  }
+
+  function createLife(name,personality,appearance){
+    const stats={energy:88,hunger:76,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0};
+    if(personality==="ambitious"){stats.skill+=6;stats.intelligence+=3;}
+    if(personality==="social"){stats.charisma+=8;stats.happiness+=5;}
+    if(personality==="balanced"){stats.energy+=5;stats.health+=2;}
+    game={version:1,name:name.trim().slice(0,22)||"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,totalDays:0,money:0,totalEarned:0,stats,personality,appearance,jobId:null,friendBond:personality==="social"?22:12,hasPartner:false,homeLevel:0,log:[],savedAt:Date.now()};
+    log("Has empezado una nueva vida. Todo está por construir.","system");
+    log("Tu familia te deja quedarte en una habitación mientras encuentras trabajo.");
+    save();
+    render();
+    notify("Tu nueva historia acaba de empezar.");
+  }
+
+  function save(){
+    if(!game)return;
+    game.savedAt=Date.now();
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(game));}catch(e){}
+  }
+
+  function load(){
+    try{
+      const raw=localStorage.getItem(SAVE_KEY);
+      if(!raw)return false;
+      const parsed=JSON.parse(raw);
+      if(parsed.version!==1||!parsed.stats||!parsed.name)return false;
+      game={...parsed,stats:{energy:80,hunger:70,health:90,happiness:60,intelligence:15,strength:15,charisma:15,skill:0,reputation:0,...parsed.stats},log:Array.isArray(parsed.log)?parsed.log:[]};
+      const elapsed=Math.max(0,Math.min((Date.now()-(Number(parsed.savedAt)||Date.now()))/1000,OFFLINE_CAP_SECONDS));
+      if(elapsed>0)advance(Math.floor(elapsed*GAME_MINUTES_PER_SECOND),false);
+      if(elapsed>90)log("Mientras no estabas, tu vida avanzó "+Math.round(elapsed/60)+" minutos. El mundo siguió girando.","system");
+      save();
+      return true;
+    }catch(e){return false;}
+  }
+
+  function triggerEvent(){
+    const roll=Math.random();
+    if(roll<.34){game.stats.hunger=clamp(game.stats.hunger+16);game.stats.happiness=clamp(game.stats.happiness+4);log("Tu madre ha preparado comida de más y te ha guardado un plato.","event");}
+    else if(roll<.68){game.stats.happiness=clamp(game.stats.happiness+7);game.friendBond=clamp(game.friendBond+4);log("Lucas te ha enviado un mensaje. Hablar un rato te ha levantado el ánimo.","social");}
+    else if(game.money>=10){game.money-=10;log("Has tenido un pequeño gasto imprevisto de 10 $.","event");}
+    else{game.stats.happiness=clamp(game.stats.happiness+3);log("Has encontrado una oferta interesante para tu futuro. Te has motivado.","event");}
+  }
+
+  function nextDay(){
+    game.totalDays++;game.day++;
+    if(game.day>30){
+      game.day=1;game.month++;
+      if(game.month>11){game.month=0;game.year++;game.age++;log("Hoy cumples "+game.age+" años. Un año más de experiencias.","event");}
+      if(game.homeLevel===1){
+        const rent=90,paid=Math.min(game.money,rent);game.money-=paid;
+        if(paid<rent){game.stats.happiness=clamp(game.stats.happiness-5);log("No has podido cubrir todo el alquiler del estudio. Tendrás que ponerte al día.","event");}
+        else log("Has pagado 90 $ de alquiler mensual.","money");
+      }
+    }
+    if(game.jobId){
+      const job=currentJob();
+      if(job){game.money+=job.salary;game.totalEarned+=job.salary;log("Has cobrado "+money(job.salary)+" por tu jornada laboral.","money");}
+    }
+    game.friendBond=clamp(game.friendBond-.08);
+    game.stats.happiness=clamp(game.stats.happiness-.12);
+    if(Math.random()<.055)triggerEvent();
+  }
+
+  function advance(minutes,shouldRender=true){
+    let remaining=Math.max(0,Math.floor(minutes));
+    while(remaining>0){
+      const step=Math.min(remaining,60-game.minute),hours=step/60;
+      game.minute+=step;
+      game.stats.energy=clamp(game.stats.energy-.72*hours);
+      game.stats.hunger=clamp(game.stats.hunger-1.08*hours);
+      game.stats.happiness=clamp(game.stats.happiness-.15*hours);
+      if(game.stats.hunger<13)game.stats.health=clamp(game.stats.health-.58*hours);
+      if(game.stats.energy<10)game.stats.health=clamp(game.stats.health-.4*hours);
+      if(game.stats.hunger>50&&game.stats.energy>40)game.stats.health=clamp(game.stats.health+.06*hours);
+      remaining-=step;
+      if(game.minute>=60){game.minute=0;game.hour++;if(game.hour>=24){game.hour=0;nextDay();}}
+    }
+    if(shouldRender){save();syncLive();renderPage();}
+  }
+
+  function doActivity(id){
+    const s=game.stats;
+    let duration=0,text="",kind="life";
+    switch(id){
+      case "gig":
+        duration=240;game.money+=26;game.totalEarned+=26;s.skill=clamp(s.skill+2);s.reputation=clamp(s.reputation+1);text="Has hecho una chapuza de cuatro horas y has ganado 26 $.";kind="money";break;
+      case "work":{
+        const job=currentJob();if(!job){notify("Todavía no tienes empleo. Busca una oportunidad primero.");return;}
+        duration=360;const earned=Math.round(job.salary*.35);game.money+=earned;game.totalEarned+=earned;s.skill=clamp(s.skill+3);s.reputation=clamp(s.reputation+2);text="Has completado un turno en "+job.company+" y has ganado "+money(earned)+" extra.";kind="money";break;
+      }
+      case "sleep":duration=480;text="Has dormido ocho horas. Te has levantado con fuerzas renovadas.";break;
+      case "rest":duration=180;text="Has dedicado un rato a descansar y desconectar.";break;
+      case "eat":if(game.money<7){notify("No tienes suficiente dinero. Haz una chapuza para comprar algo de comer.");return;}duration=30;game.money-=7;s.hunger=clamp(s.hunger+43);s.energy=clamp(s.energy+4);s.happiness=clamp(s.happiness+2);text="Has comprado algo de comer por 7 $.";kind="money";break;
+      case "train":if(s.energy<15){notify("Estás demasiado cansado para entrenar. Descansa un poco.");return;}duration=90;s.strength=clamp(s.strength+5);s.health=clamp(s.health+2);s.happiness=clamp(s.happiness+3);text="Has entrenado un rato. Tu condición física está mejorando.";break;
+      case "study":if(s.energy<12){notify("Te falta energía para concentrarte. Descansa primero.");return;}duration=150;s.intelligence=clamp(s.intelligence+4);s.skill=clamp(s.skill+3);text="Has estudiado y aprendido algo nuevo. Cada día sabes un poco más.";break;
+      case "socialize":duration=90;s.happiness=clamp(s.happiness+12);s.charisma=clamp(s.charisma+3);game.friendBond=clamp(game.friendBond+13);text="Has quedado con Lucas. La amistad entre vosotros se está haciendo más fuerte.";kind="social";break;
+      case "shower":duration=30;s.happiness=clamp(s.happiness+4);s.reputation=clamp(s.reputation+1);text="Una ducha rápida te ha despejado y te ha hecho sentir mejor.";break;
+      case "date":
+        if(game.friendBond<75&&!game.hasPartner){notify("Primero necesitas estrechar más la amistad con Lucas.");return;}
+        if(game.money<18){notify("Necesitas 18 $ para organizar una cita.");return;}
+        duration=120;game.money-=18;game.hasPartner=true;game.friendBond=clamp(game.friendBond+9);s.happiness=clamp(s.happiness+18);s.charisma=clamp(s.charisma+2);text="Habéis pasado una tarde especial. Tu relación ha dado un paso adelante.";kind="social";break;
+      default:return;
+    }
+    advance(duration,false);
+    if(id==="sleep")s.energy=clamp(s.energy+70);
+    if(id==="rest")s.energy=clamp(s.energy+27);
+    if(id==="eat")s.hunger=clamp(s.hunger+13);
+    if(id==="train")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger-9);
+    if(id==="study")s.energy=clamp(s.energy-18),s.hunger=clamp(s.hunger-8);
+    if(id==="socialize")s.energy=clamp(s.energy-9),s.hunger=clamp(s.hunger-5);
+    if(id==="work")s.energy=clamp(s.energy-22),s.hunger=clamp(s.hunger-17);
+    if(id==="gig")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger-11);
+    log(text,kind);save();render();notify(text);
+  }
+
+  function applyJob(id){
+    const job=jobs.find(j=>j.id===id);if(!job)return;
+    if(game.jobId===id){notify("Ya trabajas en ese puesto.");return;}
+    const missing=Object.entries(job.requirements).filter(([key,val])=>game.stats[key]<val);
+    if(missing.length){notify("Aún no cumples los requisitos. Mejora tus habilidades y vuelve a intentarlo.");return;}
+    game.jobId=id;log("¡Te han contratado como "+job.title+" en "+job.company+"! Cobrarás "+money(job.salary)+" por día de juego.","money");save();render();notify("Nuevo empleo: "+job.title);
+  }
+
+  function improveHome(){
+    if(game.homeLevel===0){
+      if(game.money<250){notify("Necesitas 250 $ para pagar la fianza y mudarte a un estudio.");return;}
+      game.money-=250;game.homeLevel=1;game.stats.happiness=clamp(game.stats.happiness+8);log("Te has mudado a tu primer estudio. Recuerda pagar el alquiler mensual.","life");notify("¡Ya tienes tu propio estudio!");
+    }else if(game.homeLevel===1){
+      if(game.money<4000){notify("Necesitas 4.000 $ para dar la entrada de tu propio piso.");return;}
+      game.money-=4000;game.homeLevel=2;game.stats.happiness=clamp(game.stats.happiness+12);log("Has comprado tu primer piso. Ya no tienes que pagar alquiler.","life");notify("¡Has comprado tu primer piso!");
+    }else{notify("Ya tienes una vivienda propia.");return;}
+    save();render();
+  }
+
+  function statBar(key,value){
+    const tone=value<25?"low":value<50?"mid":"";
+    return '<div class="need" data-stat="'+key+'"><div class="need-top"><span>'+labels[key]+'</span><strong class="stat-value">'+Math.round(value)+'%</strong></div><div class="bar '+tone+'"><span style="width:'+value+'%"></span></div></div>';
+  }
+  function sectionHead(kicker,title,action=""){return '<div class="section-head"><div><div class="kicker">'+kicker+'</div><h2>'+title+'</h2></div>'+action+'</div>';}
+  function logMarkup(){
+    return game.log.length?'<div class="log-list">'+game.log.slice(0,6).map(entry=>'<div class="log-entry"><span class="log-dot '+entry.kind+'"></span><div class="log-copy">'+safe(entry.text)+'<small>Día '+entry.day+'</small></div></div>').join("")+'</div>':'<div class="empty-log">Aún no ha pasado nada. Tu historia empieza ahora.</div>';
+  }
+  function needOverview(){
+    return ['energy','hunger','health','happiness'].map(k=>statBar(k,game.stats[k])).join("");
+  }
+  function homeMarkup(){
+    const job=currentJob(),homeTarget=game.homeLevel===0?"Independizarte":game.homeLevel===1?"Comprar tu piso":"Tu propio hogar",homeDesc=game.homeLevel===0?"Ahorra 250 $ para mudarte a un pequeño estudio.":game.homeLevel===1?"Ahorra 4.000 $ para comprar una vivienda propia.":"Has conseguido un lugar que puedes llamar tuyo.";
+    return '<section class="hero-grid"><div class="room-card"><div class="room-art"><div class="wall-frame"><span class="window-cross"></span></div><div class="shelf"></div><div class="plant"></div><div class="room-bed"><span class="pillow"></span><span class="blanket"></span></div><div class="person"><span class="person-hair"></span><span class="person-head"></span><span class="person-body"></span><span class="person-legs"></span></div><div class="room-caption">⌂ '+homeName()+'</div></div><div class="room-copy"><span class="kicker">EL COMIENZO DE TODO</span><h2>Una vida por construir.</h2><p>Hoy puede parecer un día cualquiera, pero cada decisión te acerca a la persona que quieres ser.</p><div class="tag-row"><span class="tag">♙ '+game.age+' años</span><span class="tag">☺ '+mood()+'</span></div></div></div><div class="side-stack"><div class="money-card"><div class="card-top"><span>DINERO DISPONIBLE</span><span class="money-icon">◈</span></div><div class="money-value live-money">'+money(game.money)+'</div><div class="money-foot"><span>'+(job?"+"+money(job.salary)+" / día":"Sin ingresos fijos todavía")+'</span><strong>↗</strong></div></div><div class="info-card"><div class="mini-info"><span class="mini-icon">▣</span><div><small>TRABAJO ACTUAL</small><strong>'+(job?job.title:"Sin empleo")+'</strong></div></div><div class="mini-info"><span class="mini-icon">⌂</span><div><small>VIVIENDA</small><strong>'+(game.homeLevel===0?"Con tus padres":game.homeLevel===1?"Tu estudio":"Propietario")+'</strong></div></div></div></div></section>'+
+    '<section class="section">'+sectionHead("CÓMO TE ENCUENTRAS","Tus necesidades",'<button class="link-btn" data-tab="activities">Cuidarme →</button>')+'<div class="needs-grid">'+needOverview()+'</div></section>'+
+    '<section class="section">'+sectionHead("UN PEQUEÑO PASO","¿Qué te apetece hacer?",'<button class="link-btn" data-tab="activities">Ver actividades →</button>')+'<div class="quick-grid"><button class="quick" data-action="activity" data-id="gig"><span class="quick-icon">◈</span><span><strong>Buscar una chapuza</strong><small>Gana tus primeros 26 $</small></span><span class="quick-arrow">›</span></button><button class="quick" data-action="activity" data-id="study"><span class="quick-icon">▤</span><span><strong>Aprender algo</strong><small>Mejora tu inteligencia</small></span><span class="quick-arrow">›</span></button><button class="quick" data-action="activity" data-id="sleep"><span class="quick-icon">☾</span><span><strong>Descansar</strong><small>Recupera energía</small></span><span class="quick-arrow">›</span></button></div></section>'+
+    '<section class="section two-col"><div class="panel"><div class="panel-head"><div><div class="kicker">TU CÍRCULO</div><h3>Personas importantes</h3></div><button class="link-btn" data-tab="social">Ver →</button></div><div class="friend-row"><div class="friend-avatar">L</div><div class="friend-meta"><strong>Lucas</strong><small>Amigo de siempre</small></div><strong class="bond-num">'+Math.round(game.friendBond)+'%</strong></div><div class="bond-track"><span style="width:'+game.friendBond+'%"></span></div></div><div class="panel"><div class="panel-head"><div><div class="kicker">TU PRÓXIMO OBJETIVO</div><h3>'+homeTarget+'</h3></div><span class="mini-icon">⌂</span></div><p class="panel-copy">'+homeDesc+'</p>'+(game.homeLevel<2?'<button class="outline-btn" data-action="home">Mejorar vivienda →</button>':'<span class="done-label">✓ Objetivo conseguido</span>')+'</div></section>'+
+    '<section class="section panel"><div class="panel-head"><div><div class="kicker">LO QUE VA PASANDO</div><h3>Diario de vida</h3></div><span class="tag">Últimos acontecimientos</span></div>'+logMarkup()+'</section>';
+  }
+
+  function activitiesMarkup(){
+    return sectionHead("ORGANIZA TU DÍA","Actividades disponibles")+'<div class="activity-grid">'+activities.map(a=>'<article class="activity-card"><div class="activity-icon">'+a.icon+'</div><div class="activity-main"><div class="activity-top"><h3>'+a.title+'</h3><span class="activity-cost">'+a.reward+'</span></div><p>'+a.desc+'</p><div class="activity-bottom"><span class="activity-meta">'+a.category+' · '+a.time+'</span><button class="action-btn '+(["sleep","rest","shower"].includes(a.id)?"secondary":"")+'" data-action="activity" data-id="'+a.id+'">Hacerlo</button></div></div></article>').join("")+'</div><section class="section panel"><div class="kicker">UN CONSEJO</div><h3 style="font:700 14px Manrope;margin:7px 0">No descuides tus necesidades</h3><p class="panel-copy" style="margin:0">La energía y el hambre disminuyen con el paso de las horas. Comer, dormir y descansar también son decisiones importantes.</p></section>';
+  }
+
+  function careerMarkup(){
+    const job=currentJob();
+    return '<div class="career-intro"><div class="kicker">TU CAMINO PROFESIONAL</div><h2>'+(job?"Actualmente trabajas como "+job.title:"Cada carrera empieza con una oportunidad.")+'</h2><p>'+(job?"En "+job.company+" ganas "+money(job.salary)+" por cada día de juego. Puedes prepararte para dar el siguiente paso.":"No necesitas tener experiencia para empezar. Haz trabajos puntuales, aprende y desarrolla tus habilidades para acceder a mejores puestos.")+'</p>'+(job?'<div class="current-job"><div class="job-symbol">▣</div><div><strong style="font-size:11px">'+job.title+'</strong><div style="font-size:10px;color:var(--muted);margin-top:4px">'+job.company+' · '+money(job.salary)+' / día</div></div></div>':'')+'</div>'+
+      sectionHead("OPORTUNIDADES","Puestos disponibles")+'<div class="job-list">'+jobs.map(j=>{
+        const missing=Object.entries(j.requirements).filter(([k,v])=>game.stats[k]<v);
+        const req=Object.entries(j.requirements).map(([k,v])=>'<span class="requirement '+(game.stats[k]>=v?"met":"")+'">'+labels[k]+': '+v+'</span>').join("");
+        return '<article class="job-card"><div><div class="job-head"><div class="job-symbol">▣</div><div><h3>'+j.title+'</h3><small>'+j.company+' · '+j.badge+'</small></div></div><p>'+j.description+'</p><div class="requirements">'+req+'</div></div><div class="job-right"><div class="salary">'+money(j.salary)+'<small> / día</small></div>'+(game.jobId===j.id?'<span class="done-label">✓ Tu puesto</span>':missing.length?'<span class="locked">Requisitos pendientes</span>':'<button class="action-btn" data-action="job" data-id="'+j.id+'">Solicitar</button>')+'</div></article>';
+      }).join("")+'</div><section class="section panel"><div class="kicker">MEJORA TU PERFIL</div><p class="panel-copy" style="margin:7px 0 0">Estudiar mejora tu inteligencia y habilidad laboral. Entrenar aumenta tu fuerza. Quedar con gente también puede ayudarte a mejorar tu carisma.</p><button class="outline-btn" data-tab="activities">Ir a actividades →</button></section>';
+  }
+
+  function socialMarkup(){
+    return '<section class="social-hero"><div class="social-card"><div class="kicker">AMISTADES</div><div class="social-main" style="margin-top:14px"><div class="social-avatar">L</div><div><h2>Lucas</h2><p>Amigo de siempre · Está ahí desde el principio</p></div></div><div class="bond-track"><span style="width:'+game.friendBond+'%"></span></div><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:9px"><span>Nivel de amistad</span><strong style="color:var(--green)">'+Math.round(game.friendBond)+' / 100</strong></div><p class="panel-copy">Una amistad también necesita tiempo. Queda con Lucas para mantener el vínculo y conocerle mejor.</p><button class="action-btn" data-action="activity" data-id="socialize">Quedar con Lucas</button></div><div class="locked-card"><div class="big-lock">'+(game.hasPartner?"♡":"⌑")+'</div><h3>'+(game.hasPartner?"Tienes una relación":"Tu vida sentimental")+'</h3><p>'+(game.hasPartner?"Has empezado una relación. Cuida el vínculo y reserva tiempo para compartir momentos.":"Cuando tu amistad con Lucas llegue a 75 puntos podrás invitarle a una cita. Una relación se construye poco a poco.")+'</p>'+(game.hasPartner?'<span class="done-label" style="margin-top:14px">✓ Relación iniciada</span>':'<div class="bar" style="width:100%;margin-top:15px"><span style="width:'+game.friendBond+'%"></span></div>')+'</div></section>'+
+    '<section class="section">'+sectionHead("PLANES PARA HOY","Comparte tu tiempo")+'<div class="activity-grid"><article class="activity-card"><div class="activity-icon">♡</div><div class="activity-main"><div class="activity-top"><h3>Quedar con Lucas</h3><span class="activity-cost">Gratis</span></div><p>Una tarde de conversación y amistad. El tiempo juntos mejora tu carisma y felicidad.</p><div class="activity-bottom"><span class="activity-meta">1 h 30 min · Social</span><button class="action-btn" data-action="activity" data-id="socialize">Quedar</button></div></div></article><article class="activity-card"><div class="activity-icon">♥</div><div class="activity-main"><div class="activity-top"><h3>Invitar a una cita</h3><span class="activity-cost">18 $</span></div><p>Necesitas al menos 75 de amistad y algo de dinero para organizar un plan especial.</p><div class="activity-bottom"><span class="activity-meta">2 horas · Relaciones</span><button class="action-btn" data-action="activity" data-id="date">Invitar</button></div></div></article></div></section>';
+  }
+
+  function progressMarkup(){
+    const done=achievements.filter(a=>a.test(game)).length;
+    return '<div class="progress-top"><div class="progress-stat"><small>DÍAS VIVIDOS</small><strong>'+game.totalDays+'</strong><span>Tu historia sigue creciendo.</span></div><div class="progress-stat"><small>DINERO GANADO EN TOTAL</small><strong>'+money(game.totalEarned)+'</strong><span>Ingresos acumulados a lo largo de tu vida.</span></div></div>'+
+      sectionHead("PEQUEÑAS GRANDES VICTORIAS","Tus logros")+'<div class="achievement-grid">'+achievements.map(a=>'<div class="achievement-card '+(a.test(game)?"done":"")+'"><div class="achievement-icon">'+(a.test(game)?"✓":"☆")+'</div><div><strong>'+a.title+'</strong><small>'+a.desc+'</small></div>'+(a.test(game)?'<span class="achievement-check">✓</span>':'')+'</div>').join("")+'</div>'+
+      '<section class="section">'+sectionHead("TU PERSONAJE","Habilidades y atributos")+'<div class="needs-grid">'+Object.keys(labels).map(k=>statBar(k,game.stats[k])).join("")+'</div></section>'+
+      '<section class="section panel"><div class="panel-head"><div><div class="kicker">TU HOGAR</div><h3>'+homeName()+'</h3></div><span class="mini-icon">⌂</span></div><p class="panel-copy">'+(game.homeLevel===0?"Vives con tus padres. Ahorrar 250 $ te permitirá mudarte a un pequeño estudio.":game.homeLevel===1?"Tienes tu propio estudio. Pagas 90 $ de alquiler cada mes. Puedes ahorrar 4.000 $ para comprar una vivienda.":"Has comprado tu piso y ya no pagas alquiler.")+'</p>'+(game.homeLevel<2?'<button class="outline-btn" data-action="home">Mejorar vivienda · '+(game.homeLevel===0?"250 $":"4.000 $")+'</button>':'<span class="done-label">✓ Vivienda propia</span>')+'</section>';
+  }
+
+  function renderPage(){
+    const titles={overview:["Hola, "+game.name+".","No tienes que tenerlo todo claro. Solo dar el siguiente paso."],activities:["Actividades","Organiza tu día: cuida de ti, aprende y disfruta del camino."],career:["Trabajo","Empieza desde abajo y construye una carrera a tu ritmo."],social:["Relaciones","Las personas que te rodean también forman parte de tu historia."],progress:["Progreso","Mira todo lo que has conseguido y decide cuál será tu siguiente meta."]};
+    document.getElementById("page-title").textContent=titles[tab][0];
+    document.getElementById("page-subtitle").textContent=titles[tab][1];
+    const page=document.getElementById("page-content");
+    page.innerHTML=tab==="overview"?homeMarkup():tab==="activities"?activitiesMarkup():tab==="career"?careerMarkup():tab==="social"?socialMarkup():progressMarkup();
+    document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
+    syncLive();
+  }
+
+  function syncLive(){
+    if(!game)return;
+    document.querySelectorAll(".live-date").forEach(el=>el.textContent=dateText());
+    document.querySelectorAll(".live-time").forEach(el=>el.textContent=timeText());
+    document.querySelectorAll(".live-money").forEach(el=>el.textContent=money(game.money));
+    document.querySelectorAll(".live-mood").forEach(el=>el.textContent=mood());
+    document.getElementById("side-name").textContent=game.name;
+    document.getElementById("side-age").textContent=game.age;
+    document.getElementById("side-personality").textContent=stateNames[game.personality];
+    const avatar=document.getElementById("side-avatar");avatar.textContent=game.name.slice(0,1).toUpperCase();avatar.className="avatar "+(game.appearance==="warm"?"":game.appearance);
+    document.querySelectorAll("[data-stat]").forEach(el=>{
+      const key=el.dataset.stat,value=Math.round(game.stats[key]);
+      const val=el.querySelector(".stat-value"),bar=el.querySelector(".bar"),fill=el.querySelector(".bar span");
+      if(val)val.textContent=value+"%";
+      if(fill)fill.style.width=value+"%";
+      if(bar)bar.classList.toggle("low",value<25),bar.classList.toggle("mid",value>=25&&value<50);
+    });
+  }
+
+  function render(){
+    renderPage();
+  }
+
+  function notify(message){
+    const toast=document.getElementById("toast");toast.textContent="✓  "+message;toast.classList.remove("hidden");
+    window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>toast.classList.add("hidden"),3200);
+  }
+
+  function showSetup(){
+    const modal=document.getElementById("setup-modal");
+    modal.classList.remove("hidden");
+    document.getElementById("close-setup").classList.toggle("hidden",!game);
+  }
+  function closeSetup(){document.getElementById("setup-modal").classList.add("hidden");}
+
+  document.addEventListener("click",e=>{
+    const target=e.target.closest("button");
+    if(!target)return;
+    if(target.dataset.choice){
+      const group=target.dataset.choice;
+      document.querySelectorAll('[data-choice="'+group+'"]').forEach(el=>el.classList.toggle("selected",el===target));
+      return;
+    }
+    if(target.dataset.tab){tab=target.dataset.tab;renderPage();return;}
+    const action=target.dataset.action;
+    if(action==="activity"){doActivity(target.dataset.id);return;}
+    if(action==="job"){applyJob(target.dataset.id);return;}
+    if(action==="home"){improveHome();return;}
+    if(action==="new-life"){
+      if(confirm("¿Quieres empezar una vida nueva? El progreso actual se sustituirá."))showSetup();
+      return;
+    }
+  });
+
+  document.getElementById("setup-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    const name=document.getElementById("player-name").value;
+    const personality=document.querySelector('[data-choice="personality"].selected')?.dataset.value||"balanced";
+    const appearance=document.querySelector('[data-choice="appearance"].selected')?.dataset.value||"warm";
+    createLife(name,personality,appearance);
+    closeSetup();
+  });
+  document.getElementById("close-setup").addEventListener("click",closeSetup);
+  window.addEventListener("pagehide",save);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
+
+  if(!load()){
+    game={...{version:1,name:"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,totalDays:0,money:0,totalEarned:0,stats:{energy:88,hunger:76,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0},personality:"balanced",appearance:"warm",jobId:null,friendBond:12,hasPartner:false,homeLevel:0,log:[],savedAt:Date.now()}};
+    showSetup();
+  }
+  render();
+  lastTick=Date.now();
+  window.setInterval(()=>{
+    if(!game)return;
+    const now=Date.now(),elapsed=Math.min(Math.max((now-lastTick)/1000,0),OFFLINE_CAP_SECONDS);
+    lastTick=now;
+    if(elapsed>0){advance(Math.floor(elapsed*GAME_MINUTES_PER_SECOND),false);syncLive();}
+    if(now-(game.savedAt||0)>12000)save();
+  },1000);
+})();
+</script>
+</body>
 </html>
