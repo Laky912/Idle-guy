@@ -44,6 +44,8 @@ assert(html.includes('assets/mmo/kenney-data.js'), "Kenney CC0 tile data is load
 assert(html.includes("window.LUNARIA_KENNEY") && html.includes("function drawKenney("), "the Kenney sprite atlas is decoded into runtime images");
 assert(js.includes("drawKenney(pathTile") && js.includes("function drawTree("), "grass and road tiles use real pixel-art sprites");
 assert(js.includes("function drawTownDecor(") && js.includes("function drawFence("), "town props, flowers, trees and fences use reusable sprites");
+assert(js.includes("function drawCommunityGarden(") && js.includes("drawCommunityGarden();"), "the flower garden is composed from reusable pixel-art tiles");
+assert(js.includes("flower-b") && js.includes("flower-c"), "garden flowers are collectible world resources");
 assert((js.match(/\[\d+,\d+,\d+\]/g)||[]).length>55, "the expanded forest contains more environmental sprites");
 assert(js.includes("const roofBase=") && js.includes("drawKenney(doorId"), "building roofs and door details use pixel-art sprites");
 
