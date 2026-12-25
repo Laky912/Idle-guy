@@ -740,7 +740,7 @@ function loop(ts){
 function isTypingTarget(target){return !!(target&&target.closest&&target.closest('input,select,textarea,[contenteditable="true"]'));}
 function handleGameKeyDown(e){
   if(waitingForKey){
-    if(e.code==='Escape'){waitingForKey=null;openPanel('settings');showToast('Asignación cancelada.');e.preventDefault();return;}
+    if(e.code==='Escape'&&waitingForKey!=='menu'){waitingForKey=null;openPanel('settings');showToast('Asignación cancelada.');e.preventDefault();return;}
     if(e.ctrlKey||e.altKey||e.metaKey||e.code.startsWith('Shift')||e.code.startsWith('Control')||e.code.startsWith('Alt')||e.code.startsWith('Meta')||e.code==='Tab'||e.code==='Backspace'||/^F([1-9]|1[0-2])$/.test(e.code))return;
     const action=waitingForKey,keysMap=state.settings.keys||{...DEFAULT_KEYS},previous=keysMap[action];
     const displaced=Object.keys(KEY_NAMES).find(name=>name!==action&&keysMap[name]===e.code);
