@@ -127,7 +127,7 @@
     {id:"work",title:"Completar un turno",desc:"Ve a trabajar, gana un extra y mejora tu reputación profesional.",time:"6 horas",reward:"Dinero + experiencia",icon:"▣",category:"Trabajo"},
     {id:"sleep",title:"Dormir",desc:"Recupera energía y cuida tu salud. A veces lo mejor es parar.",time:"8 horas",reward:"Mucha energía",icon:"☾",category:"Descanso"},
     {id:"rest",title:"Tomarte un descanso",desc:"Desconecta un rato y recupera parte de tus fuerzas.",time:"3 horas",reward:"Energía y ánimo",icon:"☕",category:"Descanso"},
-    {id:"eat",title:"Comer algo",desc:"Compra una comida sencilla para recuperar hambre y energía.",time:"30 minutos",reward:"−7 $ · +43 hambre",icon:"⌁",category:"Necesidades"},
+    {id:"eat",title:"Comer algo",desc:"Compra una comida sencilla para recuperar hambre y energía.",time:"30 minutos",reward:"−7 $ · −43 hambre",icon:"⌁",category:"Necesidades"},
     {id:"train",title:"Entrenar",desc:"Mejora tu fuerza y tu salud con una sesión corta.",time:"1 h 30 min",reward:"+5 fuerza",icon:"✳",category:"Salud"},
     {id:"study",title:"Estudiar",desc:"Aprende algo útil y mejora tu inteligencia y habilidad laboral.",time:"2 h 30 min",reward:"+4 inteligencia",icon:"▤",category:"Aprendizaje"},
     {id:"socialize",title:"Quedar con Lucas",desc:"Pasa tiempo con tu amigo, mejora el vínculo y despeja la cabeza.",time:"1 h 30 min",reward:"+amistad · +carisma",icon:"♡",category:"Social"},
@@ -167,7 +167,7 @@
   }
 
   function createLife(name,personality,appearance){
-    const stats={energy:88,hunger:76,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0};
+    const stats={energy:88,hunger:24,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0};
     if(personality==="ambitious"){stats.skill+=6;stats.intelligence+=3;}
     if(personality==="social"){stats.charisma+=8;stats.happiness+=5;}
     if(personality==="balanced"){stats.energy+=5;stats.health+=2;}
@@ -202,7 +202,7 @@
 
   function triggerEvent(){
     const roll=Math.random();
-    if(roll<.34){game.stats.hunger=clamp(game.stats.hunger+16);game.stats.happiness=clamp(game.stats.happiness+4);log("Tu madre ha preparado comida de más y te ha guardado un plato.","event");}
+    if(roll<.34){game.stats.hunger=clamp(game.stats.hunger-16);game.stats.happiness=clamp(game.stats.happiness+4);log("Tu madre ha preparado comida de más y te ha guardado un plato.","event");}
     else if(roll<.68){game.stats.happiness=clamp(game.stats.happiness+7);game.friendBond=clamp(game.friendBond+4);log("Lucas te ha enviado un mensaje. Hablar un rato te ha levantado el ánimo.","social");}
     else if(game.money>=10){game.money-=10;log("Has tenido un pequeño gasto imprevisto de 10 $.","event");}
     else{game.stats.happiness=clamp(game.stats.happiness+3);log("Has encontrado una oferta interesante para tu futuro. Te has motivado.","event");}
@@ -234,11 +234,11 @@
       const step=Math.min(remaining,60-game.minute),hours=step/60;
       game.minute+=step;
       game.stats.energy=clamp(game.stats.energy-.72*hours);
-      game.stats.hunger=clamp(game.stats.hunger-1.08*hours);
+      game.stats.hunger=clamp(game.stats.hunger+1.08*hours);
       game.stats.happiness=clamp(game.stats.happiness-.15*hours);
-      if(game.stats.hunger<13)game.stats.health=clamp(game.stats.health-.58*hours);
+      if(game.stats.hunger>87)game.stats.health=clamp(game.stats.health-.58*hours);
       if(game.stats.energy<10)game.stats.health=clamp(game.stats.health-.4*hours);
-      if(game.stats.hunger>50&&game.stats.energy>40)game.stats.health=clamp(game.stats.health+.06*hours);
+      if(game.stats.hunger<50&&game.stats.energy>40)game.stats.health=clamp(game.stats.health+.06*hours);
       remaining-=step;
       if(game.minute>=60){game.minute=0;game.hour++;if(game.hour>=24){game.hour=0;nextDay();}}
     }
@@ -257,7 +257,7 @@
       }
       case "sleep":duration=480;text="Has dormido ocho horas. Te has levantado con fuerzas renovadas.";break;
       case "rest":duration=180;text="Has dedicado un rato a descansar y desconectar.";break;
-      case "eat":if(game.money<7){notify("No tienes suficiente dinero. Haz una chapuza para comprar algo de comer.");return;}duration=30;game.money-=7;s.hunger=clamp(s.hunger+43);s.energy=clamp(s.energy+4);s.happiness=clamp(s.happiness+2);text="Has comprado algo de comer por 7 $.";kind="money";break;
+      case "eat":if(game.money<7){notify("No tienes suficiente dinero. Haz una chapuza para comprar algo de comer.");return;}duration=30;game.money-=7;s.hunger=clamp(s.hunger-43);s.energy=clamp(s.energy+4);s.happiness=clamp(s.happiness+2);text="Has comprado algo de comer por 7 $.";kind="money";break;
       case "train":if(s.energy<15){notify("Estás demasiado cansado para entrenar. Descansa un poco.");return;}duration=90;s.strength=clamp(s.strength+5);s.health=clamp(s.health+2);s.happiness=clamp(s.happiness+3);text="Has entrenado un rato. Tu condición física está mejorando.";break;
       case "study":if(s.energy<12){notify("Te falta energía para concentrarte. Descansa primero.");return;}duration=150;s.intelligence=clamp(s.intelligence+4);s.skill=clamp(s.skill+3);text="Has estudiado y aprendido algo nuevo. Cada día sabes un poco más.";break;
       case "socialize":duration=90;s.happiness=clamp(s.happiness+12);s.charisma=clamp(s.charisma+3);game.friendBond=clamp(game.friendBond+13);text="Has quedado con Lucas. La amistad entre vosotros se está haciendo más fuerte.";kind="social";break;
@@ -271,7 +271,7 @@
     advance(duration,false);
     if(id==="sleep")s.energy=clamp(s.energy+70);
     if(id==="rest")s.energy=clamp(s.energy+27);
-    if(id==="eat")s.hunger=clamp(s.hunger+13);
+    
     if(id==="train")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger-9);
     if(id==="study")s.energy=clamp(s.energy-18),s.hunger=clamp(s.hunger-8);
     if(id==="socialize")s.energy=clamp(s.energy-9),s.hunger=clamp(s.hunger-5);
@@ -300,7 +300,7 @@
   }
 
   function statBar(key,value){
-    const tone=value<25?"low":value<50?"mid":"";
+    const tone=key==="hunger"?(value>75?"low":value>50?"mid":""):(value<25?"low":value<50?"mid":"");
     return '<div class="need" data-stat="'+key+'"><div class="need-top"><span>'+labels[key]+'</span><strong class="stat-value">'+Math.round(value)+'%</strong></div><div class="bar '+tone+'"><span style="width:'+value+'%"></span></div></div>';
   }
   function sectionHead(kicker,title,action=""){return '<div class="section-head"><div><div class="kicker">'+kicker+'</div><h2>'+title+'</h2></div>'+action+'</div>';}
@@ -371,7 +371,7 @@
       const val=el.querySelector(".stat-value"),bar=el.querySelector(".bar"),fill=el.querySelector(".bar span");
       if(val)val.textContent=value+"%";
       if(fill)fill.style.width=value+"%";
-      if(bar)bar.classList.toggle("low",value<25),bar.classList.toggle("mid",value>=25&&value<50);
+      if(bar){const low=key==="hunger"?value>75:value<25,mid=key==="hunger"?(value>50&&value<=75):(value>=25&&value<50);bar.classList.toggle("low",low);bar.classList.toggle("mid",mid);}
     });
   }
 
