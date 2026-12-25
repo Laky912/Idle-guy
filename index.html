@@ -373,6 +373,7 @@ function npcAt(n){
   if(n.id==='alba'&&hour>=19){p.x=13*TILE+20;p.y=23*TILE;}
   if(n.id==='kai'&&hour>=13&&hour<18){p.x=18*TILE+18;p.y=37*TILE+7;}
   if(n.id==='leo'&&hour>=16){p.x=35*TILE+30;p.y=24*TILE+8;}
+  if(n.id==='vera'&&hour>=18){p.x=60*TILE+34;p.y=32*TILE+12;}
   return p;
 }
 function getNpc(id){return npcDefs.find(n=>n.id===id);}
@@ -443,14 +444,15 @@ function gatherNode(id){
   if(worldMinute()<readyAt){showToast('Aquí ya has recogido todo. Vuelve más tarde.');return;}
   if(state.energy<4){showToast('Estás sin energía. Descansa un poco.');return;}
   state.energy=clamp(state.energy-4,0,100);advanceMinutes(8);state.nodeReady[id]=worldMinute()+n.cooldown;addItem(n.type,1);addXP(5);
-  if(n.type==='berry')state.progress.berry++;if(n.type==='stone')state.progress.stone++;if(n.type==='fish')state.progress.fish++;
+  state.progress[n.type]=(state.progress[n.type]||0)+1;
   checkQuests();soundEffect('collect');showToast('Has conseguido: '+itemDefs[n.type].name+'.');logActivity('Has recogido '+itemDefs[n.type].name.toLowerCase()+'.');save();
 }
 function useBuilding(id){
   const b=buildings.find(x=>x.id===id);if(!b)return;
   if(id==='home'){openPanel('home');return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
-  if(id==='market'){openPanel('shop');return;}if(id==='clinic'){openPanel('clinic');return;}
+  if(id==='market'){openPanel('shop');return;}if(id==='farm'){openPanel('farm');return;}if(id==='clinic'){openPanel('clinic');return;}
   if(id==='library'){openPanel('library');return;}if(id==='workshop'){openPanel('craft');return;}
+  if(id==='farm'){openPanel('farm');return;}
 }
 const jobs=[
   {id:'cafe',name:'Ayudante de cafetería',place:'Cafetería Lumbre',pay:34,desc:'Prepara los pedidos de la mañana. Necesitarás prestar atención a cada comanda.',tasks:['Café','Té','Tarta']},
@@ -510,7 +512,7 @@ function restAtHome(){
 }
 function openPanel(type,customHTML=null,title=null){
   panelType=type;
-  const titles={character:'Tu personaje',inventory:'Mochila',quests:'Tus misiones',map:'Mapa de Lunaria',jobs:'Trabajos y turnos',shop:'Tienda de Iris',settings:'Ajustes',conversation:'Conversación',work:'Turno de trabajo',home:'Tu casa',clinic:'Clínica del Roble',library:'Biblioteca',craft:'Taller de Teo'};
+  const titles={character:'Tu personaje',inventory:'Mochila',quests:'Tus misiones',map:'Mapa de Lunaria',jobs:'Trabajos y turnos',shop:'Tienda de Iris',settings:'Ajustes',conversation:'Conversación',work:'Turno de trabajo',home:'Tu casa',clinic:'Clínica del Roble',library:'Biblioteca',craft:'Taller de Teo',farm:'Huerta de Lunaria'};
   panelTitle.textContent=title||titles[type]||'Lunaria';panelContent.innerHTML=customHTML===null?panelHTML(type):customHTML;
   panelFoot.innerHTML=type==='settings'?'<button class="danger-btn small-btn" data-action="reset">Borrar partida</button><button class="soft-btn" data-action="close">Cerrar</button>':type==='work'?'<button class="soft-btn" data-action="cancel-work">Abandonar turno</button>':'<button class="soft-btn" data-action="close">Volver</button>';
   panelOverlay.classList.add('open');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===type));
@@ -554,8 +556,17 @@ function panelHTML(type){
     return '<h3>Un rato de lectura</h3><p>La biblioteca es un lugar tranquilo. Leer te ayuda a ordenar las ideas y recuperar el ánimo.</p><div class="item-card"><strong>Leer durante una hora</strong><p>Cuesta un poco de energía, pero conseguirás experiencia y mejorarás el ánimo.</p><button class="primary-btn" data-action="read">Leer un libro</button></div>';
   }
   if(type==='craft'){
-    const recipes=[{id:'cookie',name:'Galleta casera',desc:'2 bayas → 1 galleta'},{id:'soup',name:'Sopa caliente',desc:'1 seta + 1 baya → 1 sopa'}];
-    return '<p>Teo puede enseñarte recetas sencillas. Reúne materiales por el bosque y vuelve al taller.</p><div class="panel-grid">'+recipes.map(r=>'<article class="item-card"><strong>'+r.name+'</strong><p>'+r.desc+'</p><button class="primary-btn small-btn" data-action="craft" data-recipe="'+r.id+'">Fabricar</button></article>').join('')+'</div>';
+    const recipes=[
+      {id:'cookie',name:'Galleta casera',desc:'2 bayas → 1 galleta'},
+      {id:'soup',name:'Sopa caliente',desc:'1 seta + 1 baya → 1 sopa'},
+      {id:'farm-soup',name:'Sopa de la huerta',desc:'1 zanahoria + 1 tomate + 1 maíz → 2 sopas'},
+      {id:'pumpkin-cookie',name:'Dulce de calabaza',desc:'1 calabaza + 1 baya → 2 galletas'}
+    ];
+    return '<p>Teo y Vera comparten recetas con productos del pueblo. Reúne ingredientes en el bosque y la huerta.</p><div class="panel-grid">'+recipes.map(r=>'<article class="item-card"><strong>'+r.name+'</strong><p>'+r.desc+'</p><button class="primary-btn small-btn" data-action="craft" data-recipe="'+r.id+'">Fabricar</button></article>').join('')+'</div>';
+  }
+  if(type==='farm'){
+    const crops=[['carrot','Zanahorias'],['tomato','Tomates'],['corn','Maíz dulce'],['pumpkin','Calabazas']];
+    return '<p>La huerta de Vera abastece a la cafetería y a buena parte del pueblo. Las plantas vuelven a crecer después de cosecharlas.</p><div class="panel-grid">'+crops.map(([id,name])=>'<article class="item-card"><div class="row-between"><strong>'+name+'</strong><span class="tag">Cultivo</span></div><p>En la mochila: '+(state.inventory[id]||0)+'. La cosecha madura con el paso del tiempo.</p></article>').join('')+'</div><div class="divider"></div><p class="muted">Acércate a cada parcela y pulsa E para recoger el cultivo maduro. Habla con Vera para recibir encargos agrícolas.</p><button class="soft-btn small-btn" data-action="farm-craft">Ver recetas de la huerta</button>';
   }
   if(type==='settings'){
     const keys=state.settings.keys||DEFAULT_KEYS;
@@ -598,10 +609,14 @@ function handleAction(action,el){
     else{state.energy-=5;state.mood=clamp(state.mood+12,0,100);advanceMinutes(60);addXP(12);showToast('Has descubierto una historia nueva.');save();openPanel('library');}
   }
   else if(action==='craft'){
-    if(el.dataset.recipe==='cookie'){if((state.inventory.berry||0)<2){showToast('Necesitas dos bayas.');return;}removeItem('berry',2);addItem('cookie',1);}
-    if(el.dataset.recipe==='soup'){if((state.inventory.mushroom||0)<1||(state.inventory.berry||0)<1){showToast('Necesitas una seta y una baya.');return;}removeItem('mushroom',1);removeItem('berry',1);addItem('soup',1);}
-    advanceMinutes(15);addXP(8);save();showToast('Has fabricado algo en el taller.');openPanel('craft');
+    const recipe=el.dataset.recipe;
+    if(recipe==='cookie'){if((state.inventory.berry||0)<2){showToast('Necesitas dos bayas.');return;}removeItem('berry',2);addItem('cookie',1);}
+    else if(recipe==='soup'){if((state.inventory.mushroom||0)<1||(state.inventory.berry||0)<1){showToast('Necesitas una seta y una baya.');return;}removeItem('mushroom',1);removeItem('berry',1);addItem('soup',1);}
+    else if(recipe==='farm-soup'){if((state.inventory.carrot||0)<1||(state.inventory.tomato||0)<1||(state.inventory.corn||0)<1){showToast('Necesitas una zanahoria, un tomate y una mazorca.');return;}removeItem('carrot',1);removeItem('tomato',1);removeItem('corn',1);addItem('soup',2);}
+    else if(recipe==='pumpkin-cookie'){if((state.inventory.pumpkin||0)<1||(state.inventory.berry||0)<1){showToast('Necesitas una calabaza y una baya.');return;}removeItem('pumpkin',1);removeItem('berry',1);addItem('cookie',2);}
+    advanceMinutes(15);addXP(8);save();showToast('Has preparado una receta.');openPanel('craft');
   }
+  else if(action==='farm-craft'){openPanel('craft');}
   else if(action==='save'){save();showToast('Partida guardada.');}
   else if(action==='bind-key'){
     waitingForKey=el.dataset.bind;el.textContent='Pulsa una tecla…';el.classList.add('listening');
@@ -739,6 +754,34 @@ function drawTownDecor(){
   ];
   decor.forEach(d=>drawKenney(d.id,d.x*TILE,d.y*TILE,d.w,d.h));
 }
+function drawFarmYard(){
+  const left=55,top=36,width=12,height=9;
+  for(let row=0;row<height;row++){
+    for(let col=0;col<width;col++){
+      const x=(left+col)*TILE,y=(top+row)*TILE;
+      const soil=48+((row+col)%4);
+      drawFarmKenney(soil,x,y,TILE,TILE);
+    }
+  }
+  drawFence(left*TILE,top*TILE,width*TILE);
+  drawFence(left*TILE,(top+height)*TILE,width*TILE);
+  for(let row=0;row<height;row++){
+    ctx.save();ctx.translate((left)*TILE,(top+row)*TILE);ctx.rotate(Math.PI/2);drawKenney(45,0,0,16,16);ctx.restore();
+    ctx.save();ctx.translate((left+width)*TILE,(top+row)*TILE);ctx.rotate(Math.PI/2);drawKenney(45,0,0,16,16);ctx.restore();
+  }
+  drawFarmKenney(11,(left+1)*TILE,(top+1)*TILE,16,16);
+  drawFarmKenney(35,(left+10)*TILE,(top+1)*TILE,16,16);
+  drawFarmKenney(83,(left+7)*TILE,(top+height-1)*TILE,16,16);
+}
+function drawFarmCrop(node){
+  const readyAt=state.nodeReady[node.id]||0;
+  const remaining=Math.max(0,readyAt-worldMinute());
+  const stage=readyAt===0||remaining===0?2:remaining>node.cooldown*.55?0:1;
+  const stages={carrot:[3,14,30],tomato:[5,20,44],corn:[15,27,42],pumpkin:[26,41,54]};
+  const sprites=stages[node.type]||[3,14,30];
+  drawFarmKenney(sprites[stage],node.x-8,node.y-14,16,16);
+  if(stage===2)drawFarmKenney(({carrot:0,tomato:7,corn:8,pumpkin:19})[node.type]??0,node.x-2,node.y-4,12,12);
+}
 function drawCommunityGarden(){
   const left=8,top=16,cols=6,rows=4;
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
@@ -775,6 +818,7 @@ function drawWorld(){
   for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
   drawPond();
   drawCommunityGarden();
+  drawFarmYard();
   drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
   drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
   drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
@@ -788,6 +832,7 @@ function drawWorld(){
     else if(n.type==='stone')drawRock(n.x,n.y);
     else if(n.type==='wood'){ctx.fillStyle='#815c3b';ctx.fillRect(n.x-11,n.y-4,23,8);ctx.fillStyle='#d2a66e';ctx.fillRect(n.x-7,n.y-2,14,3);}
     else if(n.type==='fish'){ctx.fillStyle='#d7c27f';ctx.fillRect(n.x-7,n.y-2,14,3);ctx.fillStyle='#6ea8ad';ctx.fillRect(n.x-3,n.y-5,6,4);}
+    else if(['carrot','tomato','corn','pumpkin'].includes(n.type))drawFarmCrop(n);
   });
   const sorted=[...npcDefs.map(n=>({...n,...npcAt(n),player:false})),{...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,shirt:'#89aa70',player:true}].sort((a,b)=>a.y-b.y);
   sorted.forEach(c=>drawCharacter(c));drawClockShade(vw,vh);ctx.restore();drawMapBorder(vw,vh);
@@ -797,6 +842,11 @@ const hairTones=['#68442f','#282b2b','#d3ae65','#9b553f'];
 function drawCharacter(c){
   const x=Math.round(c.x),y=Math.round(c.y),skin=skinTones[c.skin||0],hair=hairTones[c.hair||0],shirt=c.shirt||'#89aa70';
   const step=c.player&&c.moving?Math.floor(c.walk*9)%2:0,bob=c.player&&c.moving?step:0;
+  if(c.id==='vera'&&!c.player&&drawFarmKenney(108,x-8,y-19,16,24)){
+    ctx.font='bold 8px monospace';ctx.textAlign='center';const name=c.name;
+    ctx.fillStyle='rgba(15,27,19,.88)';ctx.fillRect(x-22,y-34,44,11);
+    ctx.fillStyle='#f0e6c9';ctx.fillText(name,x,y-26);return;
+  }
   ctx.fillStyle='rgba(23,37,25,.42)';ctx.fillRect(x-7,y+8,15,5);
   ctx.fillStyle='#30382e';ctx.fillRect(x-5,y-1+bob,10,10);ctx.fillStyle=shirt;ctx.fillRect(x-6,y-7+bob,12,9);
   ctx.fillStyle='#26322a';ctx.fillRect(x-5+(step?2:0),y+5,4,6);ctx.fillRect(x+1-(step?2:0),y+5,4,6);
