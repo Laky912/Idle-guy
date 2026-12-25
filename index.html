@@ -272,11 +272,11 @@
     if(id==="sleep")s.energy=clamp(s.energy+70);
     if(id==="rest")s.energy=clamp(s.energy+27);
     
-    if(id==="train")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger-9);
-    if(id==="study")s.energy=clamp(s.energy-18),s.hunger=clamp(s.hunger-8);
-    if(id==="socialize")s.energy=clamp(s.energy-9),s.hunger=clamp(s.hunger-5);
-    if(id==="work")s.energy=clamp(s.energy-22),s.hunger=clamp(s.hunger-17);
-    if(id==="gig")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger-11);
+    if(id==="train")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger+9);
+    if(id==="study")s.energy=clamp(s.energy-18),s.hunger=clamp(s.hunger+8);
+    if(id==="socialize")s.energy=clamp(s.energy-9),s.hunger=clamp(s.hunger+5);
+    if(id==="work")s.energy=clamp(s.energy-22),s.hunger=clamp(s.hunger+17);
+    if(id==="gig")s.energy=clamp(s.energy-16),s.hunger=clamp(s.hunger+11);
     log(text,kind);save();render();notify(text);
   }
 
@@ -365,7 +365,7 @@
     document.getElementById("side-name").textContent=game.name;
     document.getElementById("side-age").textContent=game.age;
     document.getElementById("side-personality").textContent=stateNames[game.personality];
-    const avatar=document.getElementById("side-avatar");avatar.textContent=game.name.slice(0,1).toUpperCase();avatar.className="avatar "+(game.appearance==="warm"?"":game.appearance);
+    const avatar=document.getElementById("side-avatar");avatar.textContent=game.name.slice(0,1).toUpperCase();avatar.className="avatar "+(game.appearance==="warm"?"":game.appearance);const skin=document.querySelector(".person-head");if(skin)skin.style.background=game.appearance==="olive"?"#b87e58":game.appearance==="cool"?"#f0c9a8":"#d6a47c";
     document.querySelectorAll("[data-stat]").forEach(el=>{
       const key=el.dataset.stat,value=Math.round(game.stats[key]);
       const val=el.querySelector(".stat-value"),bar=el.querySelector(".bar"),fill=el.querySelector(".bar span");
@@ -423,7 +423,7 @@
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
 
   if(!load()){
-    game={...{version:1,name:"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,totalDays:0,money:0,totalEarned:0,stats:{energy:88,hunger:76,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0},personality:"balanced",appearance:"warm",jobId:null,friendBond:12,hasPartner:false,homeLevel:0,log:[],savedAt:Date.now()}};
+    game={...{version:1,name:"Alex",age:18,day:1,month:0,year:2026,hour:8,minute:0,totalDays:0,money:0,totalEarned:0,stats:{energy:88,hunger:24,health:96,happiness:68,intelligence:22,strength:18,charisma:20,skill:0,reputation:0},personality:"balanced",appearance:"warm",jobId:null,friendBond:12,hasPartner:false,homeLevel:0,log:[],savedAt:Date.now()}};
     showSetup();
   }
   render();
