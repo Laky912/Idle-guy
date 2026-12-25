@@ -149,7 +149,7 @@ const npcDefs=[
   {id:'mia',name:'Mía',role:'Barista',x:25*TILE+48,y:13*TILE+8,skin:1,hair:2,shirt:'#d78d72',likes:'flower',line:'¡Hola! La cafetería huele a canela desde primera hora. ¿Te apetece ayudarme con algo?'},
   {id:'noa',name:'Noa',role:'Ilustradora',x:17*TILE+8,y:19*TILE+10,skin:2,hair:3,shirt:'#7f9ac9',likes:'berry',line:'Estoy dibujando los rincones de Lunaria. Cada persona ve un pueblo distinto, ¿verdad?'},
   {id:'teo',name:'Teo',role:'Carpintero',x:46*TILE+44,y:35*TILE+6,skin:0,hair:1,shirt:'#c18b55',likes:'stone',line:'Si encuentras piedras lisas, tráelas al taller. Siempre hay algo que reparar por aquí.'},
-  {id:'iris',name:'Iris',role:'Librera',x:26*TILE+45,y:37*TILE+5,skin:3,hair:0,shirt:'#9b82bd',likes:'tea',line:'Los libros guardan recuerdos de gente que quizá nunca lleguemos a conocer.'},
+  {id:'iris',name:'Iris',role:'Librera',x:27*TILE+44,y:38*TILE+28,skin:3,hair:0,shirt:'#9b82bd',likes:'tea',line:'Los libros guardan recuerdos de gente que quizá nunca lleguemos a conocer.'},
   {id:'alba',name:'Alba',role:'Enfermera',x:11*TILE+50,y:29*TILE+8,skin:1,hair:1,shirt:'#8cb9a5',likes:'soup',line:'No olvides descansar y comer. Hasta los aventureros necesitan cuidarse.'},
   {id:'kai',name:'Kai',role:'Pescador',x:14*TILE+25,y:37*TILE+8,skin:2,hair:1,shirt:'#6c9da8',likes:'cookie',line:'El lago está tranquilo. Cuando el agua brilla así, suele haber peces cerca.'},
   {id:'leo',name:'Leo',role:'Encargado del pueblo',x:43*TILE+30,y:15*TILE+6,skin:0,hair:0,shirt:'#b39a61',likes:'charm',line:'Bienvenido. En Lunaria siempre necesitamos manos dispuestas a echar una mano.'}
@@ -499,7 +499,8 @@ if(state.started){document.getElementById('start-screen').classList.remove('open
 function resizeCanvas(){
   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
   canvas.width=Math.max(320,Math.floor(rect.width*dpr));canvas.height=Math.max(220,Math.floor(rect.height*dpr));
-  worldView.w=canvas.width;worldView.h=canvas.height;worldView.scale=dpr;ctx.imageSmoothingEnabled=false;
+  worldView.w=Math.max(320,Math.floor(rect.width));worldView.h=Math.max(220,Math.floor(rect.height));worldView.scale=dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
 }
 window.addEventListener('resize',resizeCanvas);resizeCanvas();
 function hash(x,y){let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177;return(n^(n>>>16))>>>0;}
