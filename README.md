@@ -12,7 +12,7 @@ https://laky912.github.io/Idle-guy/
 - Conocer a siete habitantes, hablar con ellos, hacer regalos y mejorar la afinidad.
 - Aceptar encargos, reunir bayas, flores, piedras, madera y peces, cosechar zanahorias, tomates, maíz y calabazas, recoger huevos frescos y explorar la Cripta olvidada.
 - Trabajar en la cafetería, el jardín, la huerta o como repartidor; la granja también tiene su propio turno remunerado. Cada turno tiene cuatro tareas y la paga depende de tus aciertos.
-- Explorar una cripta separada, abrir cofres, extraer piedras lunares y luchar contra criaturas. La posición en el pueblo se conserva al entrar y salir.
+- Explorar la Cripta olvidada, abrir cofres, extraer piedras lunares y luchar contra criaturas. Derrota al guardián, activa el sello con tres piedras lunares y abre la cámara secreta. La posición del pueblo se conserva al entrar y salir.
 - Comprar, vender, consumir objetos y fabricar algunos productos en el taller.
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre y el aspecto inicial del personaje.
