@@ -40,6 +40,15 @@ assert(js.includes("function startShift(") && js.includes("function workChoice("
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
 
+assert(html.includes('assets/mmo/kenney-farm-data.js') && html.includes("window.LUNARIA_FARM"), "Tiny Farm CC0 assets are loaded locally");
+assert(js.includes("function drawFarmYard(") && js.includes("function drawFarmCrop("), "farm plots and growing crop stages are rendered");
+assert(js.includes("id:'vera'") && js.includes("function npcAt("), "the farmer NPC is part of the town");
+assert(js.includes("id:'carrot-1'") && js.includes("id:'tomato-1'") && js.includes("id:'corn-1'"), "multiple crops have harvestable world nodes");
+assert(js.includes("state.progress[n.type]=(state.progress[n.type]||0)+1"), "harvested crops advance their matching quest progress");
+assert(js.includes("id:'harvest'") && js.includes("goal:'carrot'"), "Vera offers a vegetable harvesting quest");
+assert(js.includes("farm-soup") && js.includes("pumpkin-cookie"), "farm produce can be cooked into food");
+
+
 assert(html.includes('assets/mmo/kenney-data.js'), "Kenney CC0 tile data is loaded locally");
 assert(html.includes("window.LUNARIA_KENNEY") && html.includes("function drawKenney("), "the Kenney sprite atlas is decoded into runtime images");
 assert(js.includes("drawKenney(pathTile") && js.includes("function drawTree("), "grass and road tiles use real pixel-art sprites");
