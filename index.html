@@ -113,6 +113,7 @@
 </div>
 <script src="assets/mmo/kenney-data.js"></script>
 <script src="assets/mmo/kenney-farm-data.js"></script>
+<script src="assets/mmo/kenney-dungeon-data.js"></script>
 <script>
 'use strict';
 const canvas=document.getElementById('world');
@@ -145,6 +146,15 @@ function drawFarmKenney(id,x,y,width=TILE,height=TILE){
   if(!sprite||!sprite.complete||!sprite.naturalWidth)return false;
   ctx.drawImage(sprite,Math.round(x),Math.round(y),width,height);return true;
 }
+const dungeonImages=Object.create(null);
+for(const [id,source] of Object.entries(window.LUNARIA_DUNGEON||{})){
+  const sprite=new Image();sprite.src=source;dungeonImages[id]=sprite;
+}
+function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
+  const key=String(id).padStart(4,'0'),sprite=dungeonImages[key];
+  if(!sprite||!sprite.complete||!sprite.naturalWidth)return false;
+  ctx.drawImage(sprite,Math.round(x),Math.round(y),width,height);return true;
+}
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=72*TILE,WORLD_H=50*TILE;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -168,7 +178,10 @@ const itemDefs={
   tomato:{name:'Tomate',desc:'Un tomate rojo y maduro. Ideal para cocinar.',price:10,food:15,gift:5},
   corn:{name:'Maíz dulce',desc:'Una mazorca tierna de la granja.',price:12,food:18,gift:5},
   pumpkin:{name:'Calabaza',desc:'Una calabaza de temporada, perfecta para sopas.',price:16,food:22,gift:7},
-  egg:{name:'Huevo fresco',desc:'Un huevo recién puesto en el corral de Vera.',price:9,food:14,gift:6}
+  egg:{name:'Huevo fresco',desc:'Un huevo recién puesto en el corral de Vera.',price:9,food:14,gift:6},
+  moonstone:{name:'Piedra lunar',desc:'Un fragmento brillante encontrado en las ruinas antiguas.',price:32,gift:12},
+  slime:{name:'Gelatina de sombra',desc:'Una sustancia extraña que dejan las criaturas de la cripta.',price:11,gift:4},
+  relic:{name:'Reliquia antigua',desc:'Un objeto tallado que parece anterior a Lunaria.',price:48,gift:16}
 };
 const questDefs=[
   {id:'welcome',title:'Un nuevo comienzo',npc:'mia',desc:'Acércate a la cafetería y conoce a Mía.',goal:'talk',need:1,reward:25,xp:20},
@@ -177,7 +190,8 @@ const questDefs=[
   {id:'river',title:'Del lago a la mesa',npc:'kai',desc:'Consigue dos peces en la orilla.',goal:'fish',need:2,reward:80,xp:50},
   {id:'firstshift',title:'Un turno honrado',npc:'leo',desc:'Completa un turno de trabajo.',goal:'work',need:1,reward:70,xp:55},
   {id:'harvest',title:'La primera cosecha',npc:'vera',desc:'Recoge tres zanahorias para la huerta.',goal:'carrot',need:3,reward:75,xp:60},
-  {id:'eggs',title:'Huevos para el desayuno',npc:'vera',desc:'Recoge dos huevos frescos del corral.',goal:'egg',need:2,reward:45,xp:35}
+  {id:'eggs',title:'Huevos para el desayuno',npc:'vera',desc:'Recoge dos huevos frescos del corral.',goal:'egg',need:2,reward:45,xp:35},
+  {id:'crypt',title:'Ecos bajo la piedra',npc:'leo',desc:'Encuentra dos piedras lunares en la cripta olvidada.',goal:'moonstone',need:2,reward:110,xp:90}
 ];
 const npcDefs=[
   {id:'mia',name:'Mía',role:'Barista',x:25*TILE+48,y:13*TILE+8,skin:1,hair:2,shirt:'#d78d72',likes:'flower',line:'¡Hola! La cafetería huele a canela desde primera hora. ¿Te apetece ayudarme con algo?'},
@@ -196,6 +210,7 @@ const buildings=[
   {id:'clinic',name:'Clínica del Roble',x:7*TILE,y:25*TILE,w:7*TILE,h:5*TILE,kind:'clinic',roof:'#8a9e88'},
   {id:'market',name:'Tienda de Iris',x:52*TILE,y:25*TILE,w:6*TILE,h:5*TILE,kind:'market',roof:'#b48551'},
   {id:'farm',name:'Huerta de Lunaria',x:59*TILE,y:30*TILE,w:6*TILE,h:5*TILE,kind:'farm',roof:'#82904e'},
+  {id:'ruins',name:'Cripta olvidada',x:39*TILE,y:27*TILE,w:5*TILE,h:4*TILE,kind:'ruins',roof:'#59616d'},
   {id:'library',name:'Biblioteca',x:24*TILE,y:33*TILE,w:7*TILE,h:5*TILE,kind:'library',roof:'#726e91'},
   {id:'workshop',name:'Taller de Teo',x:43*TILE,y:38*TILE,w:7*TILE,h:5*TILE,kind:'workshop',roof:'#8d6948'}
 ];
@@ -236,9 +251,11 @@ trees.forEach(t=>obstacles.push({x:t[0]*TILE+6,y:t[1]*TILE+14,w:24,h:18}));
 const defaultState=()=>({
   version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0},coins:80,level:1,xp:0,
   energy:100,hunger:88,mood:75,health:100,day:1,minutes:8*60,
-  position:{x:34*TILE,y:22*TILE,dir:'down'},inventory:{bread:2,berry:1,flower:1},
+  position:{x:34*TILE,y:22*TILE,dir:'down'},returnPosition:{x:34*TILE,y:22*TILE,dir:'down'},
+  location:'town',dungeonOpened:{},dungeonEnemyHits:{},dungeonReady:{},
+  inventory:{bread:2,berry:1,flower:1},
   affinity:{mia:0,noa:0,teo:0,iris:0,alba:0,kai:0,leo:0,vera:0},activeQuests:['welcome'],completedQuests:[],
-  progress:{talk:0,berry:0,stone:0,fish:0,work:0,carrot:0,tomato:0,corn:0,pumpkin:0,egg:0},readyQuests:[],nodeReady:{},talkedToday:{},
+  progress:{talk:0,berry:0,stone:0,fish:0,work:0,carrot:0,tomato:0,corn:0,pumpkin:0,egg:0,moonstone:0},readyQuests:[],nodeReady:{},talkedToday:{},
   lastShiftMinute:-1000,lastSave:Date.now(),settings:{effects:true,music:false,volume:45,quality:'medium',fps:45,keys:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'}}
 });
 function loadState(){
@@ -246,7 +263,9 @@ function loadState(){
     const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
     if(!saved||saved.version!==1)return defaultState();
     const fresh=defaultState();
-    const merged={...fresh,...saved,profile:{...fresh.profile,...saved.profile},position:{...fresh.position,...saved.position},inventory:{...fresh.inventory,...saved.inventory},affinity:{...fresh.affinity,...saved.affinity},progress:{...fresh.progress,...saved.progress},settings:{...fresh.settings,...saved.settings,keys:{...fresh.settings.keys,...(saved.settings?.keys||{})}}};
+    const merged={...fresh,...saved,profile:{...fresh.profile,...saved.profile},position:{...fresh.position,...saved.position},returnPosition:{...fresh.returnPosition,...(saved.returnPosition||{})},
+      dungeonOpened:{...fresh.dungeonOpened,...(saved.dungeonOpened||{})},dungeonEnemyHits:{...fresh.dungeonEnemyHits,...(saved.dungeonEnemyHits||{})},dungeonReady:{...fresh.dungeonReady,...(saved.dungeonReady||{})},
+      inventory:{...fresh.inventory,...saved.inventory},affinity:{...fresh.affinity,...saved.affinity},progress:{...fresh.progress,...saved.progress},settings:{...fresh.settings,...saved.settings,keys:{...fresh.settings.keys,...(saved.settings?.keys||{})}}};
     const away=clamp((Date.now()-(saved.lastSave||Date.now()))/1000,0,4*60*60);
     if(merged.started&&away>60){merged.hunger=clamp(merged.hunger-away/180,0,100);merged.mood=clamp(merged.mood-away/420,0,100);}
     merged.lastSave=Date.now();
@@ -255,6 +274,7 @@ function loadState(){
 }
 let state=loadState();
 let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down',moving:false,walk:0};
+let dungeonMode=state.location==='dungeon';
 let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
 let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
@@ -282,6 +302,7 @@ const hint=document.getElementById('interaction-hint');
 const hintText=document.getElementById('hint-text');
 function save(){
   state.position={x:player.x,y:player.y,dir:player.dir};
+  state.location=dungeonMode?'dungeon':'town';
   state.lastSave=Date.now();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){showToast('No se pudo guardar en este navegador.');}
 }
@@ -359,6 +380,7 @@ function advanceMinutes(amount){
 }
 function timeLabel(){const h=Math.floor(state.minutes/60)%24,m=Math.floor(state.minutes%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function zoneName(x=player.x,y=player.y){
+  if(dungeonMode)return 'Cripta olvidada';
   if(x<17*TILE&&y>24*TILE)return 'Lago del Sauce';
   if(x<17*TILE&&y<21*TILE)return 'Barrio del Roble';
   if(x>50*TILE&&y>23*TILE)return 'Mercado';
@@ -713,6 +735,15 @@ function drawFence(x,y,w){
 }
 function drawBuilding(b){
   const x=b.x,y=b.y,w=b.w,h=b.h;
+  if(b.id==='ruins'){
+    ctx.fillStyle='rgba(21,24,29,.45)';ctx.fillRect(x-5,y+h-4,w+10,8);
+    for(let row=0;row<3;row++)for(let col=0;col<5;col++)drawDungeonKenney(14,x+col*TILE,y+row*TILE,16,16);
+    drawDungeonKenney(25,x,y-8,16,24);drawDungeonKenney(26,x+w-16,y-8,16,24);
+    drawDungeonKenney(45,x+w/2-8,y+h-16,16,24);
+    drawDungeonKenney(19,x+w/2-8,y+5,16,16);
+    ctx.fillStyle='#d7d0b4';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA',x+w/2,y-12);
+    return;
+  }
   ctx.fillStyle='#273a2d';ctx.fillRect(x-5,y+h-3,w+10,9);
   ctx.fillStyle='#d8c7a0';ctx.fillRect(x,y+18,w,h-18);
   ctx.fillStyle='#3d342d';ctx.fillRect(x-3,y+12,w+6,12);
@@ -826,6 +857,7 @@ function drawClockShade(vw,vh){
 }
 function drawMapBorder(vw,vh){ctx.strokeStyle='#adc18d';ctx.lineWidth=2;ctx.strokeRect(1,1,vw-2,vh-2);}
 function drawWorld(){
+  if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
   camera.x=clamp(player.x-vw/2,0,WORLD_W-vw);camera.y=clamp(player.y-vh/2,0,WORLD_H-vh);
   ctx.fillStyle='#6d8d56';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-Math.floor(camera.x),-Math.floor(camera.y));
