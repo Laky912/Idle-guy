@@ -412,32 +412,39 @@ function renderTutorial(){
   if(!state||!state.tutorial||state.tutorial.done||panel){root.classList.add("hidden");return;}
   const t=state.tutorial,step=Math.max(0,Math.min(6,t.step||0));
   const data=[
-    ["¡Bienvenido a Idle Guy Life!","Soy Mía y te acompañaré en tus primeros pasos. Aquí construirás tu vida tomando decisiones, trabajando, cuidando de ti y conociendo gente.","No hay un único camino: tú decides cómo será tu vida.","Comenzar ▶"],
+    ["¡Bienvenido a Idle Guy Life!","Soy Mía y te acompañaré en tus primeros pasos. Empiezas sin dinero, sin trabajo y sin una casa propia. Tu objetivo es construir una vida mejor poco a poco.","Primero aprenderás a sobrevivir; después podrás crear tu propio camino.","Comenzar ▶"],
     ["Aprende a moverte","Muévete por el escenario para explorar los lugares. Puedes usar W, A, S, D o las flechas del teclado. En móvil tienes el pad direccional.","Camina un poco por la escena. Tu posición se guardará automáticamente.","¡Ya me he movido!"],
-    ["Consigue tus primeros 18 $","Necesitarás dinero para solicitar tu primer empleo. Busca latas y chatarra: es una forma sencilla de empezar desde cero.","La acción de recoger chatarra te dará 18 $.","Buscar chatarra"],
+    ["Consigue tus primeros 18 $","Necesitarás dinero para comer y solicitar tu primer empleo. Busca latas y chatarra: es una forma sencilla de empezar desde cero.","La acción de recoger chatarra te dará 18 $.","Buscar chatarra"],
     ["No te olvides de comer","El hambre aumenta con el tiempo. Antes de ponerte a trabajar, pásate por el comedor comunitario para conseguir una comida gratuita.","El comedor ofrece una comida gratis cada día de juego.","Comer gratis"],
     ["Encuentra tu primer empleo","Abre Trabajo y solicita el puesto de Limpiador. Es un empleo inicial, no exige experiencia y te dará un salario diario.","Solicitar un empleo cuesta 5 $. Ya puedes pagarlo con lo que has recogido.","Buscar trabajo"],
     ["Haz tu primer turno","Ve a la zona comercial y completa un turno. Trabajar consume energía y aumenta tu habilidad, pero también te permite ganar dinero.","Recuerda comer y descansar para mantenerte en forma.","Ir a trabajar"],
-    ["¡Ya estás preparado!","Has aprendido a moverte, conseguir dinero, comer y empezar a trabajar. A partir de aquí puedes estudiar, entrenar, hacer amistades, comprar cosas y construir tu futuro.","Puedes volver a abrir este tutorial desde el botón ? cuando lo necesites.","Terminar tutorial ✓"]
+    ["Mejora tu aspecto y consigue un cuarto","Cuando ahorres, compra ropa para mejorar tu carisma y alquila una habitación en la residencia. Tener un sitio donde dormir hará más fácil tu día a día.","La ropa cuesta 55 $ y la habitación 100 $. No tienes que comprarlo todo hoy.","Abrir la tienda"],
+    ["Invierte en tus estudios","La universidad te ayuda a mejorar tu inteligencia y tus habilidades. Más adelante podrás optar a puestos mejor pagados y ascender en tu carrera.","La matrícula cuesta 80 $; las sesiones de estudio también consumen tiempo y dinero.","Ver estudios"],
+    ["Cuida tus relaciones y tu bienestar","Conoce a Lucas, fortalece vuestras amistades y, cuando haya confianza, podrás tener una cita. También puedes ir al médico, jugar a los bolos o asistir a conciertos.","Explora los apartados Social, Salud y Ocio cuando quieras.","Ver relaciones"],
+    ["¡Tu historia acaba de empezar!","Ya conoces los primeros pasos de Idle Guy Life. Ahora puedes mejorar tu trabajo, estudiar, hacer amistades, cuidar tu salud y perseguir tus propias metas.","El juego guarda tu progreso automáticamente. Pulsa ? cuando necesites repasar la guía.","Terminar tutorial ✓"]
   ];
   const item=data[step];
-  el("tutorial-count").textContent=(step+1)+" / 7";
-  el("tutorial-progress-fill").style.width=(step/6*100)+"%";
+  if(t.review&&step>0&&step<9)el("tutorial-next").textContent="Siguiente ▶";
+  el("tutorial-count").textContent=(step+1)+" / 10";
+  el("tutorial-progress-fill").style.width=(step/9*100)+"%";
   el("tutorial-title").textContent=item[0];
   el("tutorial-text").textContent=item[1];
   el("tutorial-tip").textContent=item[2];
   const btn=el("tutorial-next");
   btn.textContent=item[3];
-  btn.disabled=step===1&&!t.moved;
+  btn.disabled=step===1&&!t.moved&&!t.review;
   btn.removeAttribute("data-tutorial-action");
   btn.removeAttribute("data-tutorial-next");
-  if(step===0||step===1||step===6)btn.setAttribute("data-tutorial-next","");
+  if(step===0||step===1||step===9)btn.setAttribute("data-tutorial-next","");
   else{
     let action="scrap";
     if(step===2)action=scene==="street"?"scrap":"street";
     if(step===3)action=scene==="street"?"soup":"street";
     if(step===4)action="jobs";
     if(step===5)action=scene==="work"?"workshift":"work";
+    if(step===6)action="shop";
+    if(step===7)action="study";
+    if(step===8)action="social";
     btn.dataset.tutorialAction=action;
     if(step===2&&scene!=="street")btn.textContent="Ir a la calle";
     if(step===3&&scene!=="street")btn.textContent="Ir al comedor";
@@ -448,14 +455,22 @@ function renderTutorial(){
 function nextTutorialStep(){
   if(!state||!state.tutorial)return;
   const t=state.tutorial;
+  if(t.review&&t.step>0&&t.step<9){t.step++;save();renderTutorial();return;}
   if(t.step===1&&!t.moved){notify("Muévete un poco con WASD o las flechas.");return;}
   if(t.step===0){t.step=1;save();renderTutorial();return;}
-  if(t.step===6){finishTutorial();return;}
+  if(t.step===9){finishTutorial();return;}
   updateTutorialProgress();
+}
+function tutorialMarkVisited(section){
+  if(!state||!state.tutorial)return;
+  state.tutorial.visited=state.tutorial.visited||{};
+  state.tutorial.visited[section]=true;
+  state.tutorial.step=section==="shop"?7:section==="study"?8:9;
+  save();renderTutorial();
 }
 function finishTutorial(){
   if(!state||!state.tutorial)return;
-  state.tutorial.done=true;state.tutorial.step=7;
+  state.tutorial.done=true;state.tutorial.step=10;
   addLog("Has completado el tutorial de Mía. ¡Tu vida está en tus manos!","system");
   save();renderTutorial();notify("Tutorial completado. ¡A disfrutar de tu nueva vida!");
 }
@@ -463,13 +478,20 @@ function openTutorial(){
   if(!state)return;
   if(panel)closePanel();
   if(!state.tutorial)state.tutorial={step:0,done:false,moved:false,earned:false,ate:false,gotJob:false,worked:false};
-  state.tutorial.done=false;state.tutorial.step=0;
+  if(state.tutorial.done){
+    state.tutorial.done=false;state.tutorial.review=true;state.tutorial.step=0;
+  }else if(!state.tutorial.review){
+    state.tutorial.step=Math.min(state.tutorial.step,9);
+  }
   save();renderTutorial();
 }
 function runTutorialAction(action){
   if(action==="street"){travel("street");return;}
   if(action==="work"){travel("work");return;}
   if(action==="jobs"){openPanel("work");return;}
+  if(action==="shop"){tutorialMarkVisited("shop");openPanel("shop");return;}
+  if(action==="study"){tutorialMarkVisited("study");openPanel("study");return;}
+  if(action==="social"){tutorialMarkVisited("social");openPanel("social");return;}
   if(action==="scrap"||action==="soup"||action==="workshift"){actionClick(action);return;}
 }
 function updateMeter(id,value,reverse=false){
