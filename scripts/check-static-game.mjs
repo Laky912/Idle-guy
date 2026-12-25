@@ -47,6 +47,8 @@ assert(js.includes("id:'carrot-1'") && js.includes("id:'tomato-1'") && js.includ
 assert(js.includes("state.progress[n.type]=(state.progress[n.type]||0)+1"), "harvested crops advance their matching quest progress");
 assert(js.includes("id:'harvest'") && js.includes("goal:'carrot'"), "Vera offers a vegetable harvesting quest");
 assert(js.includes("farm-soup") && js.includes("pumpkin-cookie"), "farm produce can be cooked into food");
+assert(js.includes("name:'Ayudante de huerta'") && js.includes("data-job=\"farm\""), "the farm offers a playable paid work shift");
+assert(!js.includes("[64,41,5]"), "forest collision trees stay clear of the crop beds");
 
 
 assert(html.includes('assets/mmo/kenney-data.js'), "Kenney CC0 tile data is loaded locally");
