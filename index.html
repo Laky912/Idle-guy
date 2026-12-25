@@ -204,7 +204,7 @@ const trees=[
   [4,46,1],[10,44,0],[17,45,2],[31,46,1],[37,46,0],[54,46,2],[64,45,1],[69,43,0],
   [1,2,3],[8,3,4],[14,2,5],[22,3,3],[29,2,4],[40,2,5],[50,3,3],[57,2,4],[64,3,5],[70,5,3],
   [1,9,4],[2,20,5],[4,27,3],[2,32,4],[5,35,5],[1,43,3],
-  [70,19,4],[70,27,5],[68,31,3],[70,38,4],[64,41,5],
+  [70,19,4],[70,27,5],[68,31,3],[70,38,4],
   [22,47,3],[26,46,4],[29,48,5],[41,46,3],[45,48,4],[49,46,5],[53,48,3]
 ];
 const nodes=[
@@ -457,7 +457,8 @@ function useBuilding(id){
 const jobs=[
   {id:'cafe',name:'Ayudante de cafetería',place:'Cafetería Lumbre',pay:34,desc:'Prepara los pedidos de la mañana. Necesitarás prestar atención a cada comanda.',tasks:['Café','Té','Tarta']},
   {id:'garden',name:'Cuidador del jardín',place:'Plaza central',pay:29,desc:'Ayuda a mantener las zonas verdes del pueblo en buen estado.',tasks:['Regar','Podar','Plantar']},
-  {id:'delivery',name:'Repartidor local',place:'Ayuntamiento',pay:38,desc:'Organiza paquetes y llévalos a su destino sin confundir las etiquetas.',tasks:['Carta','Paquete','Cesta']}
+  {id:'delivery',name:'Repartidor local',place:'Ayuntamiento',pay:38,desc:'Organiza paquetes y llévalos a su destino sin confundir las etiquetas.',tasks:['Carta','Paquete','Cesta']},
+  {id:'farm',name:'Ayudante de huerta',place:'Huerta de Lunaria',pay:32,desc:'Prepara los bancales, revisa las plantas y recoge la cosecha sin mezclar los pedidos.',tasks:['Sembrar','Regar','Cosechar']}
 ];
 function startShift(id){
   const job=jobs.find(j=>j.id===id);if(!job)return;
@@ -566,7 +567,7 @@ function panelHTML(type){
   }
   if(type==='farm'){
     const crops=[['carrot','Zanahorias'],['tomato','Tomates'],['corn','Maíz dulce'],['pumpkin','Calabazas']];
-    return '<p>La huerta de Vera abastece a la cafetería y a buena parte del pueblo. Las plantas vuelven a crecer después de cosecharlas.</p><div class="panel-grid">'+crops.map(([id,name])=>'<article class="item-card"><div class="row-between"><strong>'+name+'</strong><span class="tag">Cultivo</span></div><p>En la mochila: '+(state.inventory[id]||0)+'. La cosecha madura con el paso del tiempo.</p></article>').join('')+'</div><div class="divider"></div><p class="muted">Acércate a cada parcela y pulsa E para recoger el cultivo maduro. Habla con Vera para recibir encargos agrícolas.</p><button class="soft-btn small-btn" data-action="farm-craft">Ver recetas de la huerta</button>';
+    return '<p>La huerta de Vera abastece a la cafetería y a buena parte del pueblo. Las plantas vuelven a crecer después de cosecharlas.</p><div class="panel-grid">'+crops.map(([id,name])=>'<article class="item-card"><div class="row-between"><strong>'+name+'</strong><span class="tag">Cultivo</span></div><p>En la mochila: '+(state.inventory[id]||0)+'. La cosecha madura con el paso del tiempo.</p></article>').join('')+'</div><div class="divider"></div><p class="muted">Acércate a cada parcela y pulsa E para recoger el cultivo maduro. Habla con Vera para recibir encargos agrícolas.</p><button class="primary-btn small-btn" data-action="start-shift" data-job="farm">Trabajar en la huerta</button> <button class="soft-btn small-btn" data-action="farm-craft">Ver recetas</button>';
   }
   if(type==='settings'){
     const keys=state.settings.keys||DEFAULT_KEYS;
@@ -749,7 +750,7 @@ function drawTownDecor(){
     {id:29,x:18,y:23,w:16,h:16},{id:29,x:21,y:29,w:16,h:16},
     {id:29,x:33,y:30,w:16,h:16},{id:29,x:56,y:34,w:16,h:16},
     {id:43,x:18,y:40,w:16,h:16},{id:43,x:38,y:31,w:16,h:16},
-    {id:43,x:62,y:42,w:16,h:16},{id:43,x:7,y:20,w:16,h:16},
+    {id:43,x:52,y:42,w:16,h:16},{id:43,x:7,y:20,w:16,h:16},
     {id:29,x:55,y:31,w:16,h:16},{id:29,x:31,y:39,w:16,h:16}
   ];
   decor.forEach(d=>drawKenney(d.id,d.x*TILE,d.y*TILE,d.w,d.h));
