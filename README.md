@@ -7,7 +7,7 @@ Simulador de vida idle para navegador, desarrollado como **HTML, CSS y JavaScrip
 El juego se sirve directamente desde `index.html`. No necesita Node.js, React, servidor, base de datos, cuenta ni API externa para jugar.
 
 1. Entra en **Settings → Pages** del repositorio.
-2. En **Build and deployment**, selecciona **GitHub Actions** como fuente.
+2. En **Build and deployment**, selecciona **GitHub Actions** como fuente. Si el flujo ya lo ha activado, este paso aparecerá configurado.
 3. El flujo de despliegue publica la web automáticamente cada vez que se actualiza la rama `main`.
 4. Cuando termine la primera ejecución, abre:
 
