@@ -203,7 +203,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
 <script>
 'use strict';
 const canvas=document.getElementById('world');
-const ctx=canvas.getContext('2d',{alpha:false});
+let ctx=canvas.getContext('2d',{alpha:false});
 const lunariaSpriteAtlas=new Image();
 let lunariaSpriteReady=false;
 lunariaSpriteAtlas.onload=()=>{lunariaSpriteReady=true;buildGroundLayer();};
@@ -242,6 +242,9 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
 }
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
+const staticWorldLayer=document.createElement('canvas');staticWorldLayer.width=WORLD_W;staticWorldLayer.height=WORLD_H;
+const staticWorldLayerCtx=staticWorldLayer.getContext('2d',{alpha:false});
+let staticWorldReady=false;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
 const groundLayer=document.createElement('canvas');
 groundLayer.width=WORLD_W;groundLayer.height=WORLD_H;
@@ -393,6 +396,7 @@ let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
 let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
 let lastFrame=0,lastRenderAt=0,uiTimer=0,gameStarted=true;
+let cachedNpcHour=-1,cachedNpcActors=[];
 let waitingForKey=null,musicTimer=null,musicChordIndex=0,audioContext=null,musicGains=[];
 let worldView={w:640,h:360,scale:1};
 const DEFAULT_KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'};
@@ -1182,8 +1186,8 @@ function updateDungeonPlayer(dt){
   player.moving=!!(dx||dy);
   if(!player.moving)return;
   player.walk+=dt;
-  const nextX=clamp(player.x+dx*78*dt,2*TILE,DUNGEON_W-2*TILE);
-  const nextY=clamp(player.y+dy*78*dt,2*TILE,DUNGEON_H-2*TILE);
+  const nextX=clamp(player.x+dx*112*dt,2*TILE,DUNGEON_W-2*TILE);
+  const nextY=clamp(player.y+dy*112*dt,2*TILE,DUNGEON_H-2*TILE);
   const blocked=(x,y)=>dungeonWalls.some(o=>x-5<o.x+o.w&&x+5>o.x&&y-6<o.y+o.h&&y+7>o.y);
   if(!blocked(nextX,nextY)){player.x=nextX;player.y=nextY;}
   else{
@@ -1271,52 +1275,90 @@ function drawEasternLandmarks(){
   drawLunariaSprite(28,72*TILE,9*TILE,24,32);
   drawLunariaSprite(19,84*TILE,39*TILE,16,16);
 }
+function buildStaticWorldLayer(){
+  if(staticWorldReady||!groundLayerReady||!lunariaSpriteReady)return false;
+  const sprites=[...Object.values(kenneyImages),...Object.values(farmImages)];
+  if(!sprites.every(sprite=>sprite.complete))return false;
+  const screenCtx=ctx;
+  try{
+    ctx=staticWorldLayerCtx;
+    ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,WORLD_W,WORLD_H);
+    ctx.drawImage(groundLayer,0,0);
+    drawCommunityGarden();
+    drawFarmYard();
+    drawEasternLandmarks();
+    drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
+    drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
+    drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
+    trees.forEach(t=>drawTree(t[0],t[1],t[2]));
+    if(state.settings.quality!=='low')drawFlowers();
+    drawBush(18*TILE+15,22*TILE+8);drawBush(21*TILE+20,28*TILE+20);
+    drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
+    drawTownDecor();
+    buildings.forEach(drawBuilding);
+    staticWorldReady=true;
+  }finally{ctx=screenCtx;}
+  return staticWorldReady;
+}
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
-  // Keep the avatar centred even when the viewport is larger than the 88×64 world.
   camera.x=vw>=WORLD_W?player.x-vw/2:clamp(player.x-vw/2,0,WORLD_W-vw);
   camera.y=vh>=WORLD_H?player.y-vh/2:clamp(player.y-vh/2,0,WORLD_H-vh);
   const viewX=Math.floor(camera.x),viewY=Math.floor(camera.y);
-  ctx.fillStyle='#3e6847';ctx.fillRect(0,0,vw,vh);
-  if(groundLayerReady){
-    const sourceX=Math.max(0,viewX),sourceY=Math.max(0,viewY);
-    const sourceRight=Math.min(WORLD_W,viewX+vw),sourceBottom=Math.min(WORLD_H,viewY+vh);
-    const sourceW=Math.max(0,sourceRight-sourceX),sourceH=Math.max(0,sourceBottom-sourceY);
-    if(sourceW>0&&sourceH>0){
-      ctx.drawImage(groundLayer,sourceX,sourceY,sourceW,sourceH,sourceX-viewX,sourceY-viewY,sourceW,sourceH);
-    }
+  ctx.fillStyle='#26304a';ctx.fillRect(0,0,vw,vh);
+  if(!staticWorldReady)buildStaticWorldLayer();
+  if(staticWorldReady){
+    const sx=Math.max(0,viewX),sy=Math.max(0,viewY);
+    const sw=Math.max(0,Math.min(WORLD_W,viewX+vw)-sx),sh=Math.max(0,Math.min(WORLD_H,viewY+vh)-sy);
+    if(sw&&sh)ctx.drawImage(staticWorldLayer,sx,sy,sw,sh,sx-viewX,sy-viewY,sw,sh);
   }else{
+    if(groundLayerReady){
+      const sx=Math.max(0,viewX),sy=Math.max(0,viewY);
+      const sw=Math.max(0,Math.min(WORLD_W,viewX+vw)-sx),sh=Math.max(0,Math.min(WORLD_H,viewY+vh)-sy);
+      if(sw&&sh)ctx.drawImage(groundLayer,sx,sy,sw,sh,sx-viewX,sy-viewY,sw,sh);
+    }else{
+      ctx.save();ctx.translate(-viewX,-viewY);
+      const x0=Math.max(0,Math.floor(viewX/TILE)-1),x1=Math.min(87,Math.ceil((viewX+vw)/TILE)+1);
+      const y0=Math.max(0,Math.floor(viewY/TILE)-1),y1=Math.min(63,Math.ceil((viewY+vh)/TILE)+1);
+      for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
+      ctx.restore();
+    }
     ctx.save();ctx.translate(-viewX,-viewY);
-    const startX=Math.max(0,Math.floor(viewX/TILE)-1),endX=Math.min(87,Math.ceil((viewX+vw)/TILE)+1);
-    const startY=Math.max(0,Math.floor(viewY/TILE)-1),endY=Math.min(63,Math.ceil((viewY+vh)/TILE)+1);
-    for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
+    drawCommunityGarden();drawFarmYard();drawEasternLandmarks();
+    drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
+    drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
+    drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
+    trees.forEach(t=>drawTree(t[0],t[1],t[2]));
+    if(state.settings.quality!=='low')drawFlowers();
+    drawBush(18*TILE+15,22*TILE+8);drawBush(21*TILE+20,28*TILE+20);
+    drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
+    drawTownDecor();buildings.forEach(drawBuilding);
     ctx.restore();
   }
   ctx.save();ctx.translate(-viewX,-viewY);
-  drawCommunityGarden();
-  drawFarmYard();
-  drawEasternLandmarks();
-  drawFence(2*TILE,18*TILE,9*TILE);drawFence(17*TILE,18*TILE,6*TILE);
-  drawFence(7*TILE,24*TILE,5*TILE);drawFence(25*TILE,31*TILE,5*TILE);
-  drawFence(42*TILE,34*TILE,7*TILE);drawFence(55*TILE,23*TILE,4*TILE);
-  trees.forEach(t=>drawTree(t[0],t[1],t[2]));
-  if(state.settings.quality!=='low')drawFlowers();
-  drawBush(18*TILE+15,22*TILE+8);drawBush(21*TILE+20,28*TILE+20);drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
-  drawTownDecor();
-  buildings.forEach(drawBuilding);
-  nodes.forEach(n=>{
+  for(const n of nodes){
+    if(n.x<viewX-24||n.x>viewX+vw+24||n.y<viewY-24||n.y>viewY+vh+24)continue;
     if(n.type==='berry'){if(!drawLunariaSprite(20,n.x-8,n.y-9,24,24))drawBush(n.x,n.y);}
     else if(n.type==='flower'){const id=16+((hash(Math.floor(n.x/TILE),Math.floor(n.y/TILE))&1)?1:0);if(!drawLunariaSprite(id,n.x-7,n.y-11,14,14))drawKenney(2,n.x-7,n.y-11,14,14);}
     else if(n.type==='mushroom'){if(!drawLunariaSprite(23,n.x-8,n.y-9,16,16))drawKenney(17,n.x-8,n.y-9,16,16);}
     else if(n.type==='stone')drawRock(n.x,n.y);
     else if(n.type==='wood'){if(!drawLunariaSprite(26,n.x-12,n.y-8,24,16)){ctx.fillStyle='#815c3b';ctx.fillRect(n.x-11,n.y-4,23,8);}}
     else if(n.type==='fish'){ctx.fillStyle='#d7c27f';ctx.fillRect(n.x-7,n.y-2,14,3);ctx.fillStyle='#6ea8ad';ctx.fillRect(n.x-3,n.y-5,6,4);}
-    else if(['carrot','tomato','corn','pumpkin'].includes(n.type))drawFarmCrop(n);
+    else if(n.type==='carrot'||n.type==='tomato'||n.type==='corn'||n.type==='pumpkin')drawFarmCrop(n);
     else if(n.type==='egg')drawFarmKenney(125,n.x-8,n.y-8,16,16);
-  });
-  const sorted=[...npcDefs.map(n=>({...n,...npcAt(n),player:false})),{...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory,player:true}].sort((a,b)=>a.y-b.y);
-  sorted.forEach(c=>drawCharacter(c));drawClockShade(vw,vh);ctx.restore();drawMapBorder(vw,vh);
+  }
+  const hour=Math.floor(state.minutes/60);
+  if(cachedNpcHour!==hour){
+    cachedNpcHour=hour;
+    cachedNpcActors=npcDefs.map(n=>({...n,...npcAt(n),player:false})).sort((a,b)=>a.y-b.y);
+  }
+  let actorIndex=0;
+  for(;actorIndex<cachedNpcActors.length;actorIndex++)drawCharacter(cachedNpcActors[actorIndex]);
+  const avatar={...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory,player:true};
+  drawCharacter(avatar);
+  drawClockShade(vw,vh);ctx.restore();drawMapBorder(vw,vh);
 }
 const skinTones=[
   '#f5d8b5','#edc39b','#dda77d','#c88e69',
@@ -1437,9 +1479,9 @@ function updatePlayer(dt){
   }
 }
 function loop(ts){
-  const frameLimit=1000/(state.settings.fps||45);
+  const frameLimit=1000/60;
   if(ts-lastRenderAt<frameLimit-.5){requestAnimationFrame(loop);return;}
-  const dt=Math.min(.05,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;lastRenderAt=ts;
+  const dt=Math.min(.033,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;lastRenderAt=ts;
   if(gameStarted){updatePlayer(dt);advanceMinutes(dt*1.35);updateHint();uiTimer+=dt;if(uiTimer>.35){renderUI();uiTimer=0;}if(Math.floor(ts/1000)%20===0&&Math.floor(ts/1000)!==Math.floor((ts-dt*1000)/1000))save();}
   drawWorld();requestAnimationFrame(loop);
 }
