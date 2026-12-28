@@ -137,6 +137,68 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
 .icon-character{background-position:0 -32px}.icon-inventory{background-position:-16px -32px}.icon-quests{background-position:-32px -32px}.icon-map{background-position:-48px -32px}.icon-jobs{background-position:-64px -32px}.icon-settings{background-position:-80px -32px}
 
 
+
+/* LUNARIA NIGHTFALL UI — midnight blue, violet glass and antique gold */
+:root{color-scheme:dark;--bg:#0b0d1b;--panel:#171a30;--panel2:#222641;--line:#514b76;--ink:#f3efff;--muted:#aaa6c8;--mint:#c4a9ff;--mint2:#8c78c9;--gold:#e8c68b;--red:#df8291;--shadow:#070814;--ui:system-ui,"Segoe UI",sans-serif;--pixel:ui-monospace,"Cascadia Mono",Consolas,monospace}
+html,body,.game-shell{background:#0b0d1b;color:var(--ink)}
+.topbar{background:linear-gradient(180deg,rgba(13,14,31,.98),rgba(21,20,42,.92));border-bottom:2px solid #62558a;box-shadow:0 4px 18px rgba(4,4,15,.55);backdrop-filter:blur(10px)}
+.brand-mark{background:#292343;border-color:#9b83c9;color:#e4d5ff;box-shadow:inset 0 -4px #17152d,2px 2px 0 #080817}
+.brand-name{color:#f1eaff;text-shadow:0 2px #292044}
+.brand-sub{color:#a9a0c9}
+.stat-chip{background:linear-gradient(180deg,#252542,#191b33);border:1px solid #59527f;box-shadow:2px 2px 0 #080817}
+.stat-chip span{color:#a9a4c7}.stat-chip strong,.stat-chip.green strong{color:#e9ddff}.stat-chip.gold strong{color:#f0ce91}
+.profile-mini{border-left-color:#51496f}.avatar-mini{background:#3a3158;border:1px solid #8874b3;color:#f0e6ff}
+.tool-btn{background:linear-gradient(180deg,#343052,#211e3d);border-color:#7665a3;color:#e8dcff;box-shadow:0 3px 0 #090918,inset 0 0 0 1px rgba(231,216,255,.1)}
+.tool-btn:hover,.tool-btn:focus-visible{background:#514477;border-color:#c4a9ed;color:#fff}
+.tool-btn.settings-tool{background:linear-gradient(180deg,#68513d,#41304a);border-color:#d0ad77;color:#ffedc6}
+.pixel-icon{filter:drop-shadow(1px 1px 0 #17152b)}
+.world-top .location-pill,.world-top .weather-pill{background:rgba(15,16,36,.9);border-color:#78669d;color:#f0e9ff;box-shadow:2px 2px 0 rgba(0,0,0,.55)}
+.location-pill span{color:#d4b9ff}
+.vitals-hud{background:rgba(13,15,34,.92);border-color:#78669d;box-shadow:3px 3px 0 rgba(0,0,0,.58)}
+.vital-line{color:#eee8ff}.vital-line>span{color:#e7c58b}
+.vital-track{background:#0a0b19;border-color:#51476f}.vital-track i{background:linear-gradient(90deg,#6d55a8,#b79be9)}
+.vital-track.health i{background:linear-gradient(90deg,#8d405d,#df8291)}.vital-track.hunger i{background:linear-gradient(90deg,#9d6c3f,#e8c68b)}
+.overlay{background:rgba(5,5,19,.78);backdrop-filter:blur(5px)}
+.panel{background:#17192f;border:3px solid #8b78b5;box-shadow:0 0 0 3px #090a18,6px 7px 0 rgba(0,0,0,.7),inset 0 0 0 1px rgba(228,211,255,.08)}
+.panel-head{background:linear-gradient(90deg,#302849,#24213f);border-bottom:2px solid #b18e65;box-shadow:inset 0 -3px rgba(9,8,20,.35)}
+.panel-head h2{color:#f4eaff;text-shadow:2px 2px #171329}
+.close-btn{background:#49354b;border-color:#bd8b79;color:#ffe7d7;box-shadow:2px 2px 0 #0a0b18}
+.panel-content{background:linear-gradient(180deg,#191b33,#14172b)}
+.panel h3{color:#e9ddff}.panel p{color:#bcb7d4}
+.panel-grid{gap:9px}
+.item-card,.list-card,.dialogue,.work-order{background:linear-gradient(145deg,#252642,#1b1e36);border:1px solid #5b527f;border-radius:3px;box-shadow:2px 2px 0 #0a0b19}
+.item-card strong,.list-card strong{color:#f2eaff}
+.item-qty,.price{color:#f0cb8b}
+.primary-btn{background:linear-gradient(180deg,#c6a16d,#98704c);border-color:#ecd09a;color:#1a1420}
+.soft-btn{background:linear-gradient(180deg,#514575,#342c55);border-color:#9380c4;color:#f4edff}
+.danger-btn{background:#663c51;border-color:#b9788b;color:#ffe8ed}
+.choice-btn{background:#252442;border-color:#62588d;color:#f0eaff}
+.choice-btn:hover{background:#39335e;border-color:#c5a9ee}
+.tag{border-color:#806ca9;color:#d9c5ff;background:rgba(102,80,145,.15)}
+.muted,.town-note{color:#aaa6c8}.divider{background:#484166}
+.panel-foot{background:#101329;border-top:2px solid #51466f}
+.settings-group,.appearance-section{background:#20213c;border-color:#5c527f}
+.settings-group h3,.appearance-section h3{color:#e7d9ff}
+.setting-row{border-top-color:#3f3a5c}.setting-row select{background:#111329;border-color:#65588b;color:#f2eaff}
+.setting-check,.setting-range{accent-color:#a88cdb}
+.key-row{background:#171a30}.key-button{background:#383154;border-color:#8572b0;color:#f1eaff}
+.key-button.listening{background:#b28d61;color:#191321;border-color:#f0d49a}
+.appearance-chip{background:#292644;border-color:#65588b;color:#eee5ff}
+.appearance-chip.active{background:#51436e;border-color:#e8c68b;box-shadow:0 0 0 1px #e8c68b}
+.world-map{border-color:#79669e;background:#20213b}.map-pin{background:#574477;border-color:#e8d6a8}
+.map-legend i{background:#8b77bb}.map-legend .legend-player{background:#df8291}.map-legend .legend-water{background:#4d91a9}
+.map-place{border-bottom-color:#40395c}.progress-track{background:#101126}.progress-track b{background:linear-gradient(90deg,#9673c8,#e2bf85)}
+.toast{background:#211d3c;border-color:#a48bcf;color:#f6edff;box-shadow:0 4px 0 #090a18}
+.interaction-hint{background:rgba(17,16,39,.94);border-color:#9c83c6;color:#f4edff;box-shadow:3px 3px 0 rgba(0,0,0,.58)}
+.mobile-pad button{background:rgba(31,27,58,.88);border-color:#a18bc8;color:#f2eaff}
+.action-card,.quest-item{background:#22233f;border-color:#514a75}
+.action-card:hover{background:#302c50;border-color:#a58bce}
+.action-card .symbol{color:#d4bcff}.action-card small,.quest-item p{color:#aaa6c8}
+.resident-dot{background:#393252;color:#e4d3ff}
+.meter{background:#0c0e1d;border-color:#4a456a}.meter b{background:#9176c6}.meter.gold b{background:#d3a96d}.meter.red b{background:#bf657e}
+.widget,.widget-head{background:#191b31;border-color:#4f486f}.widget-head{color:#eee6ff}
+@media(max-width:720px){.topbar{background:linear-gradient(180deg,rgba(13,14,31,.98),rgba(21,20,42,.92));border-bottom-color:#62558a}.stat-chip{background:#20213b;border-color:#59527f}}
+
 </style>
 </head>
 <body>
