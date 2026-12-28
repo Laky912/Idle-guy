@@ -21,7 +21,7 @@ function assert(condition, message) {
 assert(html.startsWith("<!doctype html>"), "Lunaria is a standalone HTML document");
 assert(html.includes('<html lang="es">'), "the game declares Spanish");
 assert(html.includes('id="world"'), "the playable world canvas exists");
-assert(html.includes("assets/mmo/world-tileset.png"), "the MMO pixel-art atlas is loaded");
+assert(html.includes("assets/lunaria-pixel-pack.svg") && html.includes("assets/mmo/kenney-data.js"), "the original Lunaria art pack and required world sprites are loaded");
 assert(!html.includes('id="start-screen"') && !html.includes('id="start-form"'), "the game launches directly without a registration or start form");
 assert(html.includes('data-panel="settings"') && html.includes('settings-tool'), "configuration is accessible from the upper gear button");
 assert(html.includes(".world-panel{position:absolute;inset:0") && !html.includes('class="bottom-nav"'), "the world fills the screen without sidebars or bottom navigation");
