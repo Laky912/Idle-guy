@@ -27,7 +27,7 @@ assert(html.includes('data-panel="settings"') && html.includes('settings-tool'),
 assert(html.includes(".world-panel{position:absolute;inset:0") && !html.includes('class="bottom-nav"'), "the world fills the screen without sidebars or bottom navigation");
 assert(!html.includes("start-screen") && !html.includes("start-form"), "the obsolete welcome/register screen has been removed from the runtime");
 assert(html.includes('id="panel-overlay"'), "in-game panels are available");
-assert(html.includes('data-dir="up"'), "touch movement controls exist");
+assert(js.includes("canvas.addEventListener('pointerdown'") && js.includes("moveTarget={x:clamp(camera.x+sx"), "clicking the world sets a walk destination");
 assert(html.includes('data-panel="inventory"') && html.includes('data-panel="quests"'), "inventory and quests are reachable");
 assert(html.includes("pixel-icon icon-character") && html.includes("pixel-icon icon-settings") && html.includes("background-size:256px 64px"), "top menu uses matching custom pixel-art icons");
 assert(html.includes("--bg:#0b0d1b") && html.includes("LUNARIA NIGHTFALL UI") && html.includes(".panel{background:#17192f"), "the game UI uses the new midnight violet and gold RPG theme instead of green panels");
@@ -40,7 +40,7 @@ assert(js.includes("function updatePlayer(dt)"), "movement is updated using fram
 assert(js.includes("function buildGroundLayer()") && js.includes("function buildStaticWorldLayer()") && js.includes("staticWorldReady=true") && js.includes("ctx.drawImage(staticWorldLayer,sx,sy,sw,sh,sx-viewX,sy-viewY,sw,sh)"), "the full static world is cached and only the visible camera region is blitted each frame");
 assert(js.includes("if(n.x<viewX-24||n.x>viewX+vw+24") && js.includes("cachedNpcHour!==hour"), "off-screen resources are culled and NPC positions are cached by in-game hour");
 assert(js.includes("OBSTACLE_CELL=64") && js.includes("function hitsObstacle(box)"), "movement collision checks use a spatial grid instead of scanning every obstacle");
-assert(js.includes("player.x+dx*112*dt") && js.includes("player.y+dy*112*dt"), "player movement is more responsive");
+assert(js.includes("const speed=148") && js.includes("Math.hypot(moveTarget.x-player.x,moveTarget.y-player.y)") && js.includes("player.walk+=dt"), "click-to-move uses smooth animated travel with arrival handling");
 assert(js.includes("medium:{scale:1,maxDpr:1}") && js.includes("low:{scale:.5,maxDpr:1}"), "the main pixel-art modes retain crisp integer-grid rendering");
 
 assert(js.includes("requestAnimationFrame(loop)"), "the game has a live animation loop");
@@ -125,7 +125,7 @@ assert(js.includes("function soundEffect(") && js.includes("function syncMusic("
 assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
 assert(js.includes("quality.scale") && js.includes("canvas.width=Math.max(240"), "graphics quality changes internal render resolution");
 assert(js.includes("function handleGameKeyDown(") && js.includes("waitingForKey"), "keyboard bindings can be reassigned interactively");
-assert(js.includes("keys.has(binds.left)") && js.includes("keys.has(binds.up)"), "movement uses the saved key bindings");
+assert(js.includes("function updateDungeonPlayer(dt)") && js.includes("moveTarget={x:clamp((sx-ox)/scale"), "the dungeon also uses click-to-move instead of directional keys");
 assert(js.includes('data-setting="effects"') && js.includes('data-setting="music"') && js.includes('data-setting="volume"'), "effects, ambient music and master volume have controls");
 assert(js.includes("const frameLimit=1000/Math.max(30,Math.min(60,Number(state.settings.fps)||60))") && js.includes("fps:60") && js.includes("const dt=Math.min(.05"), "the render loop targets 60 FPS by default with a stable delta cap and an adjustable lower cap");
 assert(!html.includes("Idle Guy Life"), "the previous idle-game title has been replaced");
