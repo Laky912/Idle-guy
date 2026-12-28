@@ -48,6 +48,85 @@
 
 .appearance-section{margin:12px 0;padding:11px;border:1px solid #3c5844;border-radius:8px;background:#1a2b20}.appearance-section h3{margin:0 0 9px;font-size:11px;font-family:var(--pixel)}.appearance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.appearance-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:7px 4px;border:1px solid #526951;border-radius:7px;background:#263c2b;color:#e9e5ce;font-size:9px;text-align:center;cursor:pointer}.appearance-chip i{display:block;width:22px;height:22px;border:2px solid rgba(255,255,255,.35);border-radius:4px;box-shadow:inset 0 -4px rgba(0,0,0,.18)}.appearance-chip.active{border-color:#e5ce8c;background:#465b37;box-shadow:0 0 0 1px #e5ce8c}.world-map{position:relative;width:100%;aspect-ratio:440/320;overflow:hidden;border:2px solid #536c4a;border-radius:10px;background:#6b8d59;box-shadow:inset 0 0 0 3px rgba(17,30,20,.25)}.world-map-art{position:absolute;inset:0;width:100%;height:100%}.world-map-pins{position:absolute;inset:0}.map-pin{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;padding:0;border:2px solid #f0e2b5;border-radius:50%;background:#456d4d;color:#fff;font-size:8px;line-height:12px;cursor:pointer;box-shadow:0 1px 3px #18251a}.map-pin:hover{z-index:2;transform:translate(-50%,-50%) scale(1.35)}.map-player{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:18px;height:18px;border:2px solid #fff3cc;border-radius:50%;background:#d36f52;color:white;font-size:11px;box-shadow:0 0 0 4px rgba(220,113,80,.25);pointer-events:none}.map-legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 2px;color:var(--muted);font-size:10px}.map-legend span{display:flex;align-items:center;gap:5px}.map-legend i{width:9px;height:9px;display:inline-block;border-radius:50%;background:#496d4d}.map-legend .legend-player{background:#d36f52}.map-legend .legend-water{background:#397a86}.map-place{padding:7px 0;border-bottom:1px solid #344b3a;font-size:11px}
 @media(max-width:520px){.appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map{aspect-ratio:1.22}}
+
+/* Lunaria: interfaz de juego a pantalla completa */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101a17}
+.game-shell{position:relative;width:100vw;height:100dvh;max-width:none;margin:0;overflow:hidden}
+.topbar{position:absolute;inset:0 0 auto;height:58px;min-height:58px;padding:7px 12px;gap:10px;background:linear-gradient(180deg,rgba(10,18,14,.94),rgba(10,18,14,.68));border-bottom:2px solid rgba(133,166,111,.48);z-index:8;box-shadow:0 3px 0 rgba(4,9,6,.38);backdrop-filter:blur(8px)}
+.brand{min-width:132px;gap:8px}.brand-mark{width:34px;height:34px;border-radius:4px;border-width:2px;box-shadow:inset 0 -4px #20362a,2px 2px 0 #0a100d}.brand-name{font-size:14px;letter-spacing:2px}.brand-sub{font-size:8px;letter-spacing:1px}
+.top-stats{gap:5px;justify-content:flex-start}.stat-chip{height:36px;min-width:72px;padding:4px 8px;border-radius:4px;background:rgba(28,44,34,.92);border:1px solid #607a55;box-shadow:2px 2px 0 #080e0a}.stat-chip span{font-size:8px}.stat-chip strong{font-size:11px}
+.profile-mini{min-width:112px;padding:2px 8px;border-left:1px solid rgba(139,164,115,.36)}.avatar-mini{width:29px;height:29px;border-radius:4px;border:1px solid #739266;box-shadow:2px 2px 0 #0b110d}.profile-name{font-size:10px}.profile-level{font-size:8px}
+.game-tools{display:flex;align-items:center;gap:5px;margin-left:auto;pointer-events:auto}
+.tool-btn{width:38px;height:38px;display:grid;place-items:center;padding:0;border:2px solid #637e59;border-radius:4px;background:#1c3023;color:#e6edcf;font-family:var(--pixel);font-size:18px;line-height:1;box-shadow:0 3px 0 #080e0a, inset 0 0 0 1px rgba(224,239,197,.08);transition:transform .12s,background .12s,border-color .12s}
+.tool-btn:hover,.tool-btn:focus-visible{background:#385338;border-color:#b0cb85;color:#fff3c5;transform:translateY(-1px)}
+.tool-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #080e0a}
+.tool-btn.settings-tool{background:#5a5437;border-color:#c3a85d;color:#fff0b6;font-size:20px}
+.game-main{position:absolute;inset:0;display:block;width:100vw;height:100dvh;min-height:0;padding:0;gap:0}
+.side{display:none!important}
+.world-panel{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;border:0;border-radius:0;box-shadow:none;background:#283f31;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.world-top{top:68px;left:14px;right:14px;justify-content:flex-start;gap:7px}
+.location-pill,.weather-pill{border-radius:3px;padding:6px 9px;border:2px solid #6b8d68;background:rgba(13,25,17,.88);box-shadow:2px 2px 0 rgba(0,0,0,.5);font-size:9px}
+.interaction-hint{bottom:19px;border-radius:3px;border:2px solid #79956d;box-shadow:3px 3px 0 rgba(0,0,0,.5);font-family:var(--pixel);font-size:10px}
+.vitals-hud{position:absolute;z-index:3;left:14px;bottom:14px;width:218px;padding:8px 10px;background:rgba(14,25,17,.88);border:2px solid #69865c;border-radius:3px;box-shadow:3px 3px 0 rgba(0,0,0,.55);display:grid;gap:6px;pointer-events:none}
+.vital-line{display:grid;grid-template-columns:13px 54px 1fr;align-items:center;gap:6px;font-family:var(--pixel);font-size:8px;color:#e7edcf}
+.vital-line>span{font-size:10px;color:#d8c37b;text-align:center}.vital-line>b{font-size:8px;font-weight:400}
+.vital-track{height:7px;padding:1px;background:#101911;border:1px solid #566d4b;box-shadow:inset 0 1px 1px #070d09}
+.vital-track i{display:block;width:100%;height:100%;background:#91bd70}
+.vital-track.health i{background:#bb6b62}.vital-track.hunger i{background:#c9a755}
+.bottom-nav{display:none!important}
+.overlay{z-index:12;background:rgba(5,11,8,.74);backdrop-filter:blur(3px);padding:16px}
+.panel{width:min(590px,94vw);max-height:min(82dvh,780px);border:3px solid #7d9a68;border-radius:3px;background:#18271d;box-shadow:0 0 0 3px #101a13,6px 7px 0 rgba(0,0,0,.65);image-rendering:pixelated}
+.panel-head{min-height:49px;padding:0 13px;background:#30472f;border-bottom:2px solid #71865a;box-shadow:inset 0 -3px rgba(8,15,10,.24)}
+.panel-head h2{font-family:var(--pixel);font-size:12px;letter-spacing:1px;text-shadow:2px 2px #172417}
+.close-btn{width:32px;height:32px;border:2px solid #8a7150;border-radius:2px;background:#513b2d;color:#f2dfb4;font-family:var(--pixel);font-size:18px;box-shadow:2px 2px 0 #11190f}
+.panel-content{padding:14px;font-size:11px;line-height:1.55}
+.panel-foot{padding:9px 13px;background:#101c14;border-top:2px solid #3e5942}
+.panel p{font-size:11px;line-height:1.55}.panel h3{font-family:var(--pixel);font-size:10px;letter-spacing:.4px}
+.panel-grid{gap:7px}.item-card,.list-card{border:2px solid #405a42;border-radius:2px;background:#213528;box-shadow:2px 2px 0 #0c160f;padding:10px}
+.primary-btn,.soft-btn,.danger-btn,.choice-btn{border-radius:2px;border-width:2px;box-shadow:2px 2px 0 #0a120c;font-family:var(--pixel);font-size:9px}
+.primary-btn{background:#78975e;color:#101a11;border-color:#a7bf80}
+.soft-btn{background:#2a4031;color:#eaf0d9;border-color:#708761}
+.danger-btn{background:#5a3830;border-color:#9e6757}
+.choice-btn{background:#253a2c;border-color:#526c4e;color:#ecf1d9}
+.choice-btn:hover{background:#38543a;border-color:#b0ca83}
+.tag{border-radius:2px;font-family:var(--pixel);font-size:8px}
+.item-top strong,.item-card strong,.list-card strong{font-family:var(--pixel);font-size:9px}
+.appearance-section{border:2px solid #405b43;border-radius:2px;background:#1d3024}
+.appearance-chip{border:2px solid #4c6848;border-radius:2px;background:#253a2a;font-family:var(--pixel);font-size:8px}
+.appearance-chip.active{border-color:#e5ce8c;box-shadow:2px 2px 0 #131b10}
+.settings-group{border:2px solid #405b43;border-radius:2px;background:#1c3023}
+.key-row{border:1px solid #465e42;border-radius:2px}
+.key-button{border-radius:2px;box-shadow:2px 2px 0 #0a120c}
+.start-screen{display:none!important}
+#start-screen{display:none!important}
+.toast{z-index:16;bottom:18px;border:2px solid #a0bc87;border-radius:3px;box-shadow:3px 3px 0 #09110b;font-family:var(--pixel);font-size:9px}
+@media(max-width:900px){
+  .topbar{height:52px;min-height:52px;padding:5px 7px;gap:6px}
+  .brand{min-width:105px}.brand-mark{width:30px;height:30px}.brand-name{font-size:12px}.brand-sub{display:none}
+  .stat-chip{min-width:58px;height:33px;padding:3px 5px}.stat-chip span{font-size:7px}.stat-chip strong{font-size:9px}
+  .profile-mini{min-width:0;padding:0 4px}.profile-level{display:none}.avatar-mini{width:27px;height:27px}
+  .game-tools{gap:3px}.tool-btn{width:33px;height:33px;font-size:15px}
+  .world-top{top:60px;left:8px;right:8px}.location-pill,.weather-pill{font-size:8px;padding:5px 7px}
+}
+@media(max-width:600px){
+  .topbar{height:49px;min-height:49px;gap:4px;padding:4px 5px}
+  .brand{min-width:77px;gap:4px}.brand-mark{width:27px;height:27px;font-size:12px}.brand-name{font-size:10px;letter-spacing:1px}
+  .top-stats{gap:3px}.stat-chip{min-width:0;height:29px;padding:2px 4px}.stat-chip:nth-child(2){display:none}.stat-chip span{font-size:6px}.stat-chip strong{font-size:8px}
+  .profile-mini{display:none}
+  .game-tools{gap:2px}.tool-btn{width:30px;height:30px;font-size:13px}.tool-btn.settings-tool{font-size:16px}
+  .world-top{top:55px}.weather-pill{display:none}
+  .vitals-hud{left:auto;right:9px;bottom:9px;width:164px;padding:6px 7px;gap:4px}
+  .vital-line{grid-template-columns:11px 42px 1fr;gap:4px;font-size:7px}.vital-line>b{font-size:7px}
+  .mobile-pad{left:9px;bottom:9px;grid-template-columns:40px 40px 40px;grid-template-rows:40px 40px 40px;gap:3px}
+  .mobile-pad button{border:2px solid #91a98a;border-radius:3px;box-shadow:2px 2px 0 #0a100d;background:rgba(18,34,24,.88)}
+  .interaction-hint{bottom:126px;left:50%;right:auto;transform:translateX(-50%);max-width:68%;font-size:8px}
+  .toast{bottom:18px;max-width:88vw;text-align:center}
+  .overlay{padding:8px}.panel{max-height:88dvh;width:96vw}.panel-content{padding:10px}
+}
+@media(max-width:390px){.brand{min-width:67px}.brand-name{font-size:9px}.tool-btn{width:27px;height:27px}.stat-chip:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){.tool-btn{transition:none}}
+
 </style>
 </head>
 <body>
@@ -60,6 +139,14 @@
     <div class="stat-chip"><span>Día / hora</span><strong id="hud-time">Día 1 · 08:00</strong></div>
   </div>
   <div class="profile-mini"><div class="avatar-mini" id="hud-avatar">L</div><div><div class="profile-name" id="hud-name">Aventurero</div><div class="profile-level" id="hud-area">Plaza central</div></div></div>
+  <nav class="game-tools" aria-label="Menú del juego">
+    <button class="tool-btn" data-action="panel" data-panel="character" title="Personaje" aria-label="Personaje">♙</button>
+    <button class="tool-btn" data-action="panel" data-panel="inventory" title="Mochila" aria-label="Mochila">▤</button>
+    <button class="tool-btn" data-action="panel" data-panel="quests" title="Misiones" aria-label="Misiones">✧</button>
+    <button class="tool-btn" data-action="panel" data-panel="map" title="Mapa" aria-label="Mapa">⌖</button>
+    <button class="tool-btn" data-action="panel" data-panel="jobs" title="Trabajos" aria-label="Trabajos">⚒</button>
+    <button class="tool-btn settings-tool" data-action="panel" data-panel="settings" title="Configuración" aria-label="Configuración">⚙</button>
+  </nav>
 </header>
 <main class="game-main">
   <aside class="side left">
@@ -83,6 +170,12 @@
     <canvas id="world" aria-label="Mundo de Lunaria. Usa WASD o las flechas para moverte."></canvas>
     <div class="interaction-hint" id="interaction-hint"><kbd>E</kbd><span id="hint-text">Interactuar</span></div>
     <div class="mobile-pad" aria-label="Controles táctiles"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+    <section class="vitals-hud" aria-label="Estado del personaje">
+      <div class="vital-line"><span>♥</span><b>Salud</b><div class="vital-track health"><i id="overlay-health"></i></div></div>
+      <div class="vital-line"><span>✦</span><b>Energía</b><div class="vital-track"><i id="overlay-energy"></i></div></div>
+      <div class="vital-line"><span>◆</span><b>Hambre</b><div class="vital-track hunger"><i id="overlay-hunger"></i></div></div>
+      <div class="vital-line"><span>☼</span><b>Ánimo</b><div class="vital-track"><i id="overlay-mood"></i></div></div>
+    </section>
     <div class="overlay" id="panel-overlay"><section class="panel"><header class="panel-head"><h2 id="panel-title">LUNARIA</h2><button class="close-btn" data-action="close" aria-label="Cerrar">×</button></header><div class="panel-content" id="panel-content"></div><footer class="panel-foot" id="panel-foot"><button class="soft-btn" data-action="close">Volver</button></footer></section></div>
     <div class="toast" id="toast"></div>
   </section>
@@ -288,7 +381,7 @@ const nodes=[
 const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
 trees.forEach(t=>obstacles.push({x:t[0]*TILE+6,y:t[1]*TILE+14,w:24,h:18}));
 const defaultState=()=>({
-  version:1,started:false,profile:{name:'Aventurero',skin:0,hair:0,outfit:0,accessory:0},coins:80,level:1,xp:0,
+  version:1,started:true,profile:{name:'Aventurero',skin:0,hair:0,outfit:0,accessory:0},coins:80,level:1,xp:0,
   energy:100,hunger:88,mood:75,health:100,day:1,minutes:8*60,
   position:{x:34*TILE,y:22*TILE,dir:'down'},returnPosition:{x:34*TILE,y:22*TILE,dir:'down'},
   location:'town',dungeonOpened:{},dungeonEnemyHits:{},dungeonReady:{},
@@ -311,13 +404,13 @@ function loadState(){
     return merged;
   }catch(e){return defaultState();}
 }
-let state=loadState();
+let state=loadState();state.started=true;
 let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down',moving:false,walk:0};
 let dungeonMode=state.location==='dungeon';
 let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
 let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
-let lastFrame=0,lastRenderAt=0,uiTimer=0,gameStarted=state.started;
+let lastFrame=0,lastRenderAt=0,uiTimer=0,gameStarted=true;
 let waitingForKey=null,musicTimer=null,musicChordIndex=0,audioContext=null,musicGains=[];
 let worldView={w:640,h:360,scale:1};
 const DEFAULT_KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'};
@@ -605,7 +698,7 @@ function panelHTML(type){
       const name=typeof item==='string'?item:item.name;
       return '<button class="appearance-chip '+(i===selected?'active':'')+'" data-action="appearance" data-slot="'+slot+'" data-value="'+i+'"><i style="background:'+color+'"></i>'+escapeHTML(name)+'</button>';
     }).join('');
-    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p></div><span class="tag">Habitante de Lunaria</span></div><p class="muted">Cambia tu apariencia en cualquier momento. Verás los cambios directamente en el personaje del mapa.</p><section class="appearance-section"><h3>Tono de piel</h3><div class="appearance-grid">'+makeChoices('skin',skinTones.map((color,i)=>({name:skinNames[i],color})),state.profile.skin||0)+'</div></section><section class="appearance-section"><h3>Peinado y color</h3><div class="appearance-grid">'+makeChoices('hair',hairTones.map((color,i)=>({name:hairNames[i],color})),state.profile.hair||0)+'</div></section><section class="appearance-section"><h3>Ropa</h3><div class="appearance-grid">'+makeChoices('outfit',outfitStyles,state.profile.outfit||0)+'</div></section><section class="appearance-section"><h3>Accesorios</h3><div class="appearance-grid">'+makeChoices('accessory',accessoryStyles.map((item,i)=>({name:item.name,color:['#60796a','#a95e4e','#e6a9bb','#e3c06e','#4d5669','#eee0ac'][i]})),state.profile.accessory||0)+'</div></section><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
+    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p><button class="soft-btn small-btn" data-action="rename">Cambiar nombre</button></div><span class="tag">Habitante de Lunaria</span></div><p class="muted">Personaliza tu aventurero. Los cambios aparecen directamente en el mundo.</p><section class="appearance-section"><h3>Tono de piel</h3><div class="appearance-grid">'+makeChoices('skin',skinTones.map((color,i)=>({name:skinNames[i],color})),state.profile.skin||0)+'</div></section><section class="appearance-section"><h3>Peinado y color</h3><div class="appearance-grid">'+makeChoices('hair',hairTones.map((color,i)=>({name:hairNames[i],color})),state.profile.hair||0)+'</div></section><section class="appearance-section"><h3>Ropa</h3><div class="appearance-grid">'+makeChoices('outfit',outfitStyles,state.profile.outfit||0)+'</div></section><section class="appearance-section"><h3>Accesorios</h3><div class="appearance-grid">'+makeChoices('accessory',accessoryStyles.map((item,i)=>({name:item.name,color:['#60796a','#a95e4e','#e6a9bb','#e3c06e','#4d5669','#eee0ac'][i]})),state.profile.accessory||0)+'</div></section><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
   }
   if(type==='inventory'){
     const keys=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);
@@ -703,6 +796,7 @@ function handleAction(action,el){
     }
   }
   else if(action==='close')closePanel();
+  else if(action==='rename'){const name=prompt('¿Cómo quieres llamarte?',state.profile.name);if(name!==null){const clean=name.trim().slice(0,16);if(clean){state.profile.name=clean;save();renderUI();openPanel('character');showToast('Nombre actualizado.');}}}
   else if(action==='talk')talkToNpc(npc);
   else if(action==='gift')giftNpc(npc,item);
   else if(action==='accept-quest')acceptQuest(quest);
@@ -741,7 +835,7 @@ function handleAction(action,el){
     if(!document.fullscreenElement){const result=document.documentElement.requestFullscreen?.();if(result)result.catch(()=>showToast('El navegador no permite pantalla completa.'));}
     else document.exitFullscreen?.();
   }
-  else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};closePanel();document.getElementById('start-screen').classList.add('open');document.getElementById('nickname').value='Aventurero';}}
+  else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();state.started=true;gameStarted=true;player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};dungeonMode=false;closePanel();renderUI();save();showToast('Has empezado una nueva partida.');}}
   else if(action==='waypoint'){
     const b=buildings.find(x=>x.id===el.dataset.building);
     if(b){player.x=clamp(b.x+b.w/2,12,WORLD_W-12);player.y=clamp(b.y+b.h+30,12,WORLD_H-12);player.dir='up';showToast('Te has desplazado cerca de '+b.name+'.');closePanel();save();}
@@ -751,13 +845,7 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('[data-action]');if(button){handleAction(button.dataset.action,button);return;}
   if(e.target===panelOverlay)closePanel();
 });
-document.getElementById('start-form').addEventListener('submit',e=>{
-  e.preventDefault();state.profile.name=(document.getElementById('nickname').value.trim()||'Aventurero').slice(0,16);
-  state.profile.skin=Number(document.getElementById('skin-choice').value)||0;state.profile.hair=Number(document.getElementById('hair-choice').value)||0;
-  state.profile.outfit=Number(document.getElementById('outfit-choice').value)||0;state.profile.accessory=Number(document.getElementById('accessory-choice').value)||0;
-  state.started=true;gameStarted=true;document.getElementById('start-screen').classList.remove('open');soundEffect('welcome');if(state.settings.music)syncMusic();showToast('¡Bienvenido a Lunaria, '+state.profile.name+'!');save();renderUI();
-});
-if(state.started){document.getElementById('start-screen').classList.remove('open');document.getElementById('nickname').value=state.profile.name;document.getElementById('skin-choice').value=String(state.profile.skin);document.getElementById('hair-choice').value=String(state.profile.hair);document.getElementById('outfit-choice').value=String(state.profile.outfit||0);document.getElementById('accessory-choice').value=String(state.profile.accessory||0);}
+// La partida entra directamente al mundo; la apariencia se cambia desde el menú de personaje.
 function resizeCanvas(){
   const rect=canvas.getBoundingClientRect(),quality=GRAPHICS[state.settings.quality]||GRAPHICS.medium;
   const dpr=Math.max(.5,Math.min(window.devicePixelRatio||1,quality.maxDpr)*quality.scale);
@@ -1265,6 +1353,7 @@ function renderUI(){
   document.getElementById('hud-avatar').textContent=state.profile.name.slice(0,1).toUpperCase();document.getElementById('hud-area').textContent=zoneName();
   document.getElementById('location-name').textContent=zoneName().toUpperCase();document.getElementById('side-coins').textContent=fmt(state.coins)+' ¢';
   document.getElementById('bar-energy').style.width=state.energy+'%';document.getElementById('bar-hunger').style.width=state.hunger+'%';document.getElementById('bar-mood').style.width=state.mood+'%';document.getElementById('bar-health').style.width=state.health+'%';
+  document.getElementById('overlay-energy').style.width=state.energy+'%';document.getElementById('overlay-hunger').style.width=state.hunger+'%';document.getElementById('overlay-mood').style.width=state.mood+'%';document.getElementById('overlay-health').style.width=state.health+'%';
   const condition=state.energy<18?'Cansado':state.hunger<18?'Necesitas comer':state.mood<30?'Un poco decaído':'De buen ánimo';document.getElementById('condition-label').textContent=condition;
   document.getElementById('quest-count').textContent=state.activeQuests.length+' activos';
   const mini=questDefs.filter(q=>state.activeQuests.includes(q.id)||state.readyQuests.includes(q.id)).slice(0,3);
