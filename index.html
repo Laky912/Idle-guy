@@ -608,10 +608,10 @@ function useBuilding(id){
   if(id==='farm'){openPanel('farm');return;}
 }
 const jobs=[
-  {id:'cafe',name:'Ayudante de cafetería',place:'Cafetería Lumbre',pay:34,desc:'Prepara los pedidos de la mañana. Necesitarás prestar atención a cada comanda.',tasks:['Café','Té','Tarta']},
-  {id:'garden',name:'Cuidador del jardín',place:'Plaza central',pay:29,desc:'Ayuda a mantener las zonas verdes del pueblo en buen estado.',tasks:['Regar','Podar','Plantar']},
-  {id:'delivery',name:'Repartidor local',place:'Ayuntamiento',pay:38,desc:'Organiza paquetes y llévalos a su destino sin confundir las etiquetas.',tasks:['Carta','Paquete','Cesta']},
-  {id:'farm',name:'Ayudante de huerta',place:'Huerta de Lunaria',pay:32,desc:'Prepara los bancales, revisa las plantas y recoge la cosecha sin mezclar los pedidos.',tasks:['Sembrar','Regar','Cosechar']}
+  {id:'cafe',name:'Ayudante de cafetería',place:'Cafetería Lumbre',pay:34,desc:'Prepara pedidos, reconoce lo que necesita cada cliente y sirve sin confundir las comandas.',tasks:['Café','Té','Tarta'],orders:['Una bebida de café recién molido.','Una infusión caliente y suave.','Un dulce horneado para acompañar.']},
+  {id:'garden',name:'Cuidador del jardín',place:'Plaza central',pay:29,desc:'Lee el estado de las plantas y realiza el trabajo que necesita cada rincón del jardín.',tasks:['Regar','Podar','Plantar'],orders:['La tierra está seca y las plantas necesitan agua.','Las ramas sobresalen y necesitan un corte.','Hay un bancal vacío: coloca nuevas semillas.']},
+  {id:'delivery',name:'Repartidor local',place:'Ayuntamiento',pay:38,desc:'Clasifica cada envío por su etiqueta y prepara el paquete correcto para su destino.',tasks:['Carta','Paquete','Cesta'],orders:['Un sobre pequeño con sello y dirección.','Una caja cerrada que debe llegar protegida.','Una cesta con productos frescos del mercado.']},
+  {id:'farm',name:'Ayudante de huerta',place:'Huerta de Lunaria',pay:32,desc:'Cuida los bancales, atiende las plantas y recoge los productos maduros.',tasks:['Sembrar','Regar','Cosechar'],orders:['Prepara el bancal y coloca semillas nuevas.','La tierra necesita agua para mantener el cultivo.','Las verduras están maduras: recoge la cosecha.']}
 ];
 function startShift(id){
   const job=jobs.find(j=>j.id===id);if(!job)return;
@@ -621,11 +621,11 @@ function startShift(id){
 }
 function renderWorkPanel(){
   const job=jobs.find(j=>j.id===currentJob);if(!job)return;
-  const task=job.tasks[workSequence[workRound]];
+  const orderIndex=workSequence[workRound],order=job.orders?.[orderIndex]||job.tasks[orderIndex];
   const html='<div class="row-between"><div><h3>'+escapeHTML(job.name)+'</h3><p>'+escapeHTML(job.place)+' · Pago base '+job.pay+' monedas</p></div><span class="tag">Turno activo</span></div>'+
-    '<div class="work-order"><div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:1px">Comanda '+(workRound+1)+' de 4</div><div class="big">'+escapeHTML(task)+'</div><p>Selecciona la tarea que corresponde a esta comanda.</p><div class="progress-track"><b style="width:'+(workRound/4*100)+'%"></b></div></div>'+
+    '<div class="work-order"><div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:1px">Pedido '+(workRound+1)+' de 4</div><div class="big">'+escapeHTML(order)+'</div><p>¿Qué acción o producto corresponde a esta situación?</p><div class="progress-track"><b style="width:'+(workRound/4*100)+'%"></b></div></div>'+
     '<div class="choice-list">'+job.tasks.map((t,i)=>'<button class="choice-btn" data-action="work-choice" data-choice="'+i+'">'+escapeHTML(t)+'</button>').join('')+'</div>'+
-    '<p class="muted">Aciertos: '+workHits+' · Errores: '+workWrong+' · La paga depende de cómo completes el turno.</p>';
+    '<p class="muted">Aciertos: '+workHits+' · Errores: '+workWrong+' · Cada respuesta correcta avanza el turno y mejora la recompensa.</p>';
   openPanel('work',html,'Turno de trabajo');
 }
 function workChoice(choice){
