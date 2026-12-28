@@ -119,7 +119,10 @@ assert(js.includes("function drawTownDecor(") && js.includes("function drawFence
 assert(js.includes("function drawCommunityGarden(") && js.includes("drawCommunityGarden();"), "the flower garden is composed from reusable pixel-art tiles");
 assert(js.includes("flower-b") && js.includes("flower-c"), "garden flowers are collectible world resources");
 assert((js.match(/\[\d+,\d+,\d+\]/g)||[]).length>55, "the expanded forest contains more environmental sprites");
-assert(js.includes("A stepped gable roof") && js.includes("Framed windows") && js.includes("Front door is inset"), "houses have layered pixel roofs, framed windows and aligned doors");
+assert(js.includes("Deep, layered roof with a bright ridge") && js.includes("Windows with warm interiors") && js.includes("Recessed entrance"), "houses have layered pixel roofs, framed windows and aligned doors");
+assert(js.includes("const center=tx*TILE+8,base=ty*TILE+16,x=center-40,y=base-104") && js.includes("for(let i=0;i<26;i++)"), "trees render as large, layered, detailed canopies with a substantial trunk");
+assert(js.includes("const fenceSolids=[") && js.includes("{x:77*TILE,y:25*TILE,w:8*TILE,h:16}") && js.includes("{x:54*TILE,y:36*TILE,w:16,h:9*TILE}"), "town, garden, eastern and rotated farm fences have solid collision shapes");
+assert(js.includes("function renderAppearancePreview()") && html.includes('id="appearance-preview"') && js.includes("if(type==='character')renderAppearancePreview();"), "the character menu displays a live preview of the selected skin");
 
 assert(js.includes("function soundEffect(") && js.includes("function syncMusic("), "sound effects and optional ambient music are implemented");
 assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
