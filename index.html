@@ -875,17 +875,16 @@ function buildGroundLayer(){
 function drawTree(tx,ty,variant=0){
   const x=tx*TILE-8,y=ty*TILE-15;
   const id=variant%5===0?29:variant%5===1?30:28;
-  drawLunariaSprite(id,x,y,32,32);
-  // Separate trunk foot shadow gives the canopy a clear depth cue.
-  ctx.fillStyle='rgba(18,31,20,.2)';ctx.fillRect(x+8,y+26,18,4);
+  ctx.fillStyle='rgba(18,31,20,.24)';ctx.fillRect(x+5,y+26,23,6);
+  if(!drawLunariaSprite(id,x,y,32,32))drawKenney([6,7,8,9,10,11][variant%6],x,y,32,32);
 }
 function drawBush(x,y){
   const id=((Math.floor(x/TILE)+Math.floor(y/TILE))&1)?19:20;
-  drawLunariaSprite(id,x-8,y-9,24,24);
+  if(!drawLunariaSprite(id,x-8,y-9,24,24))drawKenney(5,x-8,y-9,24,24);
 }
 function drawRock(x,y){
   const id=(hash(Math.floor(x/TILE),Math.floor(y/TILE))&3)===0?22:21;
-  drawLunariaSprite(id,x-8,y-8,16,16);
+  if(!drawLunariaSprite(id,x-8,y-8,16,16))drawKenney(43,x-8,y-8,16,16);
 }
 function drawFence(x,y,w){
   const count=Math.max(1,Math.ceil(w/16));
@@ -982,9 +981,10 @@ function drawFlowers(){
   const flowerIds=[16,17,18];
   patches.forEach((p,i)=>{
     const x=p[0]*TILE,y=p[1]*TILE;
-    for(let j=0;j<3;j++){
-      const px=x+2+((j*5+i*7)%12),py=y+2+((j*7+i*3)%12);
-      drawLunariaSprite(flowerIds[(i+j)%flowerIds.length],px,py,12,12);
+    const count=state.settings.quality==='high'?4:3;
+    for(let j=0;j<count;j++){
+      const px=x+1+((j*5+i*7)%13),py=y+1+((j*7+i*3)%13);
+      if(!drawLunariaSprite(flowerIds[(i+j)%flowerIds.length],px,py,12,12))drawKenney([2,3,9,10,11][(i+j)%5],px,py,12,12);
     }
   });
 }
@@ -995,7 +995,9 @@ function drawTownDecor(){
     {id:21,x:18,y:40},{id:22,x:38,y:31},{id:21,x:52,y:42},{id:19,x:7,y:20},
     {id:23,x:55,y:31},{id:20,x:31,y:39}
   ];
-  decor.forEach(d=>drawLunariaSprite(d.id,d.x*TILE,d.y*TILE,TILE,TILE));
+  decor.forEach(d=>{
+    if(!drawLunariaSprite(d.id,d.x*TILE,d.y*TILE,TILE,TILE))drawKenney(d.id,d.x*TILE,d.y*TILE,TILE,TILE);
+  });
 }
 function drawFarmYard(){
   const left=55,top=36,width=12,height=9;
@@ -1251,10 +1253,10 @@ function drawEasternLandmarks(){
   }
   drawFence(77*TILE,25*TILE,8*TILE);drawFence(77*TILE,30*TILE,8*TILE);
   [[78,27,0],[80,28,1],[82,27,2],[84,28,3]].forEach(t=>drawTree(t[0],t[1],t[2]));
-  drawKenney(83,72*TILE,26*TILE,16,16);
-  drawKenney(95,86*TILE,27*TILE,16,16);
-  drawKenney(15,72*TILE,9*TILE,24,32);
-  drawKenney(83,84*TILE,39*TILE,16,16);
+  drawLunariaSprite(20,72*TILE,26*TILE,16,16);
+  drawLunariaSprite(21,86*TILE,27*TILE,16,16);
+  drawLunariaSprite(28,72*TILE,9*TILE,24,32);
+  drawLunariaSprite(19,84*TILE,39*TILE,16,16);
 }
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
@@ -1282,11 +1284,11 @@ function drawWorld(){
   drawTownDecor();
   buildings.forEach(drawBuilding);
   nodes.forEach(n=>{
-    if(n.type==='berry')drawLunariaSprite(20,n.x-8,n.y-9,24,24);
-    else if(n.type==='flower')drawLunariaSprite(16+((hash(Math.floor(n.x/TILE),Math.floor(n.y/TILE))&1)?1:0),n.x-7,n.y-11,14,14);
-    else if(n.type==='mushroom')drawLunariaSprite(23,n.x-8,n.y-9,16,16);
+    if(n.type==='berry'){if(!drawLunariaSprite(20,n.x-8,n.y-9,24,24))drawBush(n.x,n.y);}
+    else if(n.type==='flower'){const id=16+((hash(Math.floor(n.x/TILE),Math.floor(n.y/TILE))&1)?1:0);if(!drawLunariaSprite(id,n.x-7,n.y-11,14,14))drawKenney(2,n.x-7,n.y-11,14,14);}
+    else if(n.type==='mushroom'){if(!drawLunariaSprite(23,n.x-8,n.y-9,16,16))drawKenney(17,n.x-8,n.y-9,16,16);}
     else if(n.type==='stone')drawRock(n.x,n.y);
-    else if(n.type==='wood')drawLunariaSprite(26,n.x-12,n.y-8,24,16);
+    else if(n.type==='wood'){if(!drawLunariaSprite(26,n.x-12,n.y-8,24,16)){ctx.fillStyle='#815c3b';ctx.fillRect(n.x-11,n.y-4,23,8);}}
     else if(n.type==='fish'){ctx.fillStyle='#d7c27f';ctx.fillRect(n.x-7,n.y-2,14,3);ctx.fillStyle='#6ea8ad';ctx.fillRect(n.x-3,n.y-5,6,4);}
     else if(['carrot','tomato','corn','pumpkin'].includes(n.type))drawFarmCrop(n);
     else if(n.type==='egg')drawFarmKenney(125,n.x-8,n.y-8,16,16);
