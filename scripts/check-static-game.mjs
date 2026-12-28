@@ -35,7 +35,10 @@ assert(js.includes("const itemIconNames=") && js.includes("icon-item-") && js.in
 
 assert(js.includes("localStorage.setItem(SAVE_KEY"), "game progress saves locally");
 assert(js.includes("function updatePlayer(dt)"), "movement is updated using frame delta time");
-assert(js.includes("function buildGroundLayer()") && js.includes("groundLayerReady=true") && js.includes("ctx.drawImage(groundLayer,sourceX,sourceY,sourceW,sourceH,sourceX-viewX,sourceY-viewY,sourceW,sourceH)"), "static terrain is cached once and reused as the camera moves");
+assert(js.includes("function buildGroundLayer()") && js.includes("function buildStaticWorldLayer()") && js.includes("staticWorldReady=true") && js.includes("ctx.drawImage(staticWorldLayer,sx,sy,sw,sh,sx-viewX,sy-viewY,sw,sh)"), "the full static world is cached and only the visible camera region is blitted each frame");
+assert(js.includes("if(n.x<viewX-24||n.x>viewX+vw+24") && js.includes("cachedNpcHour!==hour"), "off-screen resources are culled and NPC positions are cached by in-game hour");
+assert(js.includes("OBSTACLE_CELL=64") && js.includes("function hitsObstacle(box)"), "movement collision checks use a spatial grid instead of scanning every obstacle");
+assert(js.includes("player.x+dx*112*dt") && js.includes("player.y+dy*112*dt"), "player movement is more responsive");
 assert(js.includes("medium:{scale:1,maxDpr:1}") && js.includes("low:{scale:.5,maxDpr:1}"), "the main pixel-art modes retain crisp integer-grid rendering");
 
 assert(js.includes("requestAnimationFrame(loop)"), "the game has a live animation loop");
@@ -55,7 +58,7 @@ assert(js.includes("function buyItem(") && js.includes("function useItem(") && j
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
 
 assert(js.includes("WORLD_W=88*TILE,WORLD_H=64*TILE"), "the overworld is expanded to 88 by 64 tiles");
-assert(js.includes("Math.min(87,Math.ceil") && js.includes("Math.min(63,Math.ceil"), "the expanded map render bounds cover the new land");
+assert(js.includes("Math.min(WORLD_W,viewX+vw)") && js.includes("Math.min(WORLD_H,viewY+vh)"), "camera bounds clip the expanded map correctly");
 assert(js.includes("function drawEasternLandmarks(") && js.includes("function isWater(tx,ty)") && js.includes("Costa de la Bruma"), "the eastern forest and coast have distinct terrain and region names");
 assert(js.includes("[72,4,0]") && !js.includes("[73,4,0]") && !js.includes("[84,23,4]"), "trees no longer obstruct the main eastern travel routes");
 assert(js.includes("id:'observatory'") && js.includes("id:'pier'"), "the expanded map has a new observatory and pier");
@@ -122,7 +125,7 @@ assert(js.includes("quality.scale") && js.includes("canvas.width=Math.max(240"),
 assert(js.includes("function handleGameKeyDown(") && js.includes("waitingForKey"), "keyboard bindings can be reassigned interactively");
 assert(js.includes("keys.has(binds.left)") && js.includes("keys.has(binds.up)"), "movement uses the saved key bindings");
 assert(js.includes('data-setting="effects"') && js.includes('data-setting="music"') && js.includes('data-setting="volume"'), "effects, ambient music and master volume have controls");
-assert(js.includes("1000/(state.settings.fps||45)"), "the selected FPS cap is applied to the render loop");
+assert(js.includes("const frameLimit=1000/60") && js.includes("const dt=Math.min(.033"), "the render loop targets 60 FPS with a stable delta cap");
 assert(!html.includes("Idle Guy Life"), "the previous idle-game title has been replaced");
 
 if (scriptStart >= 0 && scriptEnd > scriptStart) {
