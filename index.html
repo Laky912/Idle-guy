@@ -469,8 +469,17 @@ const nodes=[
   {id:'egg-b',x:66*TILE+8,y:44*TILE+8,type:'egg',label:'Huevo fresco',cooldown:180},
   {id:'fish-a',x:14*TILE+48,y:34*TILE+15,type:'fish',label:'Zona de pesca',cooldown:120}
 ];
-const obstacles=buildings.map(b=>({x:b.x-4,y:b.y+8,w:b.w+8,h:b.h+5}));
-trees.forEach(t=>obstacles.push({x:t[0]*TILE+6,y:t[1]*TILE+14,w:24,h:18}));
+// Colisionadores sólidos: ocupan también el tejado y el zócalo, no solo la pared.
+const obstacles=buildings.map(b=>({x:b.x-8,y:b.y-2,w:b.w+16,h:b.h+12}));
+trees.forEach(t=>obstacles.push({x:t[0]*TILE+5,y:t[1]*TILE+13,w:14,h:20}));
+// Vallas del pueblo y el perímetro de la huerta: impiden atravesar la decoración.
+[
+  {x:2*TILE,y:18*TILE,w:9*TILE,h:7},{x:17*TILE,y:18*TILE,w:6*TILE,h:7},
+  {x:7*TILE,y:24*TILE,w:5*TILE,h:7},{x:25*TILE,y:31*TILE,w:5*TILE,h:7},
+  {x:42*TILE,y:34*TILE,w:7*TILE,h:7},{x:55*TILE,y:23*TILE,w:4*TILE,h:7},
+  {x:55*TILE,y:36*TILE,w:12*TILE,h:7},{x:55*TILE,y:45*TILE,w:12*TILE,h:7},
+  {x:55*TILE,y:36*TILE,w:7,h:9*TILE},{x:67*TILE,y:36*TILE,w:7,h:9*TILE}
+].forEach(o=>obstacles.push(o));
 const obstacleGrid=new Map(),OBSTACLE_CELL=64;
 for(const obstacle of obstacles){
   const x0=Math.floor(obstacle.x/OBSTACLE_CELL),x1=Math.floor((obstacle.x+obstacle.w)/OBSTACLE_CELL);
@@ -1011,11 +1020,17 @@ function drawGround(tx,ty,x,y,targetCtx=ctx){
       targetCtx.fillRect(x,y,TILE,TILE);
     }
     if(!easternAutumn){
-      const seed=h&15;
-      targetCtx.fillStyle=(seed&1)?'#78a85f':'#5d914f';
-      for(let k=0;k<3;k++){const gx=x+2+((seed*3+k*5)%12),gy=y+3+((seed*7+k*3)%10);targetCtx.fillRect(gx,gy,1,3);targetCtx.fillRect(gx-1,gy+1,3,1);}
-      if((h&7)===0){targetCtx.fillStyle='#a8c878';targetCtx.fillRect(x+10,y+4,2,2);}
-      if((h&15)===3){targetCtx.fillStyle='#d5c0df';targetCtx.fillRect(x+5,y+11,2,2);targetCtx.fillStyle='#e8d58c';targetCtx.fillRect(x+6,y+10,1,1);}
+      // Modern meadow texture: layered cool greens, soft clover patches and fine blades.
+      const seed=h&31,shade=(h>>5)&3;
+      const greens=[['#477b58','#5d9567','#78aa78','#a2c58a'],['#3f7555','#579064','#72a77a','#98bf88'],['#4a805e','#669b6c','#83b482','#b0cc91'],['#426f56','#588866','#78a077','#9cba87']][shade];
+      targetCtx.fillStyle=greens[0];targetCtx.fillRect(x+1,y+2,3,2);
+      targetCtx.fillStyle=greens[1];
+      for(let k=0;k<4;k++){const gx=x+1+((seed*3+k*7)%14),gy=y+2+((seed*5+k*5)%13);targetCtx.fillRect(gx,gy,2,2);if(k&1)targetCtx.fillRect(gx+1,gy-1,1,2);}
+      targetCtx.fillStyle=greens[2];
+      for(let k=0;k<3;k++){const gx=x+2+((seed*7+k*5)%12),gy=y+3+((seed*11+k*3)%11);targetCtx.fillRect(gx,gy,1,3);targetCtx.fillRect(gx-1,gy+1,3,1);}
+      if((h&7)===0){targetCtx.fillStyle=greens[3];targetCtx.fillRect(x+9+(seed%4),y+4+(seed%5),3,2);targetCtx.fillRect(x+10+(seed%4),y+3+(seed%5),1,1);}
+      if((h&15)===3){targetCtx.fillStyle='#d8c5e7';targetCtx.fillRect(x+5,y+11,2,2);targetCtx.fillStyle='#f1df9b';targetCtx.fillRect(x+6,y+10,1,1);}
+      if((h&31)===9){targetCtx.fillStyle='#c2d69b';targetCtx.fillRect(x+12,y+8,1,2);targetCtx.fillRect(x+11,y+9,3,1);}
     }
   }
 }
@@ -1090,85 +1105,68 @@ function drawFence(x,y,w){
 function drawBuilding(b){
   const x=Math.round(b.x),y=Math.round(b.y),w=Math.round(b.w),h=Math.round(b.h);
   if(b.id==='ruins'){
-    ctx.fillStyle='rgba(10,15,20,.45)';ctx.fillRect(x-5,y+h-3,w+10,8);
+    ctx.fillStyle='rgba(10,15,20,.48)';ctx.fillRect(x-7,y+h-3,w+14,10);
     for(let row=0;row<3;row++)for(let col=0;col<5;col++)drawDungeonKenney(14,x+col*TILE,y+row*TILE,16,16);
     drawDungeonKenney(25,x,y-8,16,24);drawDungeonKenney(26,x+w-16,y-8,16,24);
-    drawDungeonKenney(45,x+w/2-8,y+h-16,16,24);
-    drawDungeonKenney(19,x+w/2-8,y+5,16,16);
-    ctx.fillStyle='#d7d0b4';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA',x+w/2,y-12);
-    return;
+    drawDungeonKenney(45,x+w/2-8,y+h-16,16,24);drawDungeonKenney(19,x+w/2-8,y+5,16,16);
+    ctx.fillStyle='#d7d0b4';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA',x+w/2,y-12);return;
   }
-  const wallColors={
-    home:['#ddc99a','#ac956e'],cafe:['#ead5aa','#c5a77a'],hall:['#d8d6a7','#a3a274'],
-    clinic:['#d8e0c9','#9eb59b'],market:['#e2c18b','#bb9462'],farm:['#d7c68d','#aa925b'],
-    library:['#d1c5ad','#9a8b7a'],workshop:['#d1b58e','#9c7956'],
-    observatory:['#c8c9d5','#9296ad'],pier:['#c2d0c7','#7e9a91']
-  };
-  const roofColors={
-    home:['#805344','#a66b51','#54372f'],cafe:['#8b493d','#ba6b4f','#57342f'],
-    hall:['#68784c','#94a35e','#37472f'],clinic:['#78947b','#a9bc93','#405c49'],
-    market:['#a97843','#d29a55','#63432f'],farm:['#778448','#a4a65a','#414d32'],
-    library:['#64557d','#9682a8','#3c3550'],workshop:['#876347','#b18354','#4d392c'],
-    observatory:['#596f91','#8b9cba','#35425c'],pier:['#557f82','#80a5a0','#334e50']
-  };
-  const [wall,wallShade]=wallColors[b.id]||['#ddc99a','#ac956e'];
-  const [roof,roofLight,roofDark]=roofColors[b.id]||[b.roof,'#c39466','#49372e'];
-  // Ground shadow and stone foundation.
-  ctx.fillStyle='rgba(12,22,14,.48)';ctx.fillRect(x-7,y+h-2,w+14,10);
-  ctx.fillStyle='#655844';ctx.fillRect(x-3,y+h-6,w+6,8);
-  ctx.fillStyle='#a89a79';for(let sx=x;sx<x+w;sx+=16)ctx.fillRect(sx+2,y+h-5,11,3);
-  // Wall body with a dark one-pixel outline and a warmer lower course.
-  ctx.fillStyle='#463a31';ctx.fillRect(x-2,y+15,w+4,h-17);
-  ctx.fillStyle=wall;ctx.fillRect(x,y+17,w,h-20);
-  ctx.fillStyle=wallShade;ctx.fillRect(x+2,y+34,w-4,h-39);
-  for(let sx=x+4;sx<x+w-3;sx+=12){ctx.fillStyle='rgba(75,58,43,.14)';ctx.fillRect(sx,y+20,1,h-29);}
-  ctx.fillStyle='#786047';ctx.fillRect(x-3,y+15,w+6,4);
-  ctx.fillStyle='#e7d7ad';ctx.fillRect(x+3,y+18,w-6,2);
-  // A stepped gable roof: each 4px band widens toward the eaves, aligned to the pixel grid.
-  for(let band=0;band<4;band++){
-    const inset=(3-band)*8,roofX=x-4+inset,roofW=w+8-inset*2,roofY=y+band*4;
-    ctx.fillStyle=roofDark;ctx.fillRect(roofX-1,roofY,roofW+2,4);
-    ctx.fillStyle=roof;ctx.fillRect(roofX,roofY,roofW,3);
-    ctx.fillStyle=roofLight;ctx.fillRect(roofX+4,roofY+1,Math.max(4,roofW-12),1);
+  const wallColors={home:['#e6d8b7','#b9a17b'],cafe:['#f0dfbd','#c9ad82'],hall:['#d9d9b6','#a5a987'],clinic:['#e0e8d6','#a9c1a5'],market:['#efd0a0','#c69b6c'],farm:['#e4d3a6','#b9a071'],library:['#d8cce0','#a99ab8'],workshop:['#dfc19b','#ad8864'],observatory:['#d2d9e9','#9eabc7'],pier:['#d1e0d9','#91aaa0']};
+  const roofColors={home:['#704d51','#b67b70','#49333a'],cafe:['#7d454b','#c77b70','#493139'],hall:['#536c50','#93aa70','#344632'],clinic:['#668c78','#b1cba1','#3d5b4b'],market:['#a66b42','#e1ad68','#65412e'],farm:['#687b48','#a9b66d','#3d4e31'],library:['#5d4b78','#9a82ae','#393149'],workshop:['#79553c','#bd9160','#49372c'],observatory:['#485d83','#899fc4','#303c59'],pier:['#416f75','#83aaa0','#2d4c50']};
+  const [wall,shade]=wallColors[b.id]||wallColors.home,[roof,glow,deep]=roofColors[b.id]||roofColors.home;
+  // Soft cast shadow, stone plinth and a clean, readable facade.
+  ctx.fillStyle='rgba(8,16,13,.34)';ctx.fillRect(x-9,y+h-1,w+18,12);ctx.fillRect(x+8,y+h+8,w-16,3);
+  ctx.fillStyle='#514b3d';ctx.fillRect(x-4,y+h-8,w+8,10);
+  ctx.fillStyle='#a99a78';for(let sx=x-2;sx<x+w;sx+=12){ctx.fillRect(sx,y+h-7,9,4);ctx.fillStyle='#776d56';ctx.fillRect(sx+8,y+h-7,2,4);ctx.fillStyle='#a99a78';}
+  // Wall silhouette and timber framing.
+  ctx.fillStyle='#3c3935';ctx.fillRect(x-2,y+14,w+4,h-20);
+  ctx.fillStyle=wall;ctx.fillRect(x,y+16,w,h-22);
+  ctx.fillStyle=shade;ctx.fillRect(x+3,y+34,w-6,h-42);
+  ctx.fillStyle='rgba(255,245,211,.22)';ctx.fillRect(x+4,y+18,w-8,2);
+  ctx.fillStyle='#76583f';ctx.fillRect(x+3,y+16,3,h-22);ctx.fillRect(x+w-6,y+16,3,h-22);
+  ctx.fillStyle='rgba(91,69,49,.18)';for(let yy=y+39;yy<y+h-12;yy+=9)ctx.fillRect(x+5,yy,w-10,1);
+  // Deep, layered roof with a bright ridge and contrasting eaves.
+  ctx.fillStyle=deep;ctx.fillRect(x-9,y+17,w+18,10);
+  for(let band=0;band<5;band++){
+    const inset=(4-band)*7,rx=x-7+inset,rw=w+14-inset*2;
+    ctx.fillStyle=deep;ctx.fillRect(rx-1,y+band*4,rw+2,5);
+    ctx.fillStyle=roof;ctx.fillRect(rx,y+band*4,rw,3);
+    ctx.fillStyle=glow;ctx.fillRect(rx+4,y+band*4+1,Math.max(3,rw-12),1);
   }
-  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+16,w+12,8);
-  ctx.fillStyle=roof;ctx.fillRect(x-4,y+17,w+8,4);
-  for(let sx=x+5;sx<x+w-5;sx+=14){
-    ctx.fillStyle=roofDark;ctx.fillRect(sx,y+17,2,6);
-    ctx.fillStyle=roofLight;ctx.fillRect(sx+3,y+18,5,1);
+  ctx.fillStyle=deep;ctx.fillRect(x-10,y+21,w+20,4);
+  ctx.fillStyle=glow;ctx.fillRect(x-7,y+20,w+14,1);
+  // Roof tiles: restrained highlights create a newer, less flat pixel-art look.
+  for(let row=0;row<3;row++)for(let col=0;col<Math.floor(w/12);col++){
+    const tx=x+5+col*12+(row%2)*5,ty=y+4+row*5;
+    ctx.fillStyle=deep;ctx.fillRect(tx,ty,7,2);ctx.fillStyle=glow;ctx.fillRect(tx+1,ty,4,1);
   }
-  ctx.fillStyle=roofDark;ctx.fillRect(x-7,y+23,w+14,3);
-  ctx.fillStyle=roofLight;ctx.fillRect(x-4,y+22,w+8,1);
-  // Small centered attic window in the roof.
-  ctx.fillStyle=roofDark;ctx.fillRect(x+w/2-5,y+8,10,8);
-  ctx.fillStyle='#6d8b91';ctx.fillRect(x+w/2-3,y+10,6,4);
-  ctx.fillStyle='#c6d7c0';ctx.fillRect(x+w/2-2,y+10,2,2);
-  ctx.fillStyle=roofLight;ctx.fillRect(x+w/2-1,y+10,1,4);
-  // Framed windows with highlights, sills and crossbars.
-  const windowY=y+31;
-  for(const wx of [x+10,x+w-26]){
-    ctx.fillStyle='#49392f';ctx.fillRect(wx-2,windowY-2,18,17);
-    ctx.fillStyle='#78583d';ctx.fillRect(wx,windowY,14,13);
-    ctx.fillStyle='#7fb1b0';ctx.fillRect(wx+2,windowY+2,10,8);
-    ctx.fillStyle='#c7e0ce';ctx.fillRect(wx+3,windowY+2,3,3);
-    ctx.fillStyle='#405b54';ctx.fillRect(wx+7,windowY+2,1,8);
-    ctx.fillRect(wx+2,windowY+6,10,1);
-    ctx.fillStyle='#c59b69';ctx.fillRect(wx-2,windowY+13,18,2);
+  // Attic vent / little dormer.
+  ctx.fillStyle=deep;ctx.fillRect(x+w/2-7,y+8,14,10);ctx.fillStyle='#6f9295';ctx.fillRect(x+w/2-4,y+10,8,6);
+  ctx.fillStyle='#d5e7d6';ctx.fillRect(x+w/2-3,y+10,3,2);ctx.fillStyle=roof;ctx.fillRect(x+w/2-8,y+8,16,2);
+  // Windows with warm interiors, thick frames, crossbars and projecting sills.
+  const windowY=y+32,windowXs=[x+9,x+w-25];
+  for(const wx of windowXs){
+    ctx.fillStyle='#493a31';ctx.fillRect(wx-2,windowY-2,18,17);
+    ctx.fillStyle='#c29a69';ctx.fillRect(wx,windowY,14,13);
+    ctx.fillStyle=(state.minutes>19*60||state.minutes<6*60)?'#f0c77d':'#79a9aa';ctx.fillRect(wx+2,windowY+2,10,9);
+    ctx.fillStyle='#d8e7d2';ctx.fillRect(wx+3,windowY+2,3,3);
+    ctx.fillStyle='#40584f';ctx.fillRect(wx+7,windowY+2,1,9);ctx.fillRect(wx+2,windowY+6,10,1);
+    ctx.fillStyle='#e0c18b';ctx.fillRect(wx-2,windowY+13,18,2);
   }
-  // Front door is inset into the facade and aligned to tile dimensions.
-  const dx=x+w/2-8,dy=y+h-25;
-  ctx.fillStyle='#44352d';ctx.fillRect(dx-2,dy-2,20,27);
-  ctx.fillStyle=b.id==='cafe'||b.id==='market'?'#85513c':'#654a36';ctx.fillRect(dx,dy,16,25);
-  ctx.fillStyle='#b88a57';ctx.fillRect(dx+2,dy+2,12,21);
-  ctx.fillStyle='#704b35';ctx.fillRect(dx+4,dy+4,8,17);
-  ctx.fillStyle='#e1c27c';ctx.fillRect(dx+11,dy+13,2,2);
-  ctx.fillStyle='#493a30';ctx.fillRect(dx-4,dy+24,24,3);
-  // A small sign identifies the shop or public building.
+  // Recessed entrance, steps, lanterns and a small hanging sign.
+  const dx=x+w/2-8,dy=y+h-27;
+  ctx.fillStyle='#3d3029';ctx.fillRect(dx-3,dy-3,22,29);
+  ctx.fillStyle='#936747';ctx.fillRect(dx-1,dy-1,18,27);
+  ctx.fillStyle=b.id==='cafe'||b.id==='market'?'#965b43':'#604633';ctx.fillRect(dx+2,dy+2,12,23);
+  ctx.fillStyle='#b98755';ctx.fillRect(dx+4,dy+4,8,18);ctx.fillStyle='#47372d';ctx.fillRect(dx+7,dy+5,1,17);
+  ctx.fillStyle='#f0d38b';ctx.fillRect(dx+11,dy+13,2,2);
+  ctx.fillStyle='#b3a184';ctx.fillRect(dx-5,dy+25,26,3);ctx.fillStyle='#e0d0aa';ctx.fillRect(dx-3,dy+25,22,1);
+  for(const lx of [x+5,x+w-9]){ctx.fillStyle='#4a392c';ctx.fillRect(lx,y+29,4,8);ctx.fillStyle='#e9c879';ctx.fillRect(lx+1,y+30,2,4);ctx.fillStyle='rgba(242,203,119,.2)';ctx.fillRect(lx-2,y+28,8,9);}
   if(['cafe','market','library','workshop'].includes(b.id)){
-    ctx.fillStyle='#4a392d';ctx.fillRect(x+w/2-17,y+24,34,8);
-    ctx.fillStyle='#e4cf9d';ctx.fillRect(x+w/2-15,y+25,30,5);
-    ctx.fillStyle='#604630';ctx.font='bold 5px monospace';ctx.textAlign='center';
-    ctx.fillText(({cafe:'CAFE',market:'TIENDA',library:'LIBROS',workshop:'TALLER'})[b.id],x+w/2,y+29);
+    ctx.fillStyle='#44362d';ctx.fillRect(x+w/2-20,y+24,40,10);
+    ctx.fillStyle='#c59c60';ctx.fillRect(x+w/2-18,y+25,36,7);
+    ctx.fillStyle='#4c3a2e';ctx.font='bold 5px monospace';ctx.textAlign='center';
+    ctx.fillText(({cafe:'LUMBRE',market:'TIENDA',library:'BIBLIOTECA',workshop:'TALLER'})[b.id],x+w/2,y+30);
   }
 }
 function drawFlowers(){
