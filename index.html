@@ -46,6 +46,7 @@
 @media(max-width:420px){.brand-name{font-size:11px;letter-spacing:1px}.brand-sub{display:none}.stat-chip:nth-child(3){display:none}.panel-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+.character-showcase{display:flex;align-items:center;gap:13px;margin:12px 0;padding:10px;border:1px solid #655b82;background:linear-gradient(135deg,#20243a,#302843 58%,#26344a);box-shadow:inset 0 0 0 2px rgba(202,181,237,.07);border-radius:5px}.character-preview-frame{width:128px;height:112px;flex:0 0 128px;overflow:hidden;border:2px solid #8d7cae;background:#171d32;box-shadow:3px 3px 0 #0b101d}.character-preview-frame canvas{display:block;width:128px;height:112px;image-rendering:pixelated}.character-preview-copy{display:grid;gap:6px}.character-preview-copy strong{font-family:var(--pixel);font-size:10px;color:#eadfff}.character-preview-copy span{font-size:10px;line-height:1.5;color:#c3bed8}@media(max-width:420px){.character-showcase{align-items:flex-start;gap:9px;padding:8px}.character-preview-frame,.character-preview-frame canvas{width:112px;height:98px}.character-preview-frame{flex-basis:112px}}
 .appearance-section{margin:12px 0;padding:11px;border:1px solid #3c5844;border-radius:8px;background:#1a2b20}.appearance-section h3{margin:0 0 9px;font-size:11px;font-family:var(--pixel)}.appearance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.appearance-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:7px 4px;border:1px solid #526951;border-radius:7px;background:#263c2b;color:#e9e5ce;font-size:9px;text-align:center;cursor:pointer}.appearance-chip i{display:block;width:22px;height:22px;border:2px solid rgba(255,255,255,.35);border-radius:4px;box-shadow:inset 0 -4px rgba(0,0,0,.18)}.appearance-chip.active{border-color:#e5ce8c;background:#465b37;box-shadow:0 0 0 1px #e5ce8c}.world-map{position:relative;width:100%;aspect-ratio:440/320;overflow:hidden;border:2px solid #536c4a;border-radius:10px;background:#6b8d59;box-shadow:inset 0 0 0 3px rgba(17,30,20,.25)}.world-map-art{position:absolute;inset:0;width:100%;height:100%}.world-map-pins{position:absolute;inset:0}.map-pin{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;padding:0;border:2px solid #f0e2b5;border-radius:50%;background:#456d4d;color:#fff;font-size:8px;line-height:12px;cursor:pointer;box-shadow:0 1px 3px #18251a}.map-pin:hover{z-index:2;transform:translate(-50%,-50%) scale(1.35)}.map-player{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:18px;height:18px;border:2px solid #fff3cc;border-radius:50%;background:#d36f52;color:white;font-size:11px;box-shadow:0 0 0 4px rgba(220,113,80,.25);pointer-events:none}.map-legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 2px;color:var(--muted);font-size:10px}.map-legend span{display:flex;align-items:center;gap:5px}.map-legend i{width:9px;height:9px;display:inline-block;border-radius:50%;background:#496d4d}.map-legend .legend-player{background:#d36f52}.map-legend .legend-water{background:#397a86}.map-place{padding:7px 0;border-bottom:1px solid #344b3a;font-size:11px}
 @media(max-width:520px){.appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map{aspect-ratio:1.22}}
 
@@ -469,17 +470,31 @@ const nodes=[
   {id:'egg-b',x:66*TILE+8,y:44*TILE+8,type:'egg',label:'Huevo fresco',cooldown:180},
   {id:'fish-a',x:14*TILE+48,y:34*TILE+15,type:'fish',label:'Zona de pesca',cooldown:120}
 ];
-// Colisionadores sólidos: ocupan también el tejado y el zócalo, no solo la pared.
+// Colisionadores sólidos del mundo: edificios, troncos y todas las vallas dibujadas.
 const obstacles=buildings.map(b=>({x:b.x-8,y:b.y-2,w:b.w+16,h:b.h+12}));
-trees.forEach(t=>obstacles.push({x:t[0]*TILE+5,y:t[1]*TILE+13,w:14,h:20}));
-// Vallas del pueblo y el perímetro de la huerta: impiden atravesar la decoración.
-[
-  {x:2*TILE,y:18*TILE,w:9*TILE,h:7},{x:17*TILE,y:18*TILE,w:6*TILE,h:7},
-  {x:7*TILE,y:24*TILE,w:5*TILE,h:7},{x:25*TILE,y:31*TILE,w:5*TILE,h:7},
-  {x:42*TILE,y:34*TILE,w:7*TILE,h:7},{x:55*TILE,y:23*TILE,w:4*TILE,h:7},
-  {x:55*TILE,y:36*TILE,w:12*TILE,h:7},{x:55*TILE,y:45*TILE,w:12*TILE,h:7},
-  {x:55*TILE,y:36*TILE,w:7,h:9*TILE},{x:67*TILE,y:36*TILE,w:7,h:9*TILE}
-].forEach(o=>obstacles.push(o));
+const treeCollisionAnchors=trees.concat([[78,27,0],[80,28,1],[82,27,2],[84,28,3]]);
+treeCollisionAnchors.forEach(t=>{
+  const center=t[0]*TILE+8,base=t[1]*TILE+16;
+  obstacles.push({x:center-8,y:base-25,w:16,h:25});
+});
+const fenceSolids=[
+  // Jardín comunitario: tramos superior, inferior y postes interiores.
+  {x:8*TILE,y:16*TILE,w:6*TILE,h:16},{x:8*TILE,y:20*TILE,w:6*TILE,h:16},
+  {x:8*TILE,y:17*TILE,w:16,h:3*TILE},{x:11*TILE,y:17*TILE,w:16,h:3*TILE},
+  // Huerta: perímetro completo.
+  {x:55*TILE,y:36*TILE,w:12*TILE,h:16},{x:55*TILE,y:45*TILE,w:12*TILE,h:16},
+  {x:55*TILE,y:36*TILE,w:16,h:9*TILE},{x:67*TILE,y:36*TILE,w:16,h:9*TILE},
+  // Separaciones del corral interior.
+  {x:63*TILE,y:42*TILE,w:4*TILE,h:16},{x:63*TILE,y:45*TILE,w:4*TILE,h:16},
+  {x:63*TILE,y:42*TILE,w:16,h:3*TILE},{x:67*TILE,y:42*TILE,w:16,h:3*TILE},
+  // Vallas del este.
+  {x:77*TILE,y:25*TILE,w:8*TILE,h:16},{x:77*TILE,y:30*TILE,w:8*TILE,h:16},
+  // Vallas decorativas del pueblo.
+  {x:2*TILE,y:18*TILE,w:9*TILE,h:16},{x:17*TILE,y:18*TILE,w:6*TILE,h:16},
+  {x:7*TILE,y:24*TILE,w:5*TILE,h:16},{x:25*TILE,y:31*TILE,w:5*TILE,h:16},
+  {x:42*TILE,y:34*TILE,w:7*TILE,h:16},{x:55*TILE,y:23*TILE,w:4*TILE,h:16}
+];
+fenceSolids.forEach(o=>obstacles.push(o));
 const obstacleGrid=new Map(),OBSTACLE_CELL=64;
 for(const obstacle of obstacles){
   const x0=Math.floor(obstacle.x/OBSTACLE_CELL),x1=Math.floor((obstacle.x+obstacle.w)/OBSTACLE_CELL);
@@ -809,6 +824,7 @@ function openPanel(type,customHTML=null,title=null){
   panelTitle.textContent=title||titles[type]||'Lunaria';panelContent.innerHTML=customHTML===null?panelHTML(type):customHTML;
   panelFoot.innerHTML=type==='settings'?'<button class="danger-btn small-btn" data-action="reset">Borrar partida</button><button class="soft-btn" data-action="close">Cerrar</button>':type==='work'?'<button class="soft-btn" data-action="cancel-work">Abandonar turno</button>':'<button class="soft-btn" data-action="close">Volver</button>';
   panelOverlay.classList.add('open');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===type));
+  if(type==='character')renderAppearancePreview();
 }
 function closePanel(){panelOverlay.classList.remove('open');panelType=null;currentNpc=null;document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===0));}
 function panelHTML(type){
@@ -819,7 +835,7 @@ function panelHTML(type){
       const name=typeof item==='string'?item:item.name;
       return '<button class="appearance-chip '+(i===selected?'active':'')+'" data-action="appearance" data-slot="'+slot+'" data-value="'+i+'"><i style="background:'+color+'"></i>'+escapeHTML(name)+'</button>';
     }).join('');
-    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p><button class="soft-btn small-btn" data-action="rename">Cambiar nombre</button></div><span class="tag">Habitante de Lunaria</span></div><p class="muted">Personaliza tu aventurero. Los cambios aparecen directamente en el mundo.</p><section class="appearance-section"><h3>Tono de piel</h3><div class="appearance-grid">'+makeChoices('skin',skinTones.map((color,i)=>({name:skinNames[i],color})),state.profile.skin||0)+'</div></section><section class="appearance-section"><h3>Peinado y color</h3><div class="appearance-grid">'+makeChoices('hair',hairTones.map((color,i)=>({name:hairNames[i],color})),state.profile.hair||0)+'</div></section><section class="appearance-section"><h3>Ropa</h3><div class="appearance-grid">'+makeChoices('outfit',outfitStyles,state.profile.outfit||0)+'</div></section><section class="appearance-section"><h3>Accesorios</h3><div class="appearance-grid">'+makeChoices('accessory',accessoryStyles.map((item,i)=>({name:item.name,color:['#60796a','#a95e4e','#e6a9bb','#e3c06e','#4d5669','#eee0ac'][i]})),state.profile.accessory||0)+'</div></section><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
+    return '<div class="row-between"><div><h3>'+escapeHTML(state.profile.name)+'</h3><p>Nivel '+state.level+' · '+fmt(state.xp)+' / '+state.level*100+' XP</p><button class="soft-btn small-btn" data-action="rename">Cambiar nombre</button></div><span class="tag">Habitante de Lunaria</span></div><p class="muted">Personaliza tu aventurero. Los cambios aparecen directamente en el mundo.</p><div class="character-showcase"><div class="character-preview-frame"><canvas id="appearance-preview" width="128" height="112" aria-label="Vista previa del personaje"></canvas></div><div class="character-preview-copy"><strong>Vista previa de tu skin</strong><span>Cambia piel, peinado, ropa y accesorios. El personaje se actualiza aquí y en el mundo.</span></div></div><section class="appearance-section"><h3>Tono de piel</h3><div class="appearance-grid">'+makeChoices('skin',skinTones.map((color,i)=>({name:skinNames[i],color})),state.profile.skin||0)+'</div></section><section class="appearance-section"><h3>Peinado y color</h3><div class="appearance-grid">'+makeChoices('hair',hairTones.map((color,i)=>({name:hairNames[i],color})),state.profile.hair||0)+'</div></section><section class="appearance-section"><h3>Ropa</h3><div class="appearance-grid">'+makeChoices('outfit',outfitStyles,state.profile.outfit||0)+'</div></section><section class="appearance-section"><h3>Accesorios</h3><div class="appearance-grid">'+makeChoices('accessory',accessoryStyles.map((item,i)=>({name:item.name,color:['#60796a','#a95e4e','#e6a9bb','#e3c06e','#4d5669','#eee0ac'][i]})),state.profile.accessory||0)+'</div></section><div class="divider"></div><div class="panel-grid">'+[['Monedas',state.coins],['Energía',Math.round(state.energy)+'%'],['Hambre',Math.round(state.hunger)+'%'],['Ánimo',Math.round(state.mood)+'%']].map(x=>'<div class="item-card"><span class="muted" style="font-size:10px">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div><div class="divider"></div><h3>Relaciones</h3>'+affinities;
   }
   if(type==='inventory'){
     const keys=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);
@@ -1042,48 +1058,59 @@ function buildGroundLayer(){
 }
 
 function drawTree(tx,ty,variant=0){
-  const x=tx*TILE-16,y=ty*TILE-27,v=((variant%5)+5)%5;
+  // Árboles de gran escala: la copa ocupa unos 80 px y supera claramente al avatar.
+  const center=tx*TILE+8,base=ty*TILE+16,x=center-40,y=base-104,v=((variant%5)+5)%5;
   const palettes=[
-    ['#244d3b','#32694a','#438456','#5c9a60','#83b66c','#1b3b32'],
-    ['#344d3b','#526c43','#71884c','#91a65b','#b4b76d','#283c32'],
-    ['#254653','#326879','#3e8290','#5a9ca0','#8ab8a2','#1e3946'],
-    ['#4b354d','#69445d','#86566a','#a66b75','#c28b83','#352b42'],
-    ['#3b4937','#566744','#72834b','#91a45a','#b5b66b','#2c3b31']
+    ['#142f2b','#244b3b','#326b4a','#438b58','#65a968','#91c57a','#b7d991'],
+    ['#2a382e','#40583a','#607548','#7d914f','#a1aa5e','#c4bd75','#e0d49a'],
+    ['#193743','#245568','#34758a','#4895a1','#69b8b0','#98d0bf','#c0e0c7'],
+    ['#35263f','#51344f','#70435f','#92566b','#b16f7a','#d0918c','#e7b8a1'],
+    ['#2b382d','#41563a','#5d7044','#78884b','#9ca65a','#bdba70','#d7d49a']
   ][v];
-  const [deep,base,mid,light,tip,shade]=palettes;
-  // Soft ground shadow and visible trunk.
-  ctx.fillStyle='rgba(12,20,23,.28)';ctx.fillRect(x+8,y+34,31,7);ctx.fillRect(x+13,y+38,21,3);
-  ctx.fillStyle='#49382d';ctx.fillRect(x+21,y+24,8,17);
-  ctx.fillStyle='#79543a';ctx.fillRect(x+23,y+25,4,14);
-  ctx.fillStyle='#a77a4b';ctx.fillRect(x+23,y+28,2,8);
-  ctx.fillStyle='#344b38';ctx.fillRect(x+17,y+20,4,9);ctx.fillRect(x+29,y+19,4,10);
-  // Layered, stepped canopy with a dark silhouette.
-  ctx.fillStyle=shade;
-  ctx.fillRect(x+13,y+9,19,4);ctx.fillRect(x+8,y+13,29,5);
-  ctx.fillRect(x+4,y+19,37,10);ctx.fillRect(x+9,y+27,28,7);
+  const [outline,deep,baseLeaf,mid,light,bright,tip]=palettes;
+  // Sombra amplia, raíces y tronco robusto.
+  ctx.fillStyle='rgba(8,15,20,.34)';ctx.fillRect(x+8,base-5,64,11);ctx.fillRect(x+17,base+2,46,4);
+  ctx.fillStyle='#3b302b';ctx.fillRect(x+28,y+70,24,31);
+  ctx.fillRect(x+23,y+91,12,8);ctx.fillRect(x+45,y+91,13,8);
+  ctx.fillStyle='#644532';ctx.fillRect(x+31,y+67,18,33);
+  ctx.fillStyle='#916343';ctx.fillRect(x+33,y+70,8,26);ctx.fillRect(x+44,y+75,3,18);
+  ctx.fillStyle='#b17d4d';ctx.fillRect(x+34,y+74,3,16);ctx.fillRect(x+40,y+82,2,9);
+  ctx.fillStyle='#44332d';ctx.fillRect(x+25,y+95,11,4);ctx.fillRect(x+46,y+96,13,3);
+  // Ramas visibles bajo la copa.
+  ctx.fillStyle='#49352d';ctx.fillRect(x+35,y+58,5,18);ctx.fillRect(x+20,y+49,18,5);
+  ctx.fillRect(x+46,y+48,17,5);ctx.fillRect(x+25,y+51,5,12);ctx.fillRect(x+57,y+49,5,12);
+  ctx.fillStyle='#795238';ctx.fillRect(x+22,y+49,15,2);ctx.fillRect(x+48,y+48,14,2);
+  // Silueta irregular de la copa: volumen en varias alturas, no un bloque plano.
+  ctx.fillStyle=outline;
+  [[25,3,31,9],[14,9,53,15],[7,19,67,19],[3,34,75,22],[8,53,64,20],[19,68,43,13]].forEach(a=>ctx.fillRect(x+a[0],y+a[1],a[2],a[3]));
   ctx.fillStyle=deep;
-  ctx.fillRect(x+15,y+5,15,5);ctx.fillRect(x+10,y+10,26,7);
-  ctx.fillRect(x+6,y+17,33,11);ctx.fillRect(x+11,y+26,24,6);
-  // Individual foliage masses create a recognisable leafy silhouette.
-  ctx.fillStyle=base;
-  ctx.fillRect(x+15,y+8,15,6);ctx.fillRect(x+10,y+13,26,7);
-  ctx.fillRect(x+8,y+19,29,8);ctx.fillRect(x+13,y+26,20,4);
-  ctx.fillStyle=mid;
-  ctx.fillRect(x+12,y+12,8,5);ctx.fillRect(x+23,y+10,8,6);
-  ctx.fillRect(x+7,y+19,10,6);ctx.fillRect(x+20,y+19,13,6);
-  ctx.fillRect(x+14,y+25,8,4);
-  ctx.fillStyle=light;
-  ctx.fillRect(x+15,y+9,5,3);ctx.fillRect(x+25,y+13,6,3);
-  ctx.fillRect(x+10,y+19,5,3);ctx.fillRect(x+23,y+21,7,3);
-  ctx.fillRect(x+17,y+27,5,2);
-  ctx.fillStyle=tip;
-  ctx.fillRect(x+18,y+7,3,2);ctx.fillRect(x+27,y+12,3,2);
-  if(v===1||v===4){ctx.fillStyle='#d4c27a';ctx.fillRect(x+12,y+22,2,2);ctx.fillRect(x+30,y+18,2,2);}
-  if(v===2){ctx.fillStyle='#b5d5c4';ctx.fillRect(x+18,y+14,2,2);ctx.fillRect(x+28,y+24,2,2);}
-  if(v===3){ctx.fillStyle='#d8a0a0';ctx.fillRect(x+13,y+16,2,2);ctx.fillRect(x+29,y+23,2,2);}
-  // Small dark gaps and leaf tips keep the canopy crisp at native pixel scale.
-  ctx.fillStyle=shade;ctx.fillRect(x+5,y+25,3,3);ctx.fillRect(x+36,y+26,3,3);
-  ctx.fillStyle=light;ctx.fillRect(x+9,y+29,3,2);ctx.fillRect(x+33,y+28,3,2);
+  [[27,6,27,9],[16,12,49,12],[10,22,61,16],[7,37,67,17],[13,55,54,14],[23,68,35,9]].forEach(a=>ctx.fillRect(x+a[0],y+a[1],a[2],a[3]));
+  ctx.fillStyle=baseLeaf;
+  [[28,8,24,10],[18,15,44,10],[12,25,56,14],[10,40,60,13],[17,55,46,12],[27,66,28,7]].forEach(a=>ctx.fillRect(x+a[0],y+a[1],a[2],a[3]));
+  // Grandes masas de hojas con sombras escalonadas.
+  const clusters=[
+    [13,22,19,13],[34,17,19,16],[51,27,16,17],[5,39,22,16],
+    [28,38,25,17],[48,47,22,14],[17,53,22,13],[35,58,25,12],
+    [25,10,16,10],[9,31,16,13],[57,35,14,13]
+  ];
+  clusters.forEach((a,i)=>{
+    ctx.fillStyle=i%3===0?mid:baseLeaf;ctx.fillRect(x+a[0],y+a[1],a[2],a[3]);
+    ctx.fillStyle=i%2===0?light:mid;ctx.fillRect(x+a[0]+3,y+a[1]+2,Math.max(5,a[2]-9),Math.max(4,a[3]-7));
+    ctx.fillStyle=bright;ctx.fillRect(x+a[0]+5,y+a[1]+3,Math.max(3,Math.floor(a[2]/3)),2);
+  });
+  // Hojas individuales y reflejos distribuidos de forma determinista.
+  for(let i=0;i<26;i++){
+    const h=hash(tx*17+i*13,ty*23+i*7),lx=7+(h%64),ly=15+((h>>>7)%53);
+    const tone=[mid,light,bright,tip][(h>>>15)&3];
+    ctx.fillStyle=tone;ctx.fillRect(x+lx,y+ly,2+(h&1),2);
+    if((h&3)===0){ctx.fillStyle=baseLeaf;ctx.fillRect(x+lx-2,y+ly+2,4,2);}
+  }
+  // Píxeles especiales según la estación y la variedad.
+  if(v===1||v===4){ctx.fillStyle='#e8d18a';[[18,38],[57,31],[42,61],[25,55]].forEach(p=>ctx.fillRect(x+p[0],y+p[1],3,3));}
+  if(v===2){ctx.fillStyle='#d3eee0';[[20,29],[54,44],[35,63]].forEach(p=>ctx.fillRect(x+p[0],y+p[1],3,3));}
+  if(v===3){ctx.fillStyle='#f0b0bc';[[18,41],[59,34],[39,60],[28,23]].forEach(p=>ctx.fillRect(x+p[0],y+p[1],3,3));}
+  // Pequeños brillos de borde que dan lectura de copa densa.
+  ctx.fillStyle=tip;ctx.fillRect(x+29,y+10,5,2);ctx.fillRect(x+48,y+22,4,2);ctx.fillRect(x+11,y+43,4,2);ctx.fillRect(x+60,y+49,4,2);
 }
 function drawBush(x,y){
   const id=((Math.floor(x/TILE)+Math.floor(y/TILE))&1)?19:20;
@@ -1621,6 +1648,22 @@ function drawCharacter(c){
     ctx.strokeStyle='rgba(173,148,213,.75)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y-36.5,w-1,10);
     ctx.fillStyle=c.player?'#e4d0ff':'#f2e5cf';ctx.fillText(label,x,y-29);
   }
+}
+function renderAppearancePreview(){
+  const preview=document.getElementById('appearance-preview');if(!preview)return;
+  const previewCtx=preview.getContext('2d');if(!previewCtx)return;
+  previewCtx.imageSmoothingEnabled=false;previewCtx.clearRect(0,0,preview.width,preview.height);
+  previewCtx.fillStyle='#171d32';previewCtx.fillRect(0,0,preview.width,preview.height);
+  previewCtx.fillStyle='#242b46';previewCtx.fillRect(0,0,preview.width,76);
+  previewCtx.fillStyle='#2b2d48';previewCtx.fillRect(0,76,preview.width,36);
+  previewCtx.fillStyle='#d5c4ff';previewCtx.fillRect(17,18,2,2);previewCtx.fillRect(103,27,2,2);previewCtx.fillRect(92,11,2,2);
+  previewCtx.fillStyle='rgba(8,8,18,.45)';previewCtx.fillRect(37,101,54,5);
+  const screenCtx=ctx;
+  try{
+    ctx=previewCtx;ctx.save();ctx.scale(2,2);
+    drawCharacter({x:32,y:42,dir:'down',moving:false,walk:0,player:true,name:'',skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory});
+    ctx.restore();
+  }finally{ctx=screenCtx;}
 }
 function renderUI(){
   document.getElementById('hud-coins').textContent=fmt(state.coins);document.getElementById('hud-level').textContent=state.level+' · '+fmt(state.xp)+' XP';
