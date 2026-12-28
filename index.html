@@ -38,7 +38,7 @@
 .dialogue{padding:13px;background:#22352a;border:1px solid #506b50;border-radius:8px;color:#eaf0dc;font-size:12px;line-height:1.6}.choice-list{display:grid;gap:7px;margin-top:12px}.choice-btn{width:100%;padding:10px 12px;text-align:left;border:1px solid #465f4b;border-radius:7px;background:#24392c;font-size:11px}.choice-btn:hover{background:#314c38;border-color:#8aa979}.progress-track{height:8px;background:#101a14;border-radius:9px;overflow:hidden}.progress-track b{display:block;height:100%;background:var(--gold)}
 .work-order{padding:17px;border:1px solid #617c5d;background:#24392b;border-radius:9px;text-align:center}.work-order .big{font-family:var(--pixel);font-size:19px;color:var(--gold);margin:5px}
 .toast{position:absolute;z-index:15;left:50%;bottom:85px;transform:translate(-50%,15px);padding:9px 14px;background:#1b3024;border:1px solid #a0bc87;border-radius:8px;font-size:11px;box-shadow:0 4px 0 #09110b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
-.start-card{width:min(530px,95%);padding:26px;background:#1b2a24;border:1px solid #7e9c6e;border-radius:14px;box-shadow:0 12px 0 #080e0a;text-align:center}.start-logo{font-family:var(--pixel);font-size:clamp(27px,6vw,46px);letter-spacing:4px;color:#dceac6;text-shadow:3px 3px #4f704b}.start-kicker{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--mint);margin:7px 0 16px}.start-card>p{font-size:12px;line-height:1.6;color:var(--muted);max-width:390px;margin:0 auto 18px}.start-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.start-form label{font-size:10px;color:var(--muted);display:grid;gap:5px}.start-form input,.start-form select{width:100%;padding:10px;border:1px solid #526a55;border-radius:7px;background:#101b15;color:var(--ink)}.start-form .wide{grid-column:1/-1}.start-form button{grid-column:1/-1;padding:12px;margin-top:4px}.start-note{font-size:9px;color:#8d9d88;margin-top:12px}
+
 .settings-group{padding:12px;margin:10px 0;background:#203229;border:1px solid #3c5844;border-radius:8px}.settings-group h3{margin:0 0 9px;font-family:var(--pixel);font-size:11px;letter-spacing:.5px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #354b3b;font-size:11px}.setting-row:first-of-type{border-top:0}.setting-row span{display:grid;gap:3px;min-width:0}.setting-row small{font-size:9px;color:var(--muted);line-height:1.35}.setting-row select{max-width:190px;padding:7px 8px;background:#111d16;color:var(--ink);border:1px solid #506a52;border-radius:6px;font-size:10px}.setting-check{width:19px;height:19px;accent-color:#85ad72;flex:0 0 auto}.setting-range{width:150px;accent-color:#91b67b}.keybind-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.key-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:6px;background:#17271d;font-size:10px}.key-button{min-width:72px;padding:6px 8px;border:1px solid #66805d;border-radius:5px;background:#2d4632;color:#eff4e5;font-family:var(--pixel);font-size:10px}.key-button.listening{background:#6f8d54;color:#101a12;border-color:#b6d18d}.settings-group .muted{font-size:10px;line-height:1.5}
 @media(max-width:480px){.keybind-grid{grid-template-columns:1fr}.setting-row{align-items:flex-start;flex-direction:column}.setting-row select,.setting-range{max-width:none;width:100%}.settings-group{padding:10px}}
 @media(max-width:1080px){.game-main{grid-template-columns:190px minmax(0,1fr)}.side.right{display:none}.brand{min-width:150px}.stat-chip{min-width:72px}.profile-mini{min-width:100px}}
@@ -99,7 +99,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
 .key-row{border:1px solid #465e42;border-radius:2px}
 .key-button{border-radius:2px;box-shadow:2px 2px 0 #0a120c}
 .start-screen{display:none!important}
-#start-screen{display:none!important}
+
 .toast{z-index:16;bottom:18px;border:2px solid #a0bc87;border-radius:3px;box-shadow:3px 3px 0 #09110b;font-family:var(--pixel);font-size:9px}
 @media(max-width:900px){
   .topbar{height:52px;min-height:52px;padding:5px 7px;gap:6px}
@@ -185,29 +185,7 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
     <section class="widget"><div class="widget-head">REGISTRO</div><div class="widget-body"><div id="activity-log" class="town-note">Has llegado a Lunaria. El pueblo despierta poco a poco.</div></div></section>
   </aside>
 </main>
-<footer class="bottom-nav">
-  <button class="nav-btn active" data-action="panel" data-panel="character"><span class="nav-glyph">◈</span>Personaje</button>
-  <button class="nav-btn" data-action="panel" data-panel="inventory"><span class="nav-glyph">▤</span>Mochila</button>
-  <button class="nav-btn" data-action="panel" data-panel="quests"><span class="nav-glyph">✧</span>Misiones</button>
-  <button class="nav-btn" data-action="panel" data-panel="map"><span class="nav-glyph">⌖</span>Mapa</button>
-  <button class="nav-btn" data-action="panel" data-panel="jobs"><span class="nav-glyph">↗</span>Trabajo</button>
-  <button class="nav-btn" data-action="panel" data-panel="settings"><span class="nav-glyph">⚙</span>Ajustes</button>
-</footer>
-</div>
-<div class="overlay open" id="start-screen">
-  <section class="start-card">
-    <div class="start-logo">LUNARIA</div><div class="start-kicker">un mundo por descubrir</div>
-    <p>Un pueblo pequeño, muchas historias y ninguna prisa. Conoce a sus habitantes, consigue tu propio dinero, reúne objetos y haz que Lunaria se sienta como casa.</p>
-    <form class="start-form" id="start-form">
-      <label class="wide">¿Cómo te llamas?<input id="nickname" maxlength="16" value="Aventurero" autocomplete="off"></label>
-      <label>Piel<select id="skin-choice"><option value="0">Marfil</option><option value="1">Melocotón</option><option value="2">Miel</option><option value="3">Oliva</option><option value="4">Cobre</option><option value="5">Canela</option><option value="6">Ébano</option><option value="7">Caoba</option></select></label>
-      <label>Cabello<select id="hair-choice"><option value="0">Castaño corto</option><option value="1">Negro</option><option value="2">Rubio largo</option><option value="3">Pelirrojo</option><option value="4">Plateado</option><option value="5">Azul noche</option><option value="6">Rosa</option><option value="7">Verde bosque</option></select></label>
-      <label>Ropa<select id="outfit-choice"><option value="0">Aventurero</option><option value="1">Carmesí</option><option value="2">Explorador</option><option value="3">Hechicero</option><option value="4">Marinero</option><option value="5">Campesino</option><option value="6">Noche</option><option value="7">Primavera</option><option value="8">Rosa viejo</option><option value="9">Viajero</option></select></label>
-      <label>Accesorio<select id="accessory-choice"><option value="0">Sin accesorio</option><option value="1">Gorro</option><option value="2">Flor</option><option value="3">Corona</option><option value="4">Capucha</option><option value="5">Diadema</option></select></label>
-      <button class="primary-btn" type="submit" id="start-button">Entrar en Lunaria</button>
-    </form>
-    <div class="start-note">Partida guardada en este navegador · Sin compras ni APIs externas</div>
-  </section>
+
 </div>
 <script src="assets/mmo/kenney-data.js"></script>
 <script src="assets/mmo/kenney-farm-data.js"></script>
@@ -221,10 +199,10 @@ atlas.crossOrigin='anonymous';
 atlas.src='assets/mmo/world-tileset.png';
 let atlasReady=false;
 atlas.onload=()=>{atlasReady=true;};
-const lunariaGroundAtlas=new Image();
-let lunariaGroundReady=false;
-lunariaGroundAtlas.onload=()=>{lunariaGroundReady=true;prepareLunariaGroundTiles();};
-lunariaGroundAtlas.src='assets/lunaria_tileset.png';
+const lunariaSpriteAtlas=new Image();
+let lunariaSpriteReady=false;
+lunariaSpriteAtlas.onload=()=>{lunariaSpriteReady=true;};
+lunariaSpriteAtlas.src='assets/lunaria-pixel-pack.svg';
 const kenneyImages=Object.create(null);
 let kenneyLoaded=0;
 for(const [id,source] of Object.entries(window.LUNARIA_KENNEY||{})){
@@ -260,27 +238,17 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
-const LUNARIA_GROUND_VARIANTS=[0,1,2,3,4,5,8,9,10,11,12,13,17,18,19,20,21,23,24,25,26,27,28,29,30,31];
-const lunariaGroundTiles=[];
-function prepareLunariaGroundTiles(){
-  if(!lunariaGroundAtlas.naturalWidth||lunariaGroundTiles.length)return;
-  // La lámina contiene 8 × 4 muestras de terreno en su zona superior.
-  // Se recortan una sola vez y se reducen con filtrado de calidad para evitar trabajo por fotograma.
-  const cell=176,inset=8,sourceSize=160;
-  for(const index of LUNARIA_GROUND_VARIANTS){
-    const tile=document.createElement('canvas');tile.width=TILE;tile.height=TILE;
-    const tileCtx=tile.getContext('2d');
-    tileCtx.imageSmoothingEnabled=true;tileCtx.imageSmoothingQuality='high';
-    const col=index%8,row=Math.floor(index/8);
-    tileCtx.drawImage(lunariaGroundAtlas,col*cell+inset,row*cell+inset,sourceSize,sourceSize,0,0,TILE,TILE);
-    lunariaGroundTiles.push(tile);
-  }
-}
-function drawLunariaGround(seed,x,y){
-  const tile=lunariaGroundTiles[seed%LUNARIA_GROUND_VARIANTS.length];
-  if(!lunariaGroundReady||!tile)return false;
-  ctx.drawImage(tile,Math.round(x),Math.round(y));
+function drawLunariaSprite(id,x,y,width=TILE,height=TILE){
+  if(!lunariaSpriteReady)return false;
+  const sx=(id%16)*16,sy=Math.floor(id/16)*16;
+  ctx.drawImage(lunariaSpriteAtlas,sx,sy,16,16,Math.round(x),Math.round(y),width,height);
   return true;
+}
+function drawPathFringe(tx,ty,x,y){
+  if(!isRoad(tx,ty-1))drawLunariaSprite(10,x,y);
+  if(!isRoad(tx,ty+1))drawLunariaSprite(11,x,y);
+  if(!isRoad(tx-1,ty))drawLunariaSprite(12,x,y);
+  if(!isRoad(tx+1,ty))drawLunariaSprite(13,x,y);
 }
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -868,43 +836,43 @@ function isWater(tx,ty){
 function drawGround(tx,ty,x,y){
   const h=hash(tx,ty),road=isRoad(tx,ty),water=isWater(tx,ty);
   if(water){
-    ctx.fillStyle='#255c67';ctx.fillRect(x,y,TILE,TILE);
-    ctx.fillStyle='#3d8790';if((h&3)!==0)ctx.fillRect(x+((h>>4)&7),y+((h>>7)&9),5,2);
-    ctx.fillStyle='#173f4b';ctx.fillRect(x,y+14,TILE,2);return;
+    drawLunariaSprite((h&3)===0?9:8,x,y);
+    return;
   }
-  ctx.fillStyle=road?'#a88a60':((h&7)===0?'#648653':'#6d8d56');
-  ctx.fillRect(x,y,TILE,TILE);
+  const besideWater=isWater(tx,ty-1)||isWater(tx,ty+1)||isWater(tx-1,ty)||isWater(tx+1,ty);
   if(road){
-    const pathTile=[12,13,14][h%3];
-    if(!drawKenney(pathTile,x,y,TILE,TILE)){
-      ctx.fillStyle='#c2a477';ctx.fillRect(x+((h>>3)&11),y+((h>>7)&11),2,2);
-    }
+    drawLunariaSprite((h&3)===0?5:4,x,y);
+    drawPathFringe(tx,ty,x,y);
+  }else if(besideWater){
+    drawLunariaSprite(6,x,y);
+    if((h&7)===0)drawLunariaSprite(16,x+2,y+2,10,10);
   }else{
-    if(!drawLunariaGround(h,x,y)){
-      drawKenney((h&15)===0?1:0,x,y,TILE,TILE);
-      if((h&31)===2)drawKenney(2,x,y,TILE,TILE);
-    }
+    const easternAutumn=tx>=72&&ty>=40;
+    const tile=easternAutumn?7:[0,1,2,3][h&3];
+    drawLunariaSprite(tile,x,y);
   }
 }
 function drawPond(){
-  const x=10*TILE,y=31*TILE;
-  if(atlasReady)ctx.drawImage(atlas,0,530,165,160,x,y,6*TILE,6*TILE);
-  else{ctx.fillStyle='#255c67';ctx.fillRect(x,y,6*TILE,6*TILE);}
+  // The lake follows the same tile grid as the surrounding shore.
+  for(let ty=31;ty<37;ty++)for(let tx=10;tx<16;tx++){
+    const h=hash(tx,ty);
+    drawLunariaSprite((h&3)===0?9:8,tx*TILE,ty*TILE);
+  }
 }
 function drawTree(tx,ty,variant=0){
   const x=tx*TILE-8,y=ty*TILE-15;
-  const treeset=[6,7,8,9,10,11];
-  const id=treeset[variant%treeset.length];
-  if(!drawKenney(id,x,y,32,32)){
-    if(atlasReady){const sx=[0,170,340,510,680,850][variant%6];ctx.drawImage(atlas,sx,0,160,172,x-5,y-10,42,46);}
-    else{ctx.fillStyle='#4d7442';ctx.fillRect(x+6,y+7,22,23);ctx.fillStyle='#79583c';ctx.fillRect(x+17,y+24,5,15);}
-  }
+  const id=variant%5===0?29:variant%5===1?30:28;
+  drawLunariaSprite(id,x,y,32,32);
+  // Separate trunk foot shadow gives the canopy a clear depth cue.
+  ctx.fillStyle='rgba(18,31,20,.2)';ctx.fillRect(x+8,y+26,18,4);
 }
 function drawBush(x,y){
-  if(!drawKenney(5,x-8,y-9,24,24)&&atlasReady)ctx.drawImage(atlas,170,695,160,165,x-16,y-16,40,40);
+  const id=((Math.floor(x/TILE)+Math.floor(y/TILE))&1)?19:20;
+  drawLunariaSprite(id,x-8,y-9,24,24);
 }
 function drawRock(x,y){
-  if(!drawKenney(43,x-8,y-8,16,16)&&atlasReady)ctx.drawImage(atlas,835,350,165,170,x-15,y-17,34,34);
+  const id=(hash(Math.floor(x/TILE),Math.floor(y/TILE))&3)===0?22:21;
+  drawLunariaSprite(id,x-8,y-8,16,16);
 }
 function drawFence(x,y,w){
   const count=Math.max(1,Math.ceil(w/16));
@@ -916,9 +884,9 @@ function drawFence(x,y,w){
   }
 }
 function drawBuilding(b){
-  const x=b.x,y=b.y,w=b.w,h=b.h;
+  const x=Math.round(b.x),y=Math.round(b.y),w=Math.round(b.w),h=Math.round(b.h);
   if(b.id==='ruins'){
-    ctx.fillStyle='rgba(21,24,29,.45)';ctx.fillRect(x-5,y+h-4,w+10,8);
+    ctx.fillStyle='rgba(10,15,20,.45)';ctx.fillRect(x-5,y+h-3,w+10,8);
     for(let row=0;row<3;row++)for(let col=0;col<5;col++)drawDungeonKenney(14,x+col*TILE,y+row*TILE,16,16);
     drawDungeonKenney(25,x,y-8,16,24);drawDungeonKenney(26,x+w-16,y-8,16,24);
     drawDungeonKenney(45,x+w/2-8,y+h-16,16,24);
@@ -926,51 +894,95 @@ function drawBuilding(b){
     ctx.fillStyle='#d7d0b4';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('CRIPTA',x+w/2,y-12);
     return;
   }
-  ctx.fillStyle='#273a2d';ctx.fillRect(x-5,y+h-3,w+10,9);
-  ctx.fillStyle='#d8c7a0';ctx.fillRect(x,y+18,w,h-18);
-  ctx.fillStyle='#3d342d';ctx.fillRect(x-3,y+12,w+6,12);
-  ctx.fillStyle=b.roof;ctx.fillRect(x-4,y,w+8,20);
-  ctx.fillStyle='#d6a96d';ctx.fillRect(x+5,y+5,w-10,2);
-  for(let i=0;i<w;i+=15){ctx.fillStyle='rgba(35,27,22,.28)';ctx.fillRect(x+i,y+3,2,13);}
-  ctx.fillStyle='#252c24';ctx.fillRect(x+w/2-7,y+h-26,14,26);
-  ctx.fillStyle='#b5a078';ctx.fillRect(x+w/2-5,y+h-24,10,24);
-  ctx.fillStyle='#4b5a43';ctx.fillRect(x+10,y+28,14,13);ctx.fillRect(x+w-24,y+28,14,13);
-  ctx.fillStyle='#a9c9bc';ctx.fillRect(x+12,y+30,10,9);ctx.fillRect(x+w-22,y+30,10,9);
-  ctx.fillStyle='#354537';ctx.fillRect(x+9,y+26,16,3);ctx.fillRect(x+w-25,y+26,16,3);
-  ctx.fillStyle='#e6d8ae';ctx.fillRect(x+w/2-27,y+22,54,10);
-  ctx.fillStyle='#2d3a2f';ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillText(b.name.toUpperCase(),x+w/2,y+29);
-  const roofBase=['cafe','market'].includes(b.id)?64:60;
-  const columns=Math.ceil((w+8)/16);
-  for(let i=0;i<columns;i++){
-    const roofId=roofBase+(i===0?0:i===columns-1?2:1);
-    drawKenney(roofId,x-4+i*16,y-4,16,16);
+  const wallColors={
+    home:['#ddc99a','#ac956e'],cafe:['#ead5aa','#c5a77a'],hall:['#d8d6a7','#a3a274'],
+    clinic:['#d8e0c9','#9eb59b'],market:['#e2c18b','#bb9462'],farm:['#d7c68d','#aa925b'],
+    library:['#d1c5ad','#9a8b7a'],workshop:['#d1b58e','#9c7956'],
+    observatory:['#c8c9d5','#9296ad'],pier:['#c2d0c7','#7e9a91']
+  };
+  const roofColors={
+    home:['#805344','#a66b51','#54372f'],cafe:['#8b493d','#ba6b4f','#57342f'],
+    hall:['#68784c','#94a35e','#37472f'],clinic:['#78947b','#a9bc93','#405c49'],
+    market:['#a97843','#d29a55','#63432f'],farm:['#778448','#a4a65a','#414d32'],
+    library:['#64557d','#9682a8','#3c3550'],workshop:['#876347','#b18354','#4d392c'],
+    observatory:['#596f91','#8b9cba','#35425c'],pier:['#557f82','#80a5a0','#334e50']
+  };
+  const [wall,wallShade]=wallColors[b.id]||['#ddc99a','#ac956e'];
+  const [roof,roofLight,roofDark]=roofColors[b.id]||[b.roof,'#c39466','#49372e'];
+  // Ground shadow and stone foundation.
+  ctx.fillStyle='rgba(12,22,14,.48)';ctx.fillRect(x-7,y+h-2,w+14,10);
+  ctx.fillStyle='#655844';ctx.fillRect(x-3,y+h-6,w+6,8);
+  ctx.fillStyle='#a89a79';for(let sx=x;sx<x+w;sx+=16)ctx.fillRect(sx+2,y+h-5,11,3);
+  // Wall body with a dark one-pixel outline and a warmer lower course.
+  ctx.fillStyle='#463a31';ctx.fillRect(x-2,y+15,w+4,h-17);
+  ctx.fillStyle=wall;ctx.fillRect(x,y+17,w,h-20);
+  ctx.fillStyle=wallShade;ctx.fillRect(x+2,y+34,w-4,h-39);
+  for(let sx=x+4;sx<x+w-3;sx+=12){ctx.fillStyle='rgba(75,58,43,.14)';ctx.fillRect(sx,y+20,1,h-29);}
+  ctx.fillStyle='#786047';ctx.fillRect(x-3,y+15,w+6,4);
+  ctx.fillStyle='#e7d7ad';ctx.fillRect(x+3,y+18,w-6,2);
+  // Layered roof silhouette: eaves, broad roof plane, ridge and shingle rhythm.
+  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+8,w+12,18);
+  ctx.fillStyle=roof;ctx.fillRect(x-4,y+5,w+8,17);
+  ctx.fillStyle=roofDark;ctx.fillRect(x+2,y+2,w-4,5);
+  ctx.fillStyle=roofLight;ctx.fillRect(x+5,y+6,w-10,3);
+  ctx.fillStyle=roofLight;ctx.fillRect(x+9,y+10,w-18,1);
+  for(let sx=x+5;sx<x+w-5;sx+=14){
+    ctx.fillStyle=roofDark;ctx.fillRect(sx,y+13,2,7);
+    ctx.fillStyle=roofLight;ctx.fillRect(sx+3,y+12,5,1);
   }
-  drawKenney(roofBase+3,x+w/2-8,y-12,16,16);
-  const wallBase=['clinic','library'].includes(b.id)?52:48;
-  drawKenney(84,x+10,y+27,16,16);
-  drawKenney(88,x+w-26,y+27,16,16);
-  const doorId=['cafe','market'].includes(b.id)?85:74;
-  drawKenney(doorId,x+w/2-8,y+h-24,16,24);
+  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+23,w+12,3);
+  ctx.fillStyle=roofLight;ctx.fillRect(x-4,y+22,w+8,1);
+  // Small centered attic window in the roof.
+  ctx.fillStyle=roofDark;ctx.fillRect(x+w/2-5,y+8,10,8);
+  ctx.fillStyle='#6d8b91';ctx.fillRect(x+w/2-3,y+10,6,4);
+  ctx.fillStyle='#c6d7c0';ctx.fillRect(x+w/2-2,y+10,2,2);
+  ctx.fillStyle=roofLight;ctx.fillRect(x+w/2-1,y+10,1,4);
+  // Framed windows with highlights, sills and crossbars.
+  const windowY=y+31;
+  for(const wx of [x+10,x+w-26]){
+    ctx.fillStyle='#49392f';ctx.fillRect(wx-2,windowY-2,18,17);
+    ctx.fillStyle='#78583d';ctx.fillRect(wx,windowY,14,13);
+    ctx.fillStyle='#7fb1b0';ctx.fillRect(wx+2,windowY+2,10,8);
+    ctx.fillStyle='#c7e0ce';ctx.fillRect(wx+3,windowY+2,3,3);
+    ctx.fillStyle='#405b54';ctx.fillRect(wx+7,windowY+2,1,8);
+    ctx.fillRect(wx+2,windowY+6,10,1);
+    ctx.fillStyle='#c59b69';ctx.fillRect(wx-2,windowY+13,18,2);
+  }
+  // Front door is inset into the facade and aligned to tile dimensions.
+  const dx=x+w/2-8,dy=y+h-25;
+  ctx.fillStyle='#44352d';ctx.fillRect(dx-2,dy-2,20,27);
+  ctx.fillStyle=b.id==='cafe'||b.id==='market'?'#85513c':'#654a36';ctx.fillRect(dx,dy,16,25);
+  ctx.fillStyle='#b88a57';ctx.fillRect(dx+2,dy+2,12,21);
+  ctx.fillStyle='#704b35';ctx.fillRect(dx+4,dy+4,8,17);
+  ctx.fillStyle='#e1c27c';ctx.fillRect(dx+11,dy+13,2,2);
+  ctx.fillStyle='#493a30';ctx.fillRect(dx-4,dy+24,24,3);
+  // A small sign identifies the shop or public building.
+  if(['cafe','market','library','workshop'].includes(b.id)){
+    ctx.fillStyle='#4a392d';ctx.fillRect(x+w/2-17,y+24,34,8);
+    ctx.fillStyle='#e4cf9d';ctx.fillRect(x+w/2-15,y+25,30,5);
+    ctx.fillStyle='#604630';ctx.font='bold 5px monospace';ctx.textAlign='center';
+    ctx.fillText(({cafe:'CAFE',market:'TIENDA',library:'LIBROS',workshop:'TALLER'})[b.id],x+w/2,y+29);
+  }
 }
 function drawFlowers(){
   const patches=[[18,18],[20,20],[23,29],[7,38],[40,12],[57,37],[64,29],[31,20],[49,30],[13,19],[62,21],[9,22],[14,25],[29,27],[38,19],[46,20],[56,19],[61,34],[30,44],[47,42],[24,42]];
-  const flowerTiles=[2,3,9,10,11];
+  const flowerIds=[16,17,18];
   patches.forEach((p,i)=>{
     const x=p[0]*TILE,y=p[1]*TILE;
-    for(let j=0;j<4;j++)drawKenney(flowerTiles[(i+j)%flowerTiles.length],x+((j*13+i*7)%24),y+((j*9+i*11)%22),16,16);
+    for(let j=0;j<3;j++){
+      const px=x+2+((j*5+i*7)%12),py=y+2+((j*7+i*3)%12);
+      drawLunariaSprite(flowerIds[(i+j)%flowerIds.length],px,py,12,12);
+    }
   });
 }
 function drawTownDecor(){
   const decor=[
-    {id:15,x:36,y:20,w:16,h:24},{id:83,x:52,y:23,w:16,h:16},
-    {id:83,x:22,y:20,w:16,h:16},{id:15,x:47,y:19,w:16,h:24},
-    {id:29,x:18,y:23,w:16,h:16},{id:29,x:21,y:29,w:16,h:16},
-    {id:29,x:33,y:30,w:16,h:16},{id:29,x:56,y:34,w:16,h:16},
-    {id:43,x:18,y:40,w:16,h:16},{id:43,x:38,y:31,w:16,h:16},
-    {id:43,x:52,y:42,w:16,h:16},{id:43,x:7,y:20,w:16,h:16},
-    {id:29,x:55,y:31,w:16,h:16},{id:29,x:31,y:39,w:16,h:16}
+    {id:25,x:36,y:20},{id:20,x:52,y:23},{id:19,x:22,y:20},{id:25,x:47,y:19},
+    {id:23,x:18,y:23},{id:24,x:21,y:29},{id:19,x:33,y:30},{id:20,x:56,y:34},
+    {id:21,x:18,y:40},{id:22,x:38,y:31},{id:21,x:52,y:42},{id:19,x:7,y:20},
+    {id:23,x:55,y:31},{id:20,x:31,y:39}
   ];
-  decor.forEach(d=>drawKenney(d.id,d.x*TILE,d.y*TILE,d.w,d.h));
+  decor.forEach(d=>drawLunariaSprite(d.id,d.x*TILE,d.y*TILE,TILE,TILE));
 }
 function drawFarmYard(){
   const left=55,top=36,width=12,height=9;
@@ -1015,12 +1027,11 @@ function drawCommunityGarden(){
   const left=8,top=16,cols=6,rows=4;
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
     const x=(left+col)*TILE,y=(top+row)*TILE;
-    drawKenney((row+col)%3===0?1:0,x,y,TILE,TILE);
-    if((row+col)%2===0)drawKenney([2,3,9,10,11][(row*cols+col)%5],x,y,TILE,TILE);
+    drawLunariaSprite((row+col)%3===0?1:0,x,y);
+    if((row+col)%2===0)drawLunariaSprite([16,17,18][(row*cols+col)%3],x+2,y+2,12,12);
   }
   drawFence(left*TILE,top*TILE,cols*TILE);
   drawFence(left*TILE,(top+rows)*TILE,cols*TILE);
-  ctx.save();
   const fenceTile=45;
   for(let row=1;row<rows;row++){
     const y=(top+row)*TILE;
@@ -1029,8 +1040,7 @@ function drawCommunityGarden(){
       ctx.save();ctx.translate(x+16,y);ctx.rotate(Math.PI/2);drawKenney(fenceTile,0,0,16,16);ctx.restore();
     }
   }
-  ctx.restore();
-  drawKenney(83,(left+2)*TILE,(top-1)*TILE,16,16);
+  drawLunariaSprite(20,(left+2)*TILE,(top-1)*TILE,16,16);
 }
 function drawClockShade(vw,vh){
   const hour=state.minutes/60;let alpha=0;
@@ -1254,9 +1264,11 @@ function drawWorld(){
   drawTownDecor();
   buildings.forEach(drawBuilding);
   nodes.forEach(n=>{
-    if(n.type==='berry'||n.type==='flower'||n.type==='mushroom')drawBush(n.x,n.y);
+    if(n.type==='berry')drawLunariaSprite(20,n.x-8,n.y-9,24,24);
+    else if(n.type==='flower')drawLunariaSprite(16+((hash(Math.floor(n.x/TILE),Math.floor(n.y/TILE))&1)?1:0),n.x-7,n.y-11,14,14);
+    else if(n.type==='mushroom')drawLunariaSprite(23,n.x-8,n.y-9,16,16);
     else if(n.type==='stone')drawRock(n.x,n.y);
-    else if(n.type==='wood'){ctx.fillStyle='#815c3b';ctx.fillRect(n.x-11,n.y-4,23,8);ctx.fillStyle='#d2a66e';ctx.fillRect(n.x-7,n.y-2,14,3);}
+    else if(n.type==='wood')drawLunariaSprite(26,n.x-12,n.y-8,24,16);
     else if(n.type==='fish'){ctx.fillStyle='#d7c27f';ctx.fillRect(n.x-7,n.y-2,14,3);ctx.fillStyle='#6ea8ad';ctx.fillRect(n.x-3,n.y-5,6,4);}
     else if(['carrot','tomato','corn','pumpkin'].includes(n.type))drawFarmCrop(n);
     else if(n.type==='egg')drawFarmKenney(125,n.x-8,n.y-8,16,16);
