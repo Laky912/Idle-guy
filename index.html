@@ -126,7 +126,14 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
 }
 @media(max-width:390px){.brand{min-width:67px}.brand-name{font-size:9px}.tool-btn{width:27px;height:27px}.stat-chip:nth-child(3){display:none}}
 @media(prefers-reduced-motion:reduce){.tool-btn{transition:none}}
-.pixel-icon{display:block;width:16px;height:16px;background-image:url('assets/lunaria-pixel-pack.svg');background-repeat:no-repeat;background-size:256px 48px;image-rendering:pixelated}
+.pixel-icon{display:block;width:16px;height:16px;background-image:url('assets/lunaria-pixel-pack.svg');background-repeat:no-repeat;background-size:256px 64px;image-rendering:pixelated}
+.item-icon{display:block;flex:0 0 22px;width:22px;height:22px;background-image:url('assets/lunaria-pixel-pack.svg');background-repeat:no-repeat;background-size:256px 64px;image-rendering:pixelated}
+.icon-item-bread{background-position:0 -48px}.icon-item-berry{background-position:-16px -48px}.icon-item-mushroom{background-position:-32px -48px}.icon-item-stone{background-position:-48px -48px}
+.icon-item-wood{background-position:-64px -48px}.icon-item-fish{background-position:-80px -48px}.icon-item-cloth{background-position:-96px -48px}.icon-item-carrot{background-position:-112px -48px}
+.icon-item-tomato{background-position:-128px -48px}.icon-item-corn{background-position:-144px -48px}.icon-item-pumpkin{background-position:-160px -48px}.icon-item-egg{background-position:-176px -48px}
+.icon-item-moonstone{background-position:-192px -48px}.icon-item-slime{background-position:-208px -48px}.icon-item-soup{background-position:-224px -48px}.icon-item-relic{background-position:-240px -48px}
+.item-top{align-items:center}
+
 .icon-character{background-position:0 -32px}.icon-inventory{background-position:-16px -32px}.icon-quests{background-position:-32px -32px}.icon-map{background-position:-48px -32px}.icon-jobs{background-position:-64px -32px}.icon-settings{background-position:-80px -32px}
 
 
@@ -283,6 +290,11 @@ const itemDefs={
   slime:{name:'Gelatina de sombra',desc:'Una sustancia extraña que dejan las criaturas de la cripta.',price:11,gift:4},
   relic:{name:'Reliquia antigua',desc:'Un objeto tallado que parece anterior a Lunaria.',price:48,gift:16},
   rune:{name:'Sello rúnico',desc:'Un sello activado en la cripta. Vibra con una luz tenue.',price:65,gift:18}
+};
+const itemIconNames={
+  bread:'bread',tea:'soup',flower:'flower',berry:'berry',mushroom:'mushroom',stone:'stone',wood:'wood',
+  fish:'fish',cloth:'cloth',cookie:'bread',soup:'soup',charm:'relic',carrot:'carrot',tomato:'tomato',
+  corn:'corn',pumpkin:'pumpkin',egg:'egg',moonstone:'moonstone',slime:'slime',relic:'relic',rune:'moonstone'
 };
 const questDefs=[
   {id:'welcome',title:'Un nuevo comienzo',npc:'mia',desc:'Acércate a la cafetería y conoce a Mía.',goal:'talk',need:1,reward:25,xp:20},
@@ -678,7 +690,7 @@ function panelHTML(type){
   if(type==='inventory'){
     const keys=Object.keys(state.inventory).filter(k=>state.inventory[k]>0);
     if(!keys.length)return '<p>Tu mochila está vacía. Explora el pueblo para recoger recursos o visita la tienda.</p>';
-    return '<p>Objetos guardados: '+keys.reduce((a,k)=>a+state.inventory[k],0)+'.</p><div class="panel-grid">'+keys.map(k=>{const it=itemDefs[k];return '<article class="item-card"><div class="item-top"><strong>'+escapeHTML(it.name)+'</strong><span class="item-qty">×'+state.inventory[k]+'</span></div><p>'+escapeHTML(it.desc)+'</p><div class="row-between">'+(it.food||it.energy||it.mood?'<button class="soft-btn small-btn" data-action="use" data-item="'+k+'">Usar</button>':'<span class="muted" style="font-size:9px">Material</span>')+'<button class="soft-btn small-btn" data-action="sell" data-item="'+k+'">Vender '+Math.max(1,Math.floor(it.price*.55))+' ¢</button></div></article>';}).join('')+'</div>';
+    return '<p>Objetos guardados: '+keys.reduce((a,k)=>a+state.inventory[k],0)+'.</p><div class="panel-grid">'+keys.map(k=>{const it=itemDefs[k];return '<article class="item-card"><div class="item-top"><span class="item-icon icon-item-'+(itemIconNames[k]||'relic')+'" aria-hidden="true"></span><strong>'+escapeHTML(it.name)+'</strong><span class="item-qty">×'+state.inventory[k]+'</span></div><p>'+escapeHTML(it.desc)+'</p><div class="row-between">'+(it.food||it.energy||it.mood?'<button class="soft-btn small-btn" data-action="use" data-item="'+k+'">Usar</button>':'<span class="muted" style="font-size:9px">Material</span>')+'<button class="soft-btn small-btn" data-action="sell" data-item="'+k+'">Vender '+Math.max(1,Math.floor(it.price*.55))+' ¢</button></div></article>';}).join('')+'</div>';
   }
   if(type==='quests'){
     const active=questDefs.filter(q=>state.activeQuests.includes(q.id)||state.readyQuests.includes(q.id)),done=questDefs.filter(q=>state.completedQuests.includes(q.id));
@@ -713,7 +725,7 @@ function panelHTML(type){
   }
   if(type==='shop'){
     const stock=['bread','tea','flower','berry','cookie','soup','cloth','charm'];
-    return '<div class="row-between"><p>Productos de temporada y pequeños regalos.</p><strong class="price">'+state.coins+' ¢</strong></div><div class="panel-grid">'+stock.map(k=>{const it=itemDefs[k];return '<article class="item-card"><strong>'+escapeHTML(it.name)+'</strong><p>'+escapeHTML(it.desc)+'</p><div class="row-between"><span class="price">'+it.price+' ¢</span><button class="primary-btn small-btn" data-action="buy" data-item="'+k+'">Comprar</button></div></article>';}).join('')+'</div><div class="divider"></div><p class="muted">También puedes vender lo que recojas desde la mochila.</p>';
+    return '<div class="row-between"><p>Productos de temporada y pequeños regalos.</p><strong class="price">'+state.coins+' ¢</strong></div><div class="panel-grid">'+stock.map(k=>{const it=itemDefs[k];return '<article class="item-card"><div class="item-top"><span class="item-icon icon-item-'+(itemIconNames[k]||'relic')+'" aria-hidden="true"></span><strong>'+escapeHTML(it.name)+'</strong></div><p>'+escapeHTML(it.desc)+'</p><div class="row-between"><span class="price">'+it.price+' ¢</span><button class="primary-btn small-btn" data-action="buy" data-item="'+k+'">Comprar</button></div></article>';}).join('')+'</div><div class="divider"></div><p class="muted">También puedes vender lo que recojas desde la mochila.</p>';
   }
   if(type==='home'){
     return '<h3>Un sitio al que volver</h3><p>Tu habitación es sencilla, pero suficiente para descansar después de un día largo.</p><div class="item-card"><div class="row-between"><strong>Descanso completo</strong><span class="tag">8 horas</span></div><p>Recupera energía, mejora el ánimo y pasa al siguiente día. El hambre baja un poco al despertarte.</p><button class="primary-btn" data-action="sleep">Dormir y recuperar energía</button></div><div class="divider"></div><p>Consejo: no hace falta trabajar cada día. Pasear y conocer a los vecinos también forma parte de la vida en Lunaria.</p>';
