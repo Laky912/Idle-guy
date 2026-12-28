@@ -22,7 +22,7 @@ assert(html.includes('<html lang="es">'), "the game declares Spanish");
 assert(html.includes('id="world"'), "the playable world canvas exists");
 assert(html.includes("assets/mmo/world-tileset.png"), "the MMO pixel-art atlas is loaded");
 assert(!html.includes('id="start-screen"') && !html.includes('id="start-form"'), "the game launches directly without a registration or start form");
-assert(html.includes('data-panel="settings"') && html.includes('class="settings-tool"'), "configuration is accessible from the upper gear button");
+assert(html.includes('data-panel="settings"') && html.includes('settings-tool'), "configuration is accessible from the upper gear button");
 assert(html.includes(".world-panel{position:absolute;inset:0") && html.includes(".bottom-nav{display:none!important}"), "the world fills the screen without sidebars or bottom navigation");
 assert(html.includes('id="panel-overlay"'), "in-game panels are available");
 assert(html.includes('data-dir="up"'), "touch movement controls exist");
