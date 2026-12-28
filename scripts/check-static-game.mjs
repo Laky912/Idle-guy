@@ -30,7 +30,7 @@ assert(html.includes('id="panel-overlay"'), "in-game panels are available");
 assert(html.includes('data-dir="up"'), "touch movement controls exist");
 assert(html.includes('data-panel="inventory"') && html.includes('data-panel="quests"'), "inventory and quests are reachable");
 assert(html.includes("pixel-icon icon-character") && html.includes("pixel-icon icon-settings") && html.includes("background-size:256px 48px"), "top menu uses matching custom pixel-art icons");
-assert(pixelArt.includes('width="256" height="48" viewBox="0 0 256 48"') && pixelArt.includes('y="32"'), "the sprite pack includes original 16px menu icons as well as world sprites");
+assert(pixelArt.includes('width="256" height="48" viewBox="0 0 256 48"') && pixelArt.includes('y="34"'), "the sprite pack includes original 16px menu icons as well as world sprites");
 
 assert(js.includes("localStorage.setItem(SAVE_KEY"), "game progress saves locally");
 assert(js.includes("function updatePlayer(dt)"), "movement is updated using frame delta time");
