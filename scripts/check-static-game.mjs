@@ -106,7 +106,7 @@ assert(js.includes("function drawTownDecor(") && js.includes("function drawFence
 assert(js.includes("function drawCommunityGarden(") && js.includes("drawCommunityGarden();"), "the flower garden is composed from reusable pixel-art tiles");
 assert(js.includes("flower-b") && js.includes("flower-c"), "garden flowers are collectible world resources");
 assert((js.match(/\[\d+,\d+,\d+\]/g)||[]).length>55, "the expanded forest contains more environmental sprites");
-assert(js.includes("Layered roof silhouette") && js.includes("Framed windows") && js.includes("Front door is inset"), "houses have layered pixel roofs, framed windows and aligned doors");
+assert(js.includes("A stepped gable roof") && js.includes("Framed windows") && js.includes("Front door is inset"), "houses have layered pixel roofs, framed windows and aligned doors");
 
 assert(js.includes("function soundEffect(") && js.includes("function syncMusic("), "sound effects and optional ambient music are implemented");
 assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
