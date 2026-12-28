@@ -1261,15 +1261,24 @@ function drawEasternLandmarks(){
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
-  camera.x=clamp(player.x-vw/2,0,WORLD_W-vw);camera.y=clamp(player.y-vh/2,0,WORLD_H-vh);
+  // Keep the avatar centred even when the viewport is larger than the 88×64 world.
+  camera.x=vw>=WORLD_W?player.x-vw/2:clamp(player.x-vw/2,0,WORLD_W-vw);
+  camera.y=vh>=WORLD_H?player.y-vh/2:clamp(player.y-vh/2,0,WORLD_H-vh);
   const viewX=Math.floor(camera.x),viewY=Math.floor(camera.y);
+  ctx.fillStyle='#3e6847';ctx.fillRect(0,0,vw,vh);
   if(groundLayerReady){
-    ctx.drawImage(groundLayer,viewX,viewY,vw,vh,0,0,vw,vh);
+    const sourceX=Math.max(0,viewX),sourceY=Math.max(0,viewY);
+    const sourceRight=Math.min(WORLD_W,viewX+vw),sourceBottom=Math.min(WORLD_H,viewY+vh);
+    const sourceW=Math.max(0,sourceRight-sourceX),sourceH=Math.max(0,sourceBottom-sourceY);
+    if(sourceW>0&&sourceH>0){
+      ctx.drawImage(groundLayer,sourceX,sourceY,sourceW,sourceH,sourceX-viewX,sourceY-viewY,sourceW,sourceH);
+    }
   }else{
-    ctx.fillStyle='#477449';ctx.fillRect(0,0,vw,vh);
-    const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(87,Math.ceil((camera.x+vw)/TILE)+1);
-    const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(63,Math.ceil((camera.y+vh)/TILE)+1);
+    ctx.save();ctx.translate(-viewX,-viewY);
+    const startX=Math.max(0,Math.floor(viewX/TILE)-1),endX=Math.min(87,Math.ceil((viewX+vw)/TILE)+1);
+    const startY=Math.max(0,Math.floor(viewY/TILE)-1),endY=Math.min(63,Math.ceil((viewY+vh)/TILE)+1);
     for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
+    ctx.restore();
   }
   ctx.save();ctx.translate(-viewX,-viewY);
   drawCommunityGarden();
