@@ -199,6 +199,50 @@ html,body,.game-shell{background:#0b0d1b;color:var(--ink)}
 .widget,.widget-head{background:#191b31;border-color:#4f486f}.widget-head{color:#eee6ff}
 @media(max-width:720px){.topbar{background:linear-gradient(180deg,rgba(13,14,31,.98),rgba(21,20,42,.92));border-bottom-color:#62558a}.stat-chip{background:#20213b;border-color:#59527f}}
 
+
+/* Menús de aventura: marcos de madera, pergamino nocturno y detalles lunares */
+.panel{position:relative;background:
+ radial-gradient(ellipse at 50% -18%,rgba(174,190,126,.13),transparent 58%),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px),
+ #1b2a20;border:3px solid #927b50;box-shadow:0 0 0 2px #263a29,0 0 0 4px #111a13,7px 8px 0 rgba(0,0,0,.72)}
+.panel:before,.panel:after{content:"✦";position:absolute;z-index:2;top:7px;color:#e4ca83;font-size:12px;line-height:1;pointer-events:none;text-shadow:1px 1px #392d1c}
+.panel:before{left:8px}.panel:after{right:8px}
+.panel-head{position:relative;min-height:55px;padding:0 38px;background:linear-gradient(180deg,#46583a,#2b402d 75%,#233628);border-bottom:3px solid #927b50;box-shadow:inset 0 2px rgba(255,239,183,.12),inset 0 -3px rgba(8,15,10,.28)}
+.panel-head:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:76px;height:5px;background:#d2b875;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);opacity:.8}
+.panel-head h2{color:#f5e7bc;font-size:12px;letter-spacing:1.4px;text-align:center;text-shadow:2px 2px #172417,0 0 9px rgba(233,205,132,.22)}
+.close-btn{border-color:#b28d5b;background:linear-gradient(#76513b,#4c3529);box-shadow:2px 2px 0 #17170f;color:#ffe8b8}
+.panel-content{background:radial-gradient(ellipse at 50% 0,rgba(139,164,103,.08),transparent 65%);scrollbar-color:#806b45 #17251b;scrollbar-width:thin}
+.panel-content h3{color:#ead7a4;text-shadow:1px 1px #18251b;letter-spacing:.4px}
+.panel-content>p:first-child{padding:8px 10px;border-left:3px solid #b99b5e;background:rgba(117,105,65,.12);color:#c8c8a9}
+.item-card,.list-card,.appearance-section,.settings-group{background:linear-gradient(145deg,rgba(66,83,53,.72),rgba(29,48,34,.96));border:2px solid #6b714d;box-shadow:inset 0 1px rgba(255,235,173,.08),2px 3px 0 #101a12}
+.item-card strong,.list-card strong{color:#f0e2bd}
+.item-card p,.list-card p{color:#c0c4a8}
+.item-card .item-icon{filter:drop-shadow(1px 2px 0 #10170f)}
+.appearance-section h3,.settings-group h3{color:#e7cb88}
+.appearance-chip{background:linear-gradient(#344a34,#243729);border-color:#68734f;box-shadow:inset 0 1px rgba(255,255,255,.06),1px 2px 0 #111a12}
+.appearance-chip:hover{background:linear-gradient(#4b603e,#304832);border-color:#c5ad70}
+.appearance-chip.active{background:linear-gradient(#6a6943,#414d32);border-color:#f0d38c;box-shadow:0 0 0 1px #f0d38c,2px 2px 0 #111a12;color:#fff1c7}
+.primary-btn,.soft-btn,.danger-btn,.choice-btn{position:relative;transition:filter .12s,transform .12s,box-shadow .12s}
+.primary-btn{background:linear-gradient(#a8bd79,#718d51);border-color:#d2d89c;color:#182316;text-shadow:0 1px rgba(255,255,255,.2)}
+.soft-btn{background:linear-gradient(#405b40,#293f30);border-color:#81946a;color:#f0e7c8}
+.danger-btn{background:linear-gradient(#895344,#58372f);border-color:#bd8465;color:#ffe2ce}
+.choice-btn{background:linear-gradient(110deg,#344c37,#24392c);border-color:#71845c;color:#eee5c8}
+.primary-btn:hover,.soft-btn:hover,.danger-btn:hover,.choice-btn:hover{filter:brightness(1.17);transform:translateY(-1px)}
+.primary-btn:active,.soft-btn:active,.danger-btn:active,.choice-btn:active{transform:translateY(2px);box-shadow:0 0 0 #0a120c}
+.tag{background:rgba(190,163,98,.12);border-color:#a18b57;color:#e8d49b}
+.price,.item-qty{color:#f0d28a}
+.divider{background:linear-gradient(90deg,transparent,#8d8055,transparent);height:2px;opacity:.65}
+.panel-foot{background:linear-gradient(#1c2c20,#111d15);border-top:2px solid #806c47}
+.work-order{background:radial-gradient(ellipse at 50% 0,rgba(207,183,111,.16),transparent 70%),#263a2b;border:2px solid #958052;box-shadow:inset 0 0 0 2px rgba(20,30,18,.35),3px 3px 0 #101910}
+.work-order .big{color:#f0d18a;text-shadow:2px 2px #332a1a}
+.progress-track{border:1px solid #7e754e;background:#121d15}
+.progress-track b,.quest-progress b{background:linear-gradient(90deg,#a9bd72,#e0c37a)}
+.setting-row{border-color:rgba(166,153,103,.22)}
+.setting-row select{background:#17261b;border-color:#81764f;color:#f0e5c6}
+.key-row{background:#17271d;border-color:#5f704d}
+.key-button{background:linear-gradient(#536947,#30452f);border-color:#a1a66d;color:#fff0c4}
+.panel-grid{align-items:stretch}
+@media(max-width:600px){.panel{max-height:86dvh}.panel-head{min-height:49px}.panel-content{padding:11px}.panel-head h2{font-size:10px}}
 </style>
 </head>
 <body>
