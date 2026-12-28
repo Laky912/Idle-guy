@@ -777,7 +777,7 @@ function gatherNode(id){
 function enterInterior(id){
   if(interiorMode)return;
   interiorReturn={x:player.x,y:player.y,dir:player.dir};interiorMode=id;
-  player.x=worldView.w/2;player.y=worldView.h-66;player.dir='up';player.moving=false;moveTarget=null;
+  player.x=worldView.w/2;player.y=worldView.h-92;player.dir='up';player.moving=false;moveTarget=null;
   cachedNpcHour=-1;soundEffect('open');showToast(id==='cafe'?'Has entrado en Cafetería Lumbre.':'Has entrado en tu casa.');
 }
 function leaveInterior(){
@@ -834,7 +834,8 @@ function finishShift(job){
 }
 function buyItem(id){
   const item=itemDefs[id];if(!item)return;if(state.coins<item.price){showToast('No tienes suficientes monedas.');return;}
-  state.coins-=item.price;addItem(id,1);soundEffect('buy');showToast('Has comprado '+item.name+'.');save();openPanel('shop');
+  state.coins-=item.price;addItem(id,1);soundEffect('buy');showToast('Has comprado '+item.name+'.');save();
+  if(interiorMode==='cafe')openCafeMenu();else openPanel('shop');
 }
 function useItem(id){
   const it=itemDefs[id];if(!it||!removeItem(id,1))return;
@@ -852,7 +853,7 @@ function sellItem(id){
 }
 function restAtHome(){
   const home=buildings.find(b=>b.id==='home'),door={x:home.x+home.w/2,y:home.y+home.h+10};
-  if(dist(player,door)>65){showToast('Ve hasta tu casa para descansar.');return;}
+  if(interiorMode!=='home'&&dist(player,door)>65){showToast('Ve hasta tu casa para descansar.');return;}
   advanceMinutes(8*60);state.energy=100;state.hunger=clamp(state.hunger-12,0,100);state.mood=clamp(state.mood+18,0,100);state.health=clamp(state.health+8,0,100);
   showToast('Has descansado. ¡Nuevo día, nuevas historias!');logActivity('Has pasado la noche en casa.');save();openPanel('home');
 }
@@ -1788,7 +1789,6 @@ function renderUI(){
 }
 function updatePlayer(dt){
   if(dungeonMode){updateDungeonPlayer(dt);return;}
-  if(interiorMode){updateInteriorPlayer(dt);return;}
   if(interiorMode){updateInteriorPlayer(dt);return;}
   if(!moveTarget){player.moving=false;moveVelocity.x=moveVelocity.y=0;return;}
   const dx=moveTarget.x-player.x,dy=moveTarget.y-player.y,distance=Math.hypot(dx,dy);
