@@ -30,7 +30,7 @@ assert(html.includes('id="panel-overlay"'), "in-game panels are available");
 assert(html.includes('data-dir="up"'), "touch movement controls exist");
 assert(html.includes('data-panel="inventory"') && html.includes('data-panel="quests"'), "inventory and quests are reachable");
 assert(html.includes("pixel-icon icon-character") && html.includes("pixel-icon icon-settings") && html.includes("background-size:256px 64px"), "top menu uses matching custom pixel-art icons");
-assert(html.includes("--bg:#0b0d1b") && html.includes("midnight violet") && html.includes(".panel{background:#17192f"), "the game UI uses the new midnight violet and gold RPG theme instead of green panels");
+assert(html.includes("--bg:#0b0d1b") && html.includes("LUNARIA NIGHTFALL UI") && html.includes(".panel{background:#17192f"), "the game UI uses the new midnight violet and gold RPG theme instead of green panels");
 assert(pixelArt.includes('#477449') && pixelArt.includes('#2c6878') && pixelArt.includes('#c7ad77'), "grass, water and sand use the refreshed detailed terrain palette");
 assert(pixelArt.includes('width="256" height="64" viewBox="0 0 256 64"') && pixelArt.includes('y="54"'), "the sprite pack includes original 16px menu and item icons as well as world sprites");
 assert(js.includes("const itemIconNames=") && js.includes("icon-item-") && js.includes("itemIconNames[k]"), "inventory and shop cards display custom item sprites");
