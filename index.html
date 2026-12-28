@@ -27,7 +27,7 @@
 .world-top{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.location-pill,.weather-pill{padding:7px 10px;background:#132019e8;border:1px solid #6b8d68;border-radius:7px;font-family:var(--pixel);font-size:10px;color:#e6efd8;box-shadow:0 2px 0 #0a100d}.location-pill span{color:var(--mint)}.weather-pill{font-family:var(--ui);font-size:10px;color:var(--muted)}
 #world{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 .interaction-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 13px;background:#142219ed;border:1px solid #79956d;border-radius:7px;color:#f3f1df;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 #0a100d;pointer-events:none;opacity:0;transition:opacity .12s}.interaction-hint.visible{opacity:1}.interaction-hint kbd{font-family:var(--pixel);font-size:10px;color:var(--gold);margin-right:6px}
-.mobile-pad{display:none;position:absolute;left:12px;bottom:12px;z-index:3;grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px 38px;gap:3px;opacity:.88}.mobile-pad button{border:1px solid #91a98a;background:#16251dcc;border-radius:7px;font-size:15px;font-weight:900;touch-action:none}.mobile-pad [data-dir=up]{grid-column:2}.mobile-pad [data-dir=left]{grid-column:1;grid-row:2}.mobile-pad [data-dir=down]{grid-column:2;grid-row:2}.mobile-pad [data-dir=right]{grid-column:3;grid-row:2}
+.mobile-pad{display:none!important;position:absolute;left:12px;bottom:12px;z-index:3;grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px 38px;gap:3px;opacity:.88}.mobile-pad button{border:1px solid #91a98a;background:#16251dcc;border-radius:7px;font-size:15px;font-weight:900;touch-action:none}.mobile-pad [data-dir=up]{grid-column:2}.mobile-pad [data-dir=left]{grid-column:1;grid-row:2}.mobile-pad [data-dir=down]{grid-column:2;grid-row:2}.mobile-pad [data-dir=right]{grid-column:3;grid-row:2}
 .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.action-card{min-height:63px;padding:9px 7px;text-align:left;background:#21342a;border:1px solid #405c48;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s,border-color .15s,transform .15s}.action-card:hover{background:#2b4433;border-color:#88a878;transform:translateY(-1px)}.action-card .symbol{font-family:var(--pixel);font-size:15px;color:var(--mint)}.action-card strong{font-size:10px}.action-card small{font-size:9px;color:var(--muted)}
 .player-list{display:grid;gap:7px}.resident{display:flex;align-items:center;gap:8px;font-size:10px}.resident-dot{width:23px;height:23px;flex:0 0 23px;border-radius:6px;background:#314a39;display:grid;place-items:center;color:var(--mint);font-family:var(--pixel);font-size:10px}.resident span:last-child{margin-left:auto;color:var(--muted);font-size:9px}
 
@@ -472,6 +472,7 @@ function loadState(){
 }
 let state=loadState();state.started=true;
 let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down',moving:false,walk:0};
+let moveTarget=null,moveVelocity={x:0,y:0};
 let dungeonMode=state.location==='dungeon';
 let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
@@ -905,12 +906,19 @@ function handleAction(action,el){
   else if(action==='reset'){if(confirm('¿Borrar la partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);state=defaultState();state.started=true;gameStarted=true;player={x:34*TILE,y:22*TILE,dir:'down',moving:false,walk:0};dungeonMode=false;closePanel();renderUI();save();showToast('Has empezado una nueva partida.');}}
   else if(action==='waypoint'){
     const b=buildings.find(x=>x.id===el.dataset.building);
-    if(b){player.x=clamp(b.x+b.w/2,12,WORLD_W-12);player.y=clamp(b.y+b.h+30,12,WORLD_H-12);player.dir='up';showToast('Te has desplazado cerca de '+b.name+'.');closePanel();save();}
+    if(b){moveTarget={x:clamp(b.x+b.w/2,12,WORLD_W-12),y:clamp(b.y+b.h+34,12,WORLD_H-12)};closePanel();showToast('Caminando hacia '+b.name+'.');}
   }
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-action]');if(button){handleAction(button.dataset.action,button);return;}
   if(e.target===panelOverlay)closePanel();
+});
+canvas.addEventListener('pointerdown',e=>{
+  if(panelType||!gameStarted)return;
+  const rect=canvas.getBoundingClientRect(),sx=(e.clientX-rect.left),sy=(e.clientY-rect.top);
+  if(dungeonMode){const scale=Math.min(worldView.w/DUNGEON_W,worldView.h/DUNGEON_H),ox=(worldView.w-DUNGEON_W*scale)/2,oy=(worldView.h-DUNGEON_H*scale)/2;moveTarget={x:clamp((sx-ox)/scale,2*TILE,DUNGEON_W-2*TILE),y:clamp((sy-oy)/scale,2*TILE,DUNGEON_H-2*TILE)};}
+  else moveTarget={x:clamp(camera.x+sx,12,WORLD_W-12),y:clamp(camera.y+sy,12,WORLD_H-12)};
+  soundEffect('tap');
 });
 // La partida entra directamente al mundo; la apariencia se cambia desde el menú de personaje.
 function resizeCanvas(){
@@ -957,6 +965,13 @@ function drawGround(tx,ty,x,y,targetCtx=ctx){
     if(!drawLunariaSprite(tile,x,y,TILE,TILE,targetCtx)){
       targetCtx.fillStyle=easternAutumn?'#8b683f':'#477449';
       targetCtx.fillRect(x,y,TILE,TILE);
+    }
+    if(!easternAutumn){
+      const seed=h&15;
+      targetCtx.fillStyle=(seed&1)?'#78a85f':'#5d914f';
+      for(let k=0;k<3;k++){const gx=x+2+((seed*3+k*5)%12),gy=y+3+((seed*7+k*3)%10);targetCtx.fillRect(gx,gy,1,3);targetCtx.fillRect(gx-1,gy+1,3,1);}
+      if((h&7)===0){targetCtx.fillStyle='#a8c878';targetCtx.fillRect(x+10,y+4,2,2);}
+      if((h&15)===3){targetCtx.fillStyle='#d5c0df';targetCtx.fillRect(x+5,y+11,2,2);targetCtx.fillStyle='#e8d58c';targetCtx.fillRect(x+6,y+10,1,1);}
     }
   }
 }
@@ -1257,24 +1272,14 @@ function dungeonInteract(id){
   }
 }
 function updateDungeonPlayer(dt){
-  let dx=0,dy=0;const binds=state.settings.keys||DEFAULT_KEYS;
-  if(keys.has(binds.left)||touchDirections.has('left'))dx--;
-  if(keys.has(binds.right)||touchDirections.has('right'))dx++;
-  if(keys.has(binds.up)||touchDirections.has('up'))dy--;
-  if(keys.has(binds.down)||touchDirections.has('down'))dy++;
-  if(dx&&dy){dx*=.7071;dy*=.7071;}
-  player.moving=!!(dx||dy);
-  if(!player.moving)return;
-  player.walk+=dt;
-  const nextX=clamp(player.x+dx*112*dt,2*TILE,DUNGEON_W-2*TILE);
-  const nextY=clamp(player.y+dy*112*dt,2*TILE,DUNGEON_H-2*TILE);
+  if(!moveTarget){player.moving=false;return;}
+  const dx=moveTarget.x-player.x,dy=moveTarget.y-player.y,d=Math.hypot(dx,dy);
+  if(d<3){moveTarget=null;player.moving=false;return;}
+  const step=Math.min(d,132*dt),nx=dx/d,ny=dy/d;
+  const tx=clamp(player.x+nx*step,2*TILE,DUNGEON_W-2*TILE),ty=clamp(player.y+ny*step,2*TILE,DUNGEON_H-2*TILE);
   const blocked=(x,y)=>dungeonWalls.some(o=>x-5<o.x+o.w&&x+5>o.x&&y-6<o.y+o.h&&y+7>o.y);
-  if(!blocked(nextX,nextY)){player.x=nextX;player.y=nextY;}
-  else{
-    if(!blocked(nextX,player.y))player.x=nextX;
-    if(!blocked(player.x,nextY))player.y=nextY;
-  }
-  player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  player.moving=true;player.walk+=dt;player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  if(!blocked(tx,ty)){player.x=tx;player.y=ty;}else if(!blocked(tx,player.y))player.x=tx;else if(!blocked(player.x,ty))player.y=ty;else{moveTarget=null;player.moving=false;}
 }
 function drawDungeonWorld(){
   const vw=worldView.w,vh=worldView.h,scale=Math.min(1,vw/DUNGEON_W,vh/DUNGEON_H);
@@ -1554,23 +1559,23 @@ function renderUI(){
 }
 function updatePlayer(dt){
   if(dungeonMode){updateDungeonPlayer(dt);return;}
-  let dx=0,dy=0;const binds=state.settings.keys||DEFAULT_KEYS;
-  if(keys.has(binds.left)||touchDirections.has('left'))dx--;
-  if(keys.has(binds.right)||touchDirections.has('right'))dx++;
-  if(keys.has(binds.up)||touchDirections.has('up'))dy--;
-  if(keys.has(binds.down)||touchDirections.has('down'))dy++;
-  if(dx&&dy){dx*=.7071;dy*=.7071;}player.moving=!!(dx||dy);
-  if(player.moving){
-    player.walk+=dt;const nextX=clamp(player.x+dx*112*dt,12,WORLD_W-12),nextY=clamp(player.y+dy*112*dt,12,WORLD_H-12);
-    const box={x:nextX-5,y:nextY-6,w:10,h:13};
-    if(!hitsObstacle(box)&&!isWater(Math.floor(nextX/TILE),Math.floor(nextY/TILE))){player.x=nextX;player.y=nextY;}
-    else{
-      const bx={x:nextX-5,y:player.y-6,w:10,h:13},by={x:player.x-5,y:nextY-6,w:10,h:13};
-      if(!hitsObstacle(bx)&&!isWater(Math.floor(nextX/TILE),Math.floor(player.y/TILE)))player.x=nextX;
-      if(!hitsObstacle(by)&&!isWater(Math.floor(player.x/TILE),Math.floor(nextY/TILE)))player.y=nextY;
-    }
-    player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  if(!moveTarget){player.moving=false;moveVelocity.x=moveVelocity.y=0;return;}
+  const dx=moveTarget.x-player.x,dy=moveTarget.y-player.y,distance=Math.hypot(dx,dy);
+  if(distance<3){player.x=moveTarget.x;player.y=moveTarget.y;moveTarget=null;player.moving=false;moveVelocity.x=moveVelocity.y=0;return;}
+  const speed=148,step=Math.min(distance,speed*dt),nx=dx/distance,ny=dy/distance;
+  player.moving=true;player.walk+=dt;
+  player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  const nextX=clamp(player.x+nx*step,12,WORLD_W-12),nextY=clamp(player.y+ny*step,12,WORLD_H-12);
+  const blocked=(x,y)=>hitsObstacle({x:x-5,y:y-6,w:10,h:13})||isWater(Math.floor(x/TILE),Math.floor(y/TILE));
+  if(!blocked(nextX,nextY)){player.x=nextX;player.y=nextY;}
+  else{
+    const canX=!blocked(nextX,player.y),canY=!blocked(player.x,nextY);
+    if(canX&&Math.abs(dx)>=Math.abs(dy))player.x=nextX;
+    else if(canY)player.y=nextY;
+    else if(canX)player.x=nextX;
+    else{moveTarget=null;moveVelocity.x=moveVelocity.y=0;player.moving=false;showToast('No puedes pasar por ahí.');}
   }
+  if(moveTarget&&Math.hypot(moveTarget.x-player.x,moveTarget.y-player.y)<3){moveTarget=null;player.moving=false;}
 }
 function loop(ts){
   const frameLimit=1000/Math.max(30,Math.min(60,Number(state.settings.fps)||60));
