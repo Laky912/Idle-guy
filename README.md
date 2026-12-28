@@ -17,6 +17,7 @@ https://laky912.github.io/Idle-guy/
 - Cuidar el hambre, la energía, el ánimo y la salud, descansar en casa y ver avanzar los días.
 - Personalizar el nombre, ocho tonos de piel, ocho peinados, diez conjuntos de ropa y seis accesorios; puedes cambiar la apariencia desde el panel del personaje.
 - Guardar el progreso automáticamente en el navegador.
+- Jugar a pantalla completa dentro del navegador, con accesos de personaje, mochila, misiones, mapa, trabajos y configuración en la barra superior.
 - Ajustar calidad gráfica (baja, media y alta) y límite de 30/45/60 FPS.
 - Activar efectos de sonido y música ambiental, y controlar el volumen general.
 - Reasignar las teclas de movimiento, interacción, mochila, misiones, mapa y menú.
@@ -32,7 +33,7 @@ https://laky912.github.io/Idle-guy/
 
 ## Tecnología y recursos
 
-El juego usa Canvas 2D y JavaScript. El mapa exterior combina 396 sprites PNG de 16×16 de Kenney Tiny Town, Tiny Farm y Tiny Dungeon (CC0), incluidos en assets/mmo, con las variantes de terreno del atlas propio `assets/lunaria_tileset.png`. El atlas aporta mosaicos de hierba y vegetación recortados y optimizados para la resolución del mundo. Los tres packs permiten uso y modificación sin coste; la atribución es opcional. Páginas oficiales: https://kenney.nl/assets/tiny-town, https://kenney.nl/assets/tiny-farm y https://kenney.nl/assets/tiny-dungeon. La cripta es una escena independiente: guarda la posición del jugador, permite abrir un cofre, extraer cristales y combatir criaturas antes de volver al pueblo. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
+El juego usa Canvas 2D y JavaScript. El mapa exterior usa un atlas original `assets/lunaria-pixel-pack.svg` con terreno y decoración dibujados a píxel, organizado en celdas exactas de 16×16 para que caminos, hierba y objetos queden alineados a la cuadrícula. Se combina con 396 sprites PNG de 16×16 de Kenney Tiny Town, Tiny Farm y Tiny Dungeon (CC0), incluidos localmente en assets/mmo. La lámina `assets/lunaria_tileset.png` queda conservada como referencia visual, no se reduce a casillas de terreno. Los tres packs permiten uso y modificación sin coste; la atribución es opcional. Páginas oficiales: https://kenney.nl/assets/tiny-town, https://kenney.nl/assets/tiny-farm y https://kenney.nl/assets/tiny-dungeon. La cripta es una escena independiente: guarda la posición del jugador, permite abrir un cofre, extraer cristales y combatir criaturas antes de volver al pueblo. No necesita APIs, compras, cuentas ni servidor para la partida local. El renderizado usa una resolución interna reducida y suavizado desactivado para mantener un estilo pixel art y un consumo moderado.
 
 ## Estado multijugador
 
