@@ -788,7 +788,7 @@ function leaveInterior(){
 }
 function openCafeMenu(){
   const foods=[['bread','Pan recién horneado','8 ¢'],['cookie','Galleta de mantequilla','15 ¢'],['tea','Té de hierbas','12 ¢'],['soup','Sopa casera','22 ¢']];
-  const html='<p>Todo se prepara al momento en la cocina de Lumbre.</p><div class="panel-grid">'+foods.map(([id,desc,price])=>'<article class="item-card"><div class="item-top"><strong>'+itemDefs[id].name+'</strong><span class="price">'+price+'</span></div><p>'+desc+'</p><button class="primary-btn small-btn" data-action="buy" data-item="'+id+'">Pedir</button></article>').join('')+'</div><p class="muted">Monedas disponibles: '+fmt(state.coins)+' ¢</p>';
+  const html='<p>Todo se prepara al momento en la cocina de Lumbre. Hay bollería del día, bebidas calientes y platos caseros.</p><div class="panel-grid">'+foods.map(([id,desc,price])=>'<article class="item-card"><div class="item-top"><strong>'+itemDefs[id].name+'</strong><span class="price">'+price+'</span></div><p>'+desc+'</p><button class="primary-btn small-btn" data-action="buy" data-item="'+id+'">Pedir</button></article>').join('')+'</div><div class="divider"></div><div class="row-between"><div><strong>¿Te apetece trabajar?</strong><p>Prepara comandas y gana monedas ayudando a Mía.</p></div><button class="soft-btn" data-action="start-shift" data-job="cafe">Empezar turno</button></div><p class="muted">Monedas disponibles: '+fmt(state.coins)+' ¢</p>';
   openPanel('cafe-menu',html,'Cafetería Lumbre · Carta');
 }
 function useBuilding(id){
