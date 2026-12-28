@@ -1120,7 +1120,6 @@ function drawFarmYard(){
     ctx.save();ctx.translate(63*TILE,(42+row)*TILE);ctx.rotate(Math.PI/2);drawKenney(45,0,0,16,16);ctx.restore();
     ctx.save();ctx.translate(67*TILE,(42+row)*TILE);ctx.rotate(Math.PI/2);drawKenney(45,0,0,16,16);ctx.restore();
   }
-  drawFarmAnimals();
 }
 function drawFarmAnimals(){
   const frame=Math.floor(state.minutes/30)%3;
@@ -1419,6 +1418,7 @@ function drawWorld(){
     ctx.restore();
   }
   ctx.save();ctx.translate(-viewX,-viewY);
+  drawFarmAnimals();
   for(const n of nodes){
     if(n.x<viewX-24||n.x>viewX+vw+24||n.y<viewY-24||n.y>viewY+vh+24)continue;
     if(n.type==='berry'){if(!drawLunariaSprite(20,n.x-8,n.y-9,24,24))drawBush(n.x,n.y);}
