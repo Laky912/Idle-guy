@@ -128,6 +128,10 @@ atlas.crossOrigin='anonymous';
 atlas.src='assets/mmo/world-tileset.png';
 let atlasReady=false;
 atlas.onload=()=>{atlasReady=true;};
+const lunariaGroundAtlas=new Image();
+let lunariaGroundReady=false;
+lunariaGroundAtlas.onload=()=>{lunariaGroundReady=true;};
+lunariaGroundAtlas.src='assets/lunaria_tileset.png';
 const kenneyImages=Object.create(null);
 let kenneyLoaded=0;
 for(const [id,source] of Object.entries(window.LUNARIA_KENNEY||{})){
@@ -163,6 +167,18 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
+const LUNARIA_GROUND_VARIANTS=[0,1,2,3,4,5,8,9,10,11,12,13,17,18,19,20,21,23,24,25,26,27,28,29,30,31];
+function drawLunariaGround(seed,x,y){
+  if(!lunariaGroundReady||lunariaGroundAtlas.naturalWidth<1408)return false;
+  // La lámina está organizada en una cuadrícula superior de 8 × 4 muestras de terreno.
+  // Se recorta el margen oscuro de cada muestra y se adapta al tamaño del tile del mundo.
+  const index=LUNARIA_GROUND_VARIANTS[seed%LUNARIA_GROUND_VARIANTS.length];
+  const col=index%8,row=Math.floor(index/8);
+  const cell=176,inset=8,sourceSize=160;
+  ctx.drawImage(lunariaGroundAtlas,col*cell+inset,row*cell+inset,sourceSize,sourceSize,
+    Math.round(x),Math.round(y),TILE,TILE);
+  return true;
+}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=(n)=>Math.round(n).toLocaleString('es-ES');
@@ -766,8 +782,10 @@ function drawGround(tx,ty,x,y){
       ctx.fillStyle='#c2a477';ctx.fillRect(x+((h>>3)&11),y+((h>>7)&11),2,2);
     }
   }else{
-    drawKenney((h&15)===0?1:0,x,y,TILE,TILE);
-    if((h&31)===2)drawKenney(2,x,y,TILE,TILE);
+    if(!drawLunariaGround(h,x,y)){
+      drawKenney((h&15)===0?1:0,x,y,TILE,TILE);
+      if((h&31)===2)drawKenney(2,x,y,TILE,TILE);
+    }
   }
 }
 function drawPond(){
