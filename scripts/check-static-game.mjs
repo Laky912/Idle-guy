@@ -21,7 +21,9 @@ assert(html.startsWith("<!doctype html>"), "Lunaria is a standalone HTML documen
 assert(html.includes('<html lang="es">'), "the game declares Spanish");
 assert(html.includes('id="world"'), "the playable world canvas exists");
 assert(html.includes("assets/mmo/world-tileset.png"), "the MMO pixel-art atlas is loaded");
-assert(html.includes('id="start-screen"'), "a character creation / start screen exists");
+assert(!html.includes('id="start-screen"') && !html.includes('id="start-form"'), "the game launches directly without a registration or start form");
+assert(html.includes('data-panel="settings"') && html.includes('class="settings-tool"'), "configuration is accessible from the upper gear button");
+assert(html.includes(".world-panel{position:absolute;inset:0") && html.includes(".bottom-nav{display:none!important}"), "the world fills the screen without sidebars or bottom navigation");
 assert(html.includes('id="panel-overlay"'), "in-game panels are available");
 assert(html.includes('data-dir="up"'), "touch movement controls exist");
 assert(html.includes('data-panel="inventory"') && html.includes('data-panel="quests"'), "inventory and quests are reachable");
@@ -49,7 +51,7 @@ assert(js.includes('class="world-map"') && js.includes('class="map-pin"') && js.
 assert(js.includes("skinTones=[") && js.includes("hairTones=[") && js.includes("outfitStyles=[") && js.includes("accessoryStyles=["), "the character has expanded skin hair outfit and accessory palettes");
 assert(js.includes("c.dir==='left'") && js.includes("c.dir==='right'") && js.includes("c.dir==='up'"), "the avatar face and hair react to facing direction");
 assert(js.includes('data-action="appearance"') && js.includes("state.profile[slot]=value"), "appearance choices apply instantly and persist");
-assert(html.includes('id="outfit-choice"') && html.includes('id="accessory-choice"'), "character creation can select clothes and accessories");
+assert(js.includes("makeChoices('outfit'") && js.includes("makeChoices('accessory'"), "character appearance options remain accessible from the in-game character menu");
 
 
 assert(html.includes('assets/mmo/kenney-dungeon-data.js') && html.includes("window.LUNARIA_DUNGEON"), "Tiny Dungeon CC0 sprites are bundled locally");
@@ -94,12 +96,13 @@ assert(!js.includes("[64,41,5]"), "forest collision trees stay clear of the crop
 
 assert(html.includes('assets/mmo/kenney-data.js'), "Kenney CC0 tile data is loaded locally");
 assert(html.includes("window.LUNARIA_KENNEY") && html.includes("function drawKenney("), "the Kenney sprite atlas is decoded into runtime images");
-assert(js.includes("drawKenney(pathTile") && js.includes("function drawTree("), "grass and road tiles use real pixel-art sprites");
+assert(js.includes("function drawLunariaSprite(") && js.includes("function drawPathFringe(") && js.includes("function drawTree("), "ground, paths and trees use the aligned original Lunaria sprite sheet");
+assert(html.includes("assets/lunaria-pixel-pack.svg") && js.includes("const sx=(id%16)*16"), "the original sprite sheet uses exact 16-pixel source cells");
 assert(js.includes("function drawTownDecor(") && js.includes("function drawFence("), "town props, flowers, trees and fences use reusable sprites");
 assert(js.includes("function drawCommunityGarden(") && js.includes("drawCommunityGarden();"), "the flower garden is composed from reusable pixel-art tiles");
 assert(js.includes("flower-b") && js.includes("flower-c"), "garden flowers are collectible world resources");
 assert((js.match(/\[\d+,\d+,\d+\]/g)||[]).length>55, "the expanded forest contains more environmental sprites");
-assert(js.includes("const roofBase=") && js.includes("drawKenney(doorId"), "building roofs and door details use pixel-art sprites");
+assert(js.includes("Layered roof silhouette") && js.includes("Framed windows") && js.includes("Front door is inset"), "houses have layered pixel roofs, framed windows and aligned doors");
 
 assert(js.includes("function soundEffect(") && js.includes("function syncMusic("), "sound effects and optional ambient music are implemented");
 assert(js.includes('data-setting="quality"') && js.includes('data-setting="fps"'), "graphics quality and frame-rate settings are available");
