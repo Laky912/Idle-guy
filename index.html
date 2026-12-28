@@ -306,7 +306,7 @@ const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
 const staticWorldLayer=document.createElement('canvas');staticWorldLayer.width=WORLD_W;staticWorldLayer.height=WORLD_H;
 const staticWorldLayerCtx=staticWorldLayer.getContext('2d',{alpha:false});
-let staticWorldReady=false;
+let staticWorldReady=false,staticWorldQuality=null;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
 const groundLayer=document.createElement('canvas');
 groundLayer.width=WORLD_W;groundLayer.height=WORLD_H;
@@ -1356,7 +1356,9 @@ function drawEasternLandmarks(){
   drawLunariaSprite(19,84*TILE,39*TILE,16,16);
 }
 function buildStaticWorldLayer(){
-  if(staticWorldReady||!groundLayerReady||!lunariaSpriteReady)return false;
+  if(staticWorldReady&&staticWorldQuality===state.settings.quality)return true;
+  if(!groundLayerReady||!lunariaSpriteReady)return false;
+  staticWorldReady=false;
   const sprites=[...Object.values(kenneyImages),...Object.values(farmImages)];
   if(!sprites.every(sprite=>sprite.complete))return false;
   const screenCtx=ctx;
@@ -1377,7 +1379,7 @@ function buildStaticWorldLayer(){
     drawRock(18*TILE+8,40*TILE+9);drawRock(38*TILE+11,31*TILE+14);
     drawTownDecor();
     buildings.forEach(drawBuilding);
-    staticWorldReady=true;
+    staticWorldReady=true;staticWorldQuality=state.settings.quality;
   }finally{ctx=screenCtx;}
   return staticWorldReady;
 }
@@ -1388,6 +1390,7 @@ function drawWorld(){
   camera.y=vh>=WORLD_H?player.y-vh/2:clamp(player.y-vh/2,0,WORLD_H-vh);
   const viewX=Math.floor(camera.x),viewY=Math.floor(camera.y);
   ctx.fillStyle='#26304a';ctx.fillRect(0,0,vw,vh);
+  if(staticWorldQuality!==state.settings.quality)staticWorldReady=false;
   if(!staticWorldReady)buildStaticWorldLayer();
   if(staticWorldReady){
     const sx=Math.max(0,viewX),sy=Math.max(0,viewY);
@@ -1572,7 +1575,7 @@ function updatePlayer(dt){
 function loop(ts){
   const frameLimit=1000/Math.max(30,Math.min(60,Number(state.settings.fps)||60));
   if(ts-lastRenderAt<frameLimit-.5){requestAnimationFrame(loop);return;}
-  const dt=Math.min(.033,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;lastRenderAt=ts;
+  const dt=Math.min(.05,Math.max(0,(ts-lastFrame)/1000||0));lastFrame=ts;lastRenderAt=ts;
   if(gameStarted){updatePlayer(dt);advanceMinutes(dt*1.35);updateHint();uiTimer+=dt;if(uiTimer>.35){renderUI();uiTimer=0;}if(Math.floor(ts/1000)%20===0&&Math.floor(ts/1000)!==Math.floor((ts-dt*1000)/1000))save();}
   drawWorld();requestAnimationFrame(loop);
 }
