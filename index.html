@@ -932,17 +932,20 @@ function drawBuilding(b){
   for(let sx=x+4;sx<x+w-3;sx+=12){ctx.fillStyle='rgba(75,58,43,.14)';ctx.fillRect(sx,y+20,1,h-29);}
   ctx.fillStyle='#786047';ctx.fillRect(x-3,y+15,w+6,4);
   ctx.fillStyle='#e7d7ad';ctx.fillRect(x+3,y+18,w-6,2);
-  // Layered roof silhouette: eaves, broad roof plane, ridge and shingle rhythm.
-  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+8,w+12,18);
-  ctx.fillStyle=roof;ctx.fillRect(x-4,y+5,w+8,17);
-  ctx.fillStyle=roofDark;ctx.fillRect(x+2,y+2,w-4,5);
-  ctx.fillStyle=roofLight;ctx.fillRect(x+5,y+6,w-10,3);
-  ctx.fillStyle=roofLight;ctx.fillRect(x+9,y+10,w-18,1);
-  for(let sx=x+5;sx<x+w-5;sx+=14){
-    ctx.fillStyle=roofDark;ctx.fillRect(sx,y+13,2,7);
-    ctx.fillStyle=roofLight;ctx.fillRect(sx+3,y+12,5,1);
+  // A stepped gable roof: each 4px band widens toward the eaves, aligned to the pixel grid.
+  for(let band=0;band<4;band++){
+    const inset=(3-band)*8,roofX=x-4+inset,roofW=w+8-inset*2,roofY=y+band*4;
+    ctx.fillStyle=roofDark;ctx.fillRect(roofX-1,roofY,roofW+2,4);
+    ctx.fillStyle=roof;ctx.fillRect(roofX,roofY,roofW,3);
+    ctx.fillStyle=roofLight;ctx.fillRect(roofX+4,roofY+1,Math.max(4,roofW-12),1);
   }
-  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+23,w+12,3);
+  ctx.fillStyle=roofDark;ctx.fillRect(x-6,y+16,w+12,8);
+  ctx.fillStyle=roof;ctx.fillRect(x-4,y+17,w+8,4);
+  for(let sx=x+5;sx<x+w-5;sx+=14){
+    ctx.fillStyle=roofDark;ctx.fillRect(sx,y+17,2,6);
+    ctx.fillStyle=roofLight;ctx.fillRect(sx+3,y+18,5,1);
+  }
+  ctx.fillStyle=roofDark;ctx.fillRect(x-7,y+23,w+14,3);
   ctx.fillStyle=roofLight;ctx.fillRect(x-4,y+22,w+8,1);
   // Small centered attic window in the roof.
   ctx.fillStyle=roofDark;ctx.fillRect(x+w/2-5,y+8,10,8);
