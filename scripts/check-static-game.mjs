@@ -48,6 +48,9 @@ assert(js.includes("name:'Iris',role:'Librera',x:27*TILE+44,y:38*TILE+28"), "the
 assert(js.includes("function checkQuests(") && js.includes("function claimQuest("), "quest progress and rewards are implemented");
 assert(js.includes("function gatherNode("), "world resources can be collected");
 assert(js.includes("function startShift(") && js.includes("function workChoice(") && js.includes("function finishShift("), "jobs require completing tasks before payment");
+assert(js.includes("orders:['Una bebida de café recién molido.") && js.includes("¿Qué acción o producto corresponde a esta situación?"), "job shifts use contextual orders rather than repeating the answer verbatim");
+assert(js.includes("workHits*5-workWrong*2") && js.includes("state.energy=clamp(state.energy-17"), "job accuracy affects pay and shifts consume energy");
+
 assert(js.includes("function buyItem(") && js.includes("function useItem(") && js.includes("function sellItem("), "the shop and inventory have working item actions");
 assert(js.includes("function restAtHome("), "resting advances time and restores needs");
 
