@@ -201,7 +201,7 @@ let atlasReady=false;
 atlas.onload=()=>{atlasReady=true;};
 const lunariaSpriteAtlas=new Image();
 let lunariaSpriteReady=false;
-lunariaSpriteAtlas.onload=()=>{lunariaSpriteReady=true;};
+lunariaSpriteAtlas.onload=()=>{lunariaSpriteReady=true;buildGroundLayer();};
 lunariaSpriteAtlas.src='assets/lunaria-pixel-pack.svg';
 const kenneyImages=Object.create(null);
 let kenneyLoaded=0;
@@ -238,17 +238,21 @@ function drawDungeonKenney(id,x,y,width=TILE,height=TILE){
 const SAVE_KEY='lunaria-save-v1';
 const TILE=16,WORLD_W=88*TILE,WORLD_H=64*TILE;
 const DUNGEON_W=24*TILE,DUNGEON_H=18*TILE;
-function drawLunariaSprite(id,x,y,width=TILE,height=TILE){
-  if(!lunariaSpriteReady)return false;
+const groundLayer=document.createElement('canvas');
+groundLayer.width=WORLD_W;groundLayer.height=WORLD_H;
+const groundLayerCtx=groundLayer.getContext('2d',{alpha:false});
+let groundLayerReady=false;
+function drawLunariaSprite(id,x,y,width=TILE,height=TILE,targetCtx=ctx){
+  if(!lunariaSpriteReady||!targetCtx)return false;
   const sx=(id%16)*16,sy=Math.floor(id/16)*16;
-  ctx.drawImage(lunariaSpriteAtlas,sx,sy,16,16,Math.round(x),Math.round(y),width,height);
+  targetCtx.drawImage(lunariaSpriteAtlas,sx,sy,16,16,Math.round(x),Math.round(y),width,height);
   return true;
 }
-function drawPathFringe(tx,ty,x,y){
-  if(!isRoad(tx,ty-1))drawLunariaSprite(10,x,y);
-  if(!isRoad(tx,ty+1))drawLunariaSprite(11,x,y);
-  if(!isRoad(tx-1,ty))drawLunariaSprite(12,x,y);
-  if(!isRoad(tx+1,ty))drawLunariaSprite(13,x,y);
+function drawPathFringe(tx,ty,x,y,targetCtx=ctx){
+  if(!isRoad(tx,ty-1))drawLunariaSprite(10,x,y,TILE,TILE,targetCtx);
+  if(!isRoad(tx,ty+1))drawLunariaSprite(11,x,y,TILE,TILE,targetCtx);
+  if(!isRoad(tx-1,ty))drawLunariaSprite(12,x,y,TILE,TILE,targetCtx);
+  if(!isRoad(tx+1,ty))drawLunariaSprite(13,x,y,TILE,TILE,targetCtx);
 }
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -383,7 +387,7 @@ let waitingForKey=null,musicTimer=null,musicChordIndex=0,audioContext=null,music
 let worldView={w:640,h:360,scale:1};
 const DEFAULT_KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',quests:'KeyJ',map:'KeyM',menu:'Escape'};
 const KEY_NAMES={up:'Subir',down:'Bajar',left:'Izquierda',right:'Derecha',interact:'Interactuar',inventory:'Mochila',quests:'Misiones',map:'Mapa',menu:'Menú'};
-const GRAPHICS={low:{scale:.62,maxDpr:1},medium:{scale:.82,maxDpr:1.25},high:{scale:1,maxDpr:1.5}};
+const GRAPHICS={low:{scale:.5,maxDpr:1},medium:{scale:1,maxDpr:1},high:{scale:1,maxDpr:1}};
 function keyName(code){
   if(!code)return '—';
   const names={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc',Space:'Espacio',Enter:'Intro',Tab:'Tab'};
@@ -833,32 +837,41 @@ function isRoad(tx,ty){
 function isWater(tx,ty){
   return (tx>=10&&tx<=15&&ty>=31&&ty<=36)||(tx>=78&&tx<=85&&ty>=45&&ty<=54);
 }
-function drawGround(tx,ty,x,y){
+function drawGround(tx,ty,x,y,targetCtx=ctx){
   const h=hash(tx,ty),road=isRoad(tx,ty),water=isWater(tx,ty);
   if(water){
-    drawLunariaSprite((h&3)===0?9:8,x,y);
+    if(!drawLunariaSprite((h&3)===0?9:8,x,y,TILE,TILE,targetCtx)){
+      targetCtx.fillStyle='#2c6878';targetCtx.fillRect(x,y,TILE,TILE);
+    }
     return;
   }
   const besideWater=isWater(tx,ty-1)||isWater(tx,ty+1)||isWater(tx-1,ty)||isWater(tx+1,ty);
   if(road){
-    drawLunariaSprite((h&3)===0?5:4,x,y);
-    drawPathFringe(tx,ty,x,y);
+    if(!drawLunariaSprite((h&3)===0?5:4,x,y,TILE,TILE,targetCtx)){
+      targetCtx.fillStyle='#95764d';targetCtx.fillRect(x,y,TILE,TILE);
+    }
+    if(lunariaSpriteReady)drawPathFringe(tx,ty,x,y,targetCtx);
   }else if(besideWater){
-    drawLunariaSprite(6,x,y);
-    if((h&7)===0)drawLunariaSprite(16,x+2,y+2,10,10);
+    if(!drawLunariaSprite(6,x,y,TILE,TILE,targetCtx)){
+      targetCtx.fillStyle='#c7ad77';targetCtx.fillRect(x,y,TILE,TILE);
+    }
+    if((h&7)===0)drawLunariaSprite(16,x+2,y+2,10,10,targetCtx);
   }else{
     const easternAutumn=tx>=72&&ty>=40;
     const tile=easternAutumn?7:[0,1,2,3][h&3];
-    drawLunariaSprite(tile,x,y);
+    if(!drawLunariaSprite(tile,x,y,TILE,TILE,targetCtx)){
+      targetCtx.fillStyle=easternAutumn?'#8b683f':'#477449';
+      targetCtx.fillRect(x,y,TILE,TILE);
+    }
   }
 }
-function drawPond(){
-  // The lake follows the same tile grid as the surrounding shore.
-  for(let ty=31;ty<37;ty++)for(let tx=10;tx<16;tx++){
-    const h=hash(tx,ty);
-    drawLunariaSprite((h&3)===0?9:8,tx*TILE,ty*TILE);
-  }
+function buildGroundLayer(){
+  if(!lunariaSpriteReady||groundLayerReady||!groundLayerCtx)return;
+  groundLayerCtx.imageSmoothingEnabled=false;
+  for(let ty=0;ty<64;ty++)for(let tx=0;tx<88;tx++)drawGround(tx,ty,tx*TILE,ty*TILE,groundLayerCtx);
+  groundLayerReady=true;
 }
+
 function drawTree(tx,ty,variant=0){
   const x=tx*TILE-8,y=ty*TILE-15;
   const id=variant%5===0?29:variant%5===1?30:28;
@@ -1247,11 +1260,16 @@ function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
   const vw=worldView.w,vh=worldView.h;
   camera.x=clamp(player.x-vw/2,0,WORLD_W-vw);camera.y=clamp(player.y-vh/2,0,WORLD_H-vh);
-  ctx.fillStyle='#6d8d56';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-Math.floor(camera.x),-Math.floor(camera.y));
-  const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(87,Math.ceil((camera.x+vw)/TILE)+1);
-  const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(63,Math.ceil((camera.y+vh)/TILE)+1);
-  for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
-  drawPond();
+  const viewX=Math.floor(camera.x),viewY=Math.floor(camera.y);
+  if(groundLayerReady){
+    ctx.drawImage(groundLayer,viewX,viewY,vw,vh,0,0,vw,vh);
+  }else{
+    ctx.fillStyle='#477449';ctx.fillRect(0,0,vw,vh);
+    const startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(87,Math.ceil((camera.x+vw)/TILE)+1);
+    const startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(63,Math.ceil((camera.y+vh)/TILE)+1);
+    for(let ty=startY;ty<=endY;ty++)for(let tx=startX;tx<=endX;tx++)drawGround(tx,ty,tx*TILE,ty*TILE);
+  }
+  ctx.save();ctx.translate(-viewX,-viewY);
   drawCommunityGarden();
   drawFarmYard();
   drawEasternLandmarks();
