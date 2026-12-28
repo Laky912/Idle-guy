@@ -127,7 +127,7 @@ assert(js.includes("quality.scale") && js.includes("canvas.width=Math.max(240"),
 assert(js.includes("function handleGameKeyDown(") && js.includes("waitingForKey"), "keyboard bindings can be reassigned interactively");
 assert(js.includes("keys.has(binds.left)") && js.includes("keys.has(binds.up)"), "movement uses the saved key bindings");
 assert(js.includes('data-setting="effects"') && js.includes('data-setting="music"') && js.includes('data-setting="volume"'), "effects, ambient music and master volume have controls");
-assert(js.includes("const frameLimit=1000/Math.max(30,Math.min(60,Number(state.settings.fps)||60))") && js.includes("fps:60") && js.includes("const dt=Math.min(.033"), "the render loop targets 60 FPS by default with a stable delta cap and an adjustable lower cap");
+assert(js.includes("const frameLimit=1000/Math.max(30,Math.min(60,Number(state.settings.fps)||60))") && js.includes("fps:60") && js.includes("const dt=Math.min(.05"), "the render loop targets 60 FPS by default with a stable delta cap and an adjustable lower cap");
 assert(!html.includes("Idle Guy Life"), "the previous idle-game title has been replaced");
 
 if (scriptStart >= 0 && scriptEnd > scriptStart) {
