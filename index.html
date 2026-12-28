@@ -983,10 +983,48 @@ function buildGroundLayer(){
 }
 
 function drawTree(tx,ty,variant=0){
-  const x=tx*TILE-8,y=ty*TILE-15;
-  const id=variant%5===0?29:variant%5===1?30:28;
-  ctx.fillStyle='rgba(18,31,20,.24)';ctx.fillRect(x+5,y+26,23,6);
-  if(!drawLunariaSprite(id,x,y,32,32))drawKenney([6,7,8,9,10,11][variant%6],x,y,32,32);
+  const x=tx*TILE-16,y=ty*TILE-27,v=((variant%5)+5)%5;
+  const palettes=[
+    ['#244d3b','#32694a','#438456','#5c9a60','#83b66c','#1b3b32'],
+    ['#344d3b','#526c43','#71884c','#91a65b','#b4b76d','#283c32'],
+    ['#254653','#326879','#3e8290','#5a9ca0','#8ab8a2','#1e3946'],
+    ['#4b354d','#69445d','#86566a','#a66b75','#c28b83','#352b42'],
+    ['#3b4937','#566744','#72834b','#91a45a','#b5b66b','#2c3b31']
+  ][v];
+  const [deep,base,mid,light,tip,shade]=palettes;
+  // Soft ground shadow and visible trunk.
+  ctx.fillStyle='rgba(12,20,23,.28)';ctx.fillRect(x+8,y+34,31,7);ctx.fillRect(x+13,y+38,21,3);
+  ctx.fillStyle='#49382d';ctx.fillRect(x+21,y+24,8,17);
+  ctx.fillStyle='#79543a';ctx.fillRect(x+23,y+25,4,14);
+  ctx.fillStyle='#a77a4b';ctx.fillRect(x+23,y+28,2,8);
+  ctx.fillStyle='#344b38';ctx.fillRect(x+17,y+20,4,9);ctx.fillRect(x+29,y+19,4,10);
+  // Layered, stepped canopy with a dark silhouette.
+  ctx.fillStyle=shade;
+  ctx.fillRect(x+13,y+9,19,4);ctx.fillRect(x+8,y+13,29,5);
+  ctx.fillRect(x+4,y+19,37,10);ctx.fillRect(x+9,y+27,28,7);
+  ctx.fillStyle=deep;
+  ctx.fillRect(x+15,y+5,15,5);ctx.fillRect(x+10,y+10,26,7);
+  ctx.fillRect(x+6,y+17,33,11);ctx.fillRect(x+11,y+26,24,6);
+  // Individual foliage masses create a recognisable leafy silhouette.
+  ctx.fillStyle=base;
+  ctx.fillRect(x+15,y+8,15,6);ctx.fillRect(x+10,y+13,26,7);
+  ctx.fillRect(x+8,y+19,29,8);ctx.fillRect(x+13,y+26,20,4);
+  ctx.fillStyle=mid;
+  ctx.fillRect(x+12,y+12,8,5);ctx.fillRect(x+23,y+10,8,6);
+  ctx.fillRect(x+7,y+19,10,6);ctx.fillRect(x+20,y+19,13,6);
+  ctx.fillRect(x+14,y+25,8,4);
+  ctx.fillStyle=light;
+  ctx.fillRect(x+15,y+9,5,3);ctx.fillRect(x+25,y+13,6,3);
+  ctx.fillRect(x+10,y+19,5,3);ctx.fillRect(x+23,y+21,7,3);
+  ctx.fillRect(x+17,y+27,5,2);
+  ctx.fillStyle=tip;
+  ctx.fillRect(x+18,y+7,3,2);ctx.fillRect(x+27,y+12,3,2);
+  if(v===1||v===4){ctx.fillStyle='#d4c27a';ctx.fillRect(x+12,y+22,2,2);ctx.fillRect(x+30,y+18,2,2);}
+  if(v===2){ctx.fillStyle='#b5d5c4';ctx.fillRect(x+18,y+14,2,2);ctx.fillRect(x+28,y+24,2,2);}
+  if(v===3){ctx.fillStyle='#d8a0a0';ctx.fillRect(x+13,y+16,2,2);ctx.fillRect(x+29,y+23,2,2);}
+  // Small dark gaps and leaf tips keep the canopy crisp at native pixel scale.
+  ctx.fillStyle=shade;ctx.fillRect(x+5,y+25,3,3);ctx.fillRect(x+36,y+26,3,3);
+  ctx.fillStyle=light;ctx.fillRect(x+9,y+29,3,2);ctx.fillRect(x+33,y+28,3,2);
 }
 function drawBush(x,y){
   const id=((Math.floor(x/TILE)+Math.floor(y/TILE))&1)?19:20;
