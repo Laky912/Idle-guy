@@ -29,6 +29,9 @@ assert(html.includes('data-dir="up"'), "touch movement controls exist");
 assert(html.includes('data-panel="inventory"') && html.includes('data-panel="quests"'), "inventory and quests are reachable");
 assert(js.includes("localStorage.setItem(SAVE_KEY"), "game progress saves locally");
 assert(js.includes("function updatePlayer(dt)"), "movement is updated using frame delta time");
+assert(js.includes("function buildGroundLayer()") && js.includes("ctx.drawImage(groundLayer,viewX,viewY,vw,vh,0,0,vw,vh)"), "static terrain is cached once and reused as the camera moves");
+assert(js.includes("medium:{scale:1,maxDpr:1}") && js.includes("low:{scale:.5,maxDpr:1}"), "the main pixel-art modes retain crisp integer-grid rendering");
+
 assert(js.includes("requestAnimationFrame(loop)"), "the game has a live animation loop");
 assert(js.includes("function drawWorld()") && js.includes("function drawCharacter("), "the pixel-art world and characters render on canvas");
 assert(js.includes("function interact()") && js.includes("function openConversation("), "nearby NPCs and objects can be interacted with");
