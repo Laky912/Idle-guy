@@ -542,6 +542,7 @@ let state=loadState();state.started=true;
 let player={x:state.position.x,y:state.position.y,dir:state.position.dir||'down',moving:false,walk:0};
 let moveTarget=null,moveVelocity={x:0,y:0};
 let dungeonMode=state.location==='dungeon';
+let interiorMode=null,interiorReturn=null;
 let camera={x:0,y:0};
 let keys=new Set(),touchDirections=new Set();
 let panelType=null,currentNpc=null,currentJob=null,workRound=0,workHits=0,workWrong=0,workSequence=[],toastTimer=0,nearest=null;
@@ -569,7 +570,8 @@ const panelFoot=document.getElementById('panel-foot');
 const hint=document.getElementById('interaction-hint');
 const hintText=document.getElementById('hint-text');
 function save(){
-  state.position={x:player.x,y:player.y,dir:player.dir};
+  const savePosition=interiorMode&&interiorReturn?interiorReturn:player;
+  state.position={x:savePosition.x,y:savePosition.y,dir:savePosition.dir||'down'};
   state.location=dungeonMode?'dungeon':'town';
   state.lastSave=Date.now();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){showToast('No se pudo guardar en este navegador.');}
@@ -693,6 +695,21 @@ function claimQuest(id){
   state.coins+=q.reward;addXP(q.xp);soundEffect('reward');showToast('Recompensa: '+q.reward+' monedas y '+q.xp+' XP.');logActivity('Has completado «'+q.title+'».');save();openPanel('quests');
 }
 function nearbyTarget(){
+  if(interiorMode){
+    const exit={x:worldView.w/2,y:worldView.h-36};
+    const dExit=dist(player,exit);
+    if(dExit<52)return {type:'interior-exit',id:'exit',name:'Salir a la calle',distance:dExit};
+    if(interiorMode==='cafe'){
+      const counter={x:worldView.w/2,y:112},barista={x:worldView.w/2-70,y:126};
+      const dc=dist(player,counter),db=dist(player,barista);
+      if(db<54)return {type:'interior-barista',id:'mia',name:'Mía · Barista',distance:db};
+      if(dc<58)return {type:'interior-counter',id:'counter',name:'Mostrador de cafetería',distance:dc};
+    }else if(interiorMode==='home'){
+      const bed={x:worldView.w/2+92,y:worldView.h/2};
+      if(dist(player,bed)<52)return {type:'interior-bed',id:'bed',name:'Descansar en la cama',distance:dist(player,bed)};
+    }
+    return null;
+  }
   if(dungeonMode){
     let best=null,bestD=48;
     dungeonTargets.forEach(t=>{
@@ -709,12 +726,16 @@ function nearbyTarget(){
 }
 function updateHint(){
   nearest=nearbyTarget();
-  if(nearest){hint.classList.add('visible');hintText.textContent=nearest.type==='npc'?'Hablar con '+nearest.name:nearest.type==='node'?'Recoger: '+nearest.name:nearest.type==='dungeon'?(nearest.id==='crypt-exit'?'Salir: '+nearest.name:'Interactuar: '+nearest.name):'Entrar: '+nearest.name;}
+  if(nearest){hint.classList.add('visible');hintText.textContent=nearest.type==='npc'||nearest.type==='interior-barista'?'Hablar con '+nearest.name:nearest.type==='node'?'Recoger: '+nearest.name:nearest.type==='dungeon'?(nearest.id==='crypt-exit'?'Salir: '+nearest.name:'Interactuar: '+nearest.name):nearest.type==='interior-exit'?'Salir: '+nearest.name:nearest.type==='interior-counter'?'Ver comida y bebidas':nearest.type==='interior-bed'?'Descansar': 'Entrar: '+nearest.name;}
   else hint.classList.remove('visible');
 }
 function interact(){
   if(!gameStarted)return;const target=nearbyTarget();
   if(!target){showToast('No hay nada cerca. Explora un poco.');return;}
+  if(target.type==='interior-exit'){leaveInterior();return;}
+  if(target.type==='interior-barista'){openConversation('mia');return;}
+  if(target.type==='interior-counter'){openCafeMenu();return;}
+  if(target.type==='interior-bed'){restAtHome();return;}
   if(target.type==='npc'){openConversation(target.id);return;}
   if(target.type==='node'){gatherNode(target.id);return;}
   if(target.type==='dungeon'){dungeonInteract(target.id);return;}
@@ -753,9 +774,26 @@ function gatherNode(id){
   state.progress[n.type]=(state.progress[n.type]||0)+1;
   checkQuests();soundEffect('collect');showToast('Has conseguido: '+itemDefs[n.type].name+'.');logActivity('Has recogido '+itemDefs[n.type].name.toLowerCase()+'.');save();
 }
+function enterInterior(id){
+  if(interiorMode)return;
+  interiorReturn={x:player.x,y:player.y,dir:player.dir};interiorMode=id;
+  player.x=worldView.w/2;player.y=worldView.h-66;player.dir='up';player.moving=false;moveTarget=null;
+  cachedNpcHour=-1;soundEffect('open');showToast(id==='cafe'?'Has entrado en Cafetería Lumbre.':'Has entrado en tu casa.');
+}
+function leaveInterior(){
+  if(!interiorMode)return;
+  const back=interiorReturn||{x:34*TILE,y:22*TILE,dir:'down'};
+  player.x=back.x;player.y=back.y;player.dir=back.dir||'down';player.moving=false;moveTarget=null;
+  interiorMode=null;interiorReturn=null;soundEffect('tap');save();showToast('Has salido al pueblo.');
+}
+function openCafeMenu(){
+  const foods=[['bread','Pan recién horneado','8 ¢'],['cookie','Galleta de mantequilla','15 ¢'],['tea','Té de hierbas','12 ¢'],['soup','Sopa casera','22 ¢']];
+  const html='<p>Todo se prepara al momento en la cocina de Lumbre.</p><div class="panel-grid">'+foods.map(([id,desc,price])=>'<article class="item-card"><div class="item-top"><strong>'+itemDefs[id].name+'</strong><span class="price">'+price+'</span></div><p>'+desc+'</p><button class="primary-btn small-btn" data-action="buy" data-item="'+id+'">Pedir</button></article>').join('')+'</div><p class="muted">Monedas disponibles: '+fmt(state.coins)+' ¢</p>';
+  openPanel('cafe-menu',html,'Cafetería Lumbre · Carta');
+}
 function useBuilding(id){
   const b=buildings.find(x=>x.id===id);if(!b)return;
-  if(id==='home'){openPanel('home');return;}if(id==='ruins'){enterDungeon();return;}if(id==='cafe'||id==='hall'){openPanel('jobs');return;}
+  if(id==='home'){enterInterior('home');return;}if(id==='ruins'){enterDungeon();return;}if(id==='cafe'){enterInterior('cafe');return;}if(id==='hall'){openPanel('jobs');return;}
   if(id==='market'){openPanel('shop');return;}if(id==='farm'){openPanel('farm');return;}if(id==='clinic'){openPanel('clinic');return;}
   if(id==='library'){openPanel('library');return;}if(id==='workshop'){openPanel('craft');return;}
   if(id==='observatory'){openPanel('observatory');return;}if(id==='pier'){openPanel('pier');return;}
@@ -938,7 +976,7 @@ function handleAction(action,el){
   else if(action==='gift')giftNpc(npc,item);
   else if(action==='accept-quest')acceptQuest(quest);
   else if(action==='claim')claimQuest(quest);
-  else if(action==='buy')buyItem(item);
+  else if(action==='buy'){buyItem(item);if(interiorMode==='cafe'&&panelType==='cafe-menu')openCafeMenu();}
   else if(action==='use')useItem(item);
   else if(action==='sell')sellItem(item);
   else if(action==='start-shift')startShift(job);
@@ -985,7 +1023,8 @@ document.addEventListener('click',e=>{
 canvas.addEventListener('pointerdown',e=>{
   if(panelType||!gameStarted)return;
   const rect=canvas.getBoundingClientRect(),sx=(e.clientX-rect.left),sy=(e.clientY-rect.top);
-  if(dungeonMode){const scale=Math.min(worldView.w/DUNGEON_W,worldView.h/DUNGEON_H),ox=(worldView.w-DUNGEON_W*scale)/2,oy=(worldView.h-DUNGEON_H*scale)/2;moveTarget={x:clamp((sx-ox)/scale,2*TILE,DUNGEON_W-2*TILE),y:clamp((sy-oy)/scale,2*TILE,DUNGEON_H-2*TILE)};}
+  if(interiorMode)moveTarget={x:clamp(sx,24,worldView.w-24),y:clamp(sy,96,worldView.h-24)};
+  else if(dungeonMode){const scale=Math.min(worldView.w/DUNGEON_W,worldView.h/DUNGEON_H),ox=(worldView.w-DUNGEON_W*scale)/2,oy=(worldView.h-DUNGEON_H*scale)/2;moveTarget={x:clamp((sx-ox)/scale,2*TILE,DUNGEON_W-2*TILE),y:clamp((sy-oy)/scale,2*TILE,DUNGEON_H-2*TILE)};}
   else moveTarget={x:clamp(camera.x+sx,12,WORLD_W-12),y:clamp(camera.y+sy,12,WORLD_H-12)};
   soundEffect('tap');
 });
@@ -1495,8 +1534,75 @@ function buildStaticWorldLayer(){
   }finally{ctx=screenCtx;}
   return staticWorldReady;
 }
+function updateInteriorPlayer(dt){
+  if(!moveTarget){player.moving=false;return;}
+  const dx=moveTarget.x-player.x,dy=moveTarget.y-player.y,d=Math.hypot(dx,dy);
+  if(d<3){player.x=moveTarget.x;player.y=moveTarget.y;moveTarget=null;player.moving=false;return;}
+  const step=Math.min(d,142*dt),nx=dx/d,ny=dy/d;
+  const x=clamp(player.x+nx*step,24,worldView.w-24),y=clamp(player.y+ny*step,92,worldView.h-24);
+  const near=(x,y,cx,cy,rx,ry)=>Math.abs(x-cx)<rx&&Math.abs(y-cy)<ry;
+  const blocked=interiorMode==='cafe'?(near(x,y,worldView.w/2,112,112,23)||near(x,y,worldView.w/2-70,184,34,25)||near(x,y,worldView.w/2+70,184,34,25)):near(x,y,worldView.w/2+92,worldView.h/2,34,30);
+  player.moving=true;player.walk+=dt;player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  if(!blocked){player.x=x;player.y=y;}else{moveTarget=null;player.moving=false;}
+  if(Math.hypot(moveTarget?.x-player.x||0,moveTarget?.y-player.y||0)<3){moveTarget=null;player.moving=false;}
+}
+function drawCafeGuest(x,y,shirt,skin,hair,drink){
+  ctx.fillStyle='#604b3b';ctx.fillRect(x-10,y-1,20,15);ctx.fillStyle='#98734f';ctx.fillRect(x-8,y+1,16,10);
+  ctx.fillStyle='#2b2830';ctx.fillRect(x-6,y-14,12,13);ctx.fillStyle=shirt;ctx.fillRect(x-5,y-13,10,10);
+  ctx.fillStyle=skin;ctx.fillRect(x-5,y-25,10,11);ctx.fillStyle=hair;ctx.fillRect(x-6,y-27,12,5);ctx.fillRect(x-6,y-23,2,5);
+  ctx.fillStyle='#2b2830';ctx.fillRect(x-3,y-20,2,2);ctx.fillRect(x+2,y-20,2,2);
+  ctx.fillStyle='#f0d6a7';ctx.fillRect(x+9,y-5,5,5);ctx.fillStyle='#b9784f';ctx.fillRect(x+10,y-4,3,2);
+  if(drink){ctx.fillStyle='#6e9d9a';ctx.fillRect(x+8,y-9,6,4);ctx.fillStyle='#e8d5b3';ctx.fillRect(x+10,y-12,1,4);}
+}
+function drawInteriorWorld(){
+  const w=worldView.w,h=worldView.h,night=state.minutes>19*60||state.minutes<6*60;
+  ctx.fillStyle='#6b5140';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#d6b98a';ctx.fillRect(10,10,w-20,h-20);
+  ctx.fillStyle='#c49b6e';ctx.fillRect(16,16,w-32,h-32);
+  for(let y=24;y<h-22;y+=24)for(let x=24;x<w-22;x+=32){ctx.fillStyle=((x/32+y/24)%2)?'#b98760':'#c39167';ctx.fillRect(x,y,30,22);ctx.fillStyle='rgba(255,230,185,.12)';ctx.fillRect(x+2,y+2,26,2);}
+  ctx.fillStyle='#6a4937';ctx.fillRect(20,20,w-40,12);ctx.fillStyle='#9b6c49';ctx.fillRect(22,22,w-44,7);
+  if(interiorMode==='cafe'){
+    ctx.fillStyle='#79523c';ctx.fillRect(w/2-120,76,240,58);ctx.fillStyle='#b47c4e';ctx.fillRect(w/2-116,79,232,49);
+    ctx.fillStyle='#e5c28a';ctx.fillRect(w/2-112,82,224,4);
+    ctx.fillStyle='#41302a';ctx.fillRect(w/2-42,88,84,36);ctx.fillStyle='#a9c6ba';ctx.fillRect(w/2-38,92,76,27);
+    ctx.fillStyle='#44352d';ctx.fillRect(w/2-26,96,18,18);ctx.fillStyle='#c5a16d';ctx.fillRect(w/2-24,98,14,14);
+    ctx.fillStyle='#e9d8b7';ctx.fillRect(w/2+12,97,20,5);ctx.fillStyle='#6d4937';ctx.fillRect(w/2+14,102,16,10);
+    ctx.fillStyle='#f1d49a';ctx.fillRect(w/2-105,61,25,13);ctx.fillStyle='#55392d';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('LUMBRE · CAFÉ',w/2-92,71);
+    // Ventanas, estanterías y plantas.
+    for(const x of [38,w-92]){ctx.fillStyle='#76513c';ctx.fillRect(x,39,54,42);ctx.fillStyle=night?'#e7b979':'#8fc0c1';ctx.fillRect(x+4,43,46,34);ctx.fillStyle='#f4dfad';ctx.fillRect(x+25,43,3,34);ctx.fillRect(x+4,59,46,3);}
+    ctx.fillStyle='#6c4934';ctx.fillRect(28,145,58,12);ctx.fillStyle='#b17b4e';ctx.fillRect(31,132,52,13);
+    for(let i=0;i<4;i++){ctx.fillStyle=['#b45f4f','#e0bd75','#759d7d','#9b7cae'][i];ctx.fillRect(35+i*12,119,8,13);}
+    // Dos mesas, platos, bollería y clientes sentados.
+    for(const x of [w/2-70,w/2+70]){
+      ctx.fillStyle='#63442f';ctx.fillRect(x-29,184,58,9);ctx.fillStyle='#b78352';ctx.fillRect(x-27,181,54,5);
+      ctx.fillStyle='#e9dfc5';ctx.fillRect(x-18,177,14,3);ctx.fillStyle='#b85e43';ctx.fillRect(x-14,175,7,2);
+      ctx.fillStyle='#e7d6b7';ctx.fillRect(x+7,175,9,3);ctx.fillStyle='#6e9c9a';ctx.fillRect(x+9,171,5,5);
+      ctx.fillStyle='#644631';ctx.fillRect(x-24,193,5,17);ctx.fillRect(x+19,193,5,17);
+    }
+    drawCafeGuest(w/2-70,166,'#6d91b5','#d7a77f','#50372d',true);
+    drawCafeGuest(w/2+70,166,'#a46c80','#edc49d','#8a523b',true);
+    drawCharacter({...getNpc('mia'),x:w/2-70,y:148,player:false,name:'Mía'});
+    ctx.fillStyle='#e7d6b7';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('CAFETERÍA LUMBRE',w/2,h-17);
+    ctx.fillStyle='#5b3e2d';ctx.fillRect(w/2-36,h-46,72,25);ctx.fillStyle='#c48a58';ctx.fillRect(w/2-32,h-43,64,19);ctx.fillStyle='#f1d9ad';ctx.fillRect(w/2-7,h-39,14,12);
+  }else{
+    ctx.fillStyle='#75513a';ctx.fillRect(32,76,w-64,22);ctx.fillStyle='#d0a16d';ctx.fillRect(36,80,w-72,14);
+    ctx.fillStyle='#76503a';ctx.fillRect(w/2+58,h/2-20,76,48);ctx.fillStyle='#d4ae7f';ctx.fillRect(w/2+62,h/2-16,68,40);
+    ctx.fillStyle='#f0dfc1';ctx.fillRect(w/2+64,h/2-14,64,12);ctx.fillStyle='#8c6c91';ctx.fillRect(w/2+64,h/2-2,64,26);
+    ctx.fillStyle='#5c4030';ctx.fillRect(w/2-112,h/2-52,70,48);ctx.fillStyle='#c28d5c';ctx.fillRect(w/2-108,h/2-48,62,40);
+    ctx.fillStyle='#f4d9a7';ctx.fillRect(w/2-103,h/2-42,52,5);
+    ctx.fillStyle='#e9d7b7';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('TU CASA',w/2,h-17);
+    ctx.fillStyle='#5b3e2d';ctx.fillRect(w/2-30,h-46,60,25);ctx.fillStyle='#b77e4f';ctx.fillRect(w/2-26,h-43,52,18);
+  }
+  // Doorway always remains visible and usable.
+  ctx.fillStyle='#493329';ctx.fillRect(w/2-24,h-54,48,40);ctx.fillStyle='#a9784e';ctx.fillRect(w/2-19,h-50,38,36);ctx.fillStyle='#493329';ctx.fillRect(w/2-14,h-46,28,32);ctx.fillStyle='#e4c27e';ctx.fillRect(w/2+8,h-31,3,3);
+  const avatar={...player,name:state.profile.name,skin:state.profile.skin,hair:state.profile.hair,outfit:state.profile.outfit,accessory:state.profile.accessory,player:true};
+  drawCharacter(avatar);
+  ctx.fillStyle='rgba(18,24,19,.84)';ctx.fillRect(12,12,152,23);ctx.fillStyle='#f1e4c7';ctx.font='bold 10px monospace';ctx.textAlign='left';ctx.fillText(interiorMode==='cafe'?'LUMBRE · INTERIOR':'TU CASA · INTERIOR',20,27);
+  ctx.fillStyle='rgba(18,24,19,.75)';ctx.fillRect(w-125,12,112,23);ctx.fillStyle='#e7d3a9';ctx.textAlign='center';ctx.fillText(timeLabel(),w-69,27);
+}
 function drawWorld(){
   if(dungeonMode){drawDungeonWorld();return;}
+  if(interiorMode){drawInteriorWorld();return;}
   const vw=worldView.w,vh=worldView.h;
   camera.x=vw>=WORLD_W?player.x-vw/2:clamp(player.x-vw/2,0,WORLD_W-vw);
   camera.y=vh>=WORLD_H?player.y-vh/2:clamp(player.y-vh/2,0,WORLD_H-vh);
@@ -1682,6 +1788,8 @@ function renderUI(){
 }
 function updatePlayer(dt){
   if(dungeonMode){updateDungeonPlayer(dt);return;}
+  if(interiorMode){updateInteriorPlayer(dt);return;}
+  if(interiorMode){updateInteriorPlayer(dt);return;}
   if(!moveTarget){player.moving=false;moveVelocity.x=moveVelocity.y=0;return;}
   const dx=moveTarget.x-player.x,dy=moveTarget.y-player.y,distance=Math.hypot(dx,dy);
   if(distance<3){player.x=moveTarget.x;player.y=moveTarget.y;moveTarget=null;player.moving=false;moveVelocity.x=moveVelocity.y=0;return;}
