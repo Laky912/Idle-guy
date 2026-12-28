@@ -126,6 +126,9 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
 }
 @media(max-width:390px){.brand{min-width:67px}.brand-name{font-size:9px}.tool-btn{width:27px;height:27px}.stat-chip:nth-child(3){display:none}}
 @media(prefers-reduced-motion:reduce){.tool-btn{transition:none}}
+.pixel-icon{display:block;width:16px;height:16px;background-image:url('assets/lunaria-pixel-pack.svg');background-repeat:no-repeat;background-size:256px 48px;image-rendering:pixelated}
+.icon-character{background-position:0 -32px}.icon-inventory{background-position:-16px -32px}.icon-quests{background-position:-32px -32px}.icon-map{background-position:-48px -32px}.icon-jobs{background-position:-64px -32px}.icon-settings{background-position:-80px -32px}
+
 
 </style>
 </head>
@@ -140,12 +143,12 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#101
   </div>
   <div class="profile-mini"><div class="avatar-mini" id="hud-avatar">L</div><div><div class="profile-name" id="hud-name">Aventurero</div><div class="profile-level" id="hud-area">Plaza central</div></div></div>
   <nav class="game-tools" aria-label="Menú del juego">
-    <button class="tool-btn" data-action="panel" data-panel="character" title="Personaje" aria-label="Personaje">♙</button>
-    <button class="tool-btn" data-action="panel" data-panel="inventory" title="Mochila" aria-label="Mochila">▤</button>
-    <button class="tool-btn" data-action="panel" data-panel="quests" title="Misiones" aria-label="Misiones">✧</button>
-    <button class="tool-btn" data-action="panel" data-panel="map" title="Mapa" aria-label="Mapa">⌖</button>
-    <button class="tool-btn" data-action="panel" data-panel="jobs" title="Trabajos" aria-label="Trabajos">⚒</button>
-    <button class="tool-btn settings-tool" data-action="panel" data-panel="settings" title="Configuración" aria-label="Configuración">⚙</button>
+    <button class="tool-btn" data-action="panel" data-panel="character" title="Personaje" aria-label="Personaje"><span class="pixel-icon icon-character" aria-hidden="true"></span></button>
+    <button class="tool-btn" data-action="panel" data-panel="inventory" title="Mochila" aria-label="Mochila"><span class="pixel-icon icon-inventory" aria-hidden="true"></span></button>
+    <button class="tool-btn" data-action="panel" data-panel="quests" title="Misiones" aria-label="Misiones"><span class="pixel-icon icon-quests" aria-hidden="true"></span></button>
+    <button class="tool-btn" data-action="panel" data-panel="map" title="Mapa" aria-label="Mapa"><span class="pixel-icon icon-map" aria-hidden="true"></span></button>
+    <button class="tool-btn" data-action="panel" data-panel="jobs" title="Trabajos" aria-label="Trabajos"><span class="pixel-icon icon-jobs" aria-hidden="true"></span></button>
+    <button class="tool-btn settings-tool" data-action="panel" data-panel="settings" title="Configuración" aria-label="Configuración"><span class="pixel-icon icon-settings" aria-hidden="true"></span></button>
   </nav>
 </header>
 <main class="game-main">
